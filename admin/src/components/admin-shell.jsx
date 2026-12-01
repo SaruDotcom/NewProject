@@ -74,7 +74,7 @@ const nav = [
   { label: "Wholesalers", href: "/wholesalers", icon: Building2 },
   { label: "Wholesaler Invites", href: "/wholesaler-invites", icon: Send },
   { label: "KYC", href: "/kyc", icon: FileCheck2 },
-  { label: "Referral & Commission Management", href: "/commissions", icon: Gift },
+  { label: "Commission", href: "/commissions", icon: Gift },
   // { label: "Retailers", href: "/retailers", icon: Store },
   // { label: "Relationships", href: "/relationships", icon: Waypoints },
   // { label: "Products", href: "/products", icon: PackageSearch },

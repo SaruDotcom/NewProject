@@ -369,13 +369,13 @@ export default function SubscriptionPlanPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div><h1 className="text-2xl font-semibold tracking-tight">Subscription Management</h1><p className="mt-1 text-sm text-muted-foreground">Manage plans, subscribers, billing, and payment approvals.</p></div>
+        <div><h1 className="text-2xl font-semibold tracking-tight">Subscription Management</h1></div>
         <Button onClick={() => setCreating(true)}><Plus className="mr-2 size-4" />Create plan</Button>
       </div>
       {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
 
       <section className="space-y-3">
-        <div><h2 className="text-lg font-semibold">Subscription analytics</h2><p className="text-sm text-muted-foreground">Calculated from current subscription records and configured billing periods.</p></div>
+        <div><h2 className="text-lg font-semibold">Subscription analytics</h2></div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard title="Active subscribers" value={analytics.totalActiveSubscribers} icon={Users} />
           <SummaryCard title="Monthly active" value={analytics.monthlyActiveSubscriptions} icon={Users} />
@@ -388,7 +388,7 @@ export default function SubscriptionPlanPage() {
       </section>
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between"><div><h2 className="text-lg font-semibold">Subscription plans</h2><p className="text-sm text-muted-foreground">Current database pricing and included benefits.</p></div><span className="text-xs text-muted-foreground">{plans.length} plans</span></div>
+        <div className="flex items-center justify-between"><div><h2 className="text-lg font-semibold">Subscription plans</h2></div><span className="text-xs text-muted-foreground">{plans.length} plans</span></div>
         {groups.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((group, index) => {
             const variants = group.plans;
@@ -428,7 +428,7 @@ export default function SubscriptionPlanPage() {
       </section>
 
       <section className="space-y-3">
-        <div><h2 className="text-lg font-semibold">Subscribers</h2><p className="text-sm text-muted-foreground">Search, filter, and review subscription usage and billing details.</p></div>
+        <div><h2 className="text-lg font-semibold">Subscribers</h2></div>
         <Card className="overflow-hidden border-slate-200 shadow-sm">
           <div className="flex flex-col gap-3 border-b p-4 lg:flex-row">
             <div className="relative min-w-56 flex-1"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search business, wholesaler, or mobile" className="pl-9" /></div>
@@ -437,25 +437,23 @@ export default function SubscriptionPlanPage() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1500px] text-left text-xs">
-              <thead className="bg-slate-50 text-muted-foreground"><tr>{["Wholesaler / Business", "Owner", "Mobile", "Plan", "Billing", "Amount", "Start date", "Expiry / renewal", "Status", "Sales limit", "Sales used", "Remaining", "Commission % (display only)", "Action"].map((heading) => <th key={heading} className="whitespace-nowrap px-3 py-3 font-medium">{heading}</th>)}</tr></thead>
+              <thead className="bg-slate-50 text-muted-foreground"><tr>{["Wholesaler / Business", "Owner", "Plan", "Billing", "Amount", "Start date", "Expiry / renewal", "Status", "Sales used", "Remaining", "Commission % (display only)", "Action"].map((heading) => <th key={heading} className="whitespace-nowrap px-3 py-3 font-medium">{heading}</th>)}</tr></thead>
               <tbody className="divide-y">
                 {filteredSubscribers.map((subscriber) => <tr key={identifier(subscriber.user)} className="hover:bg-slate-50/70">
                   <td className="px-3 py-3 font-medium">{subscriberName(subscriber)}</td>
                   <td className="px-3 py-3">{subscriber.wholesaler?.ownerName || subscriber.user?.name || "—"}</td>
-                  <td className="px-3 py-3">{subscriber.user?.phone || subscriber.user?.mobileNumber || "—"}</td>
                   <td className="px-3 py-3">{subscriber.plan?.name || subscriber.planName || subscriber.planId?.name || "—"}</td>
                   <td className="px-3 py-3">{periodName(subscriber.billingPeriod)}</td>
                   <td className="px-3 py-3">{money(subscriber.amount)}</td>
                   <td className="px-3 py-3">{date(subscriber.startedAt)}</td>
                   <td className="px-3 py-3">{date(subscriber.renewalDate)}</td>
                   <td className="px-3 py-3"><Badge variant="outline" className={statusClass(subscriber.status)}>{subscriber.status}</Badge></td>
-                  <td className="px-3 py-3">{subscriber.salesLimit ?? "Unlimited"}</td>
                   <td className="px-3 py-3">{subscriber.salesUsed ?? 0}</td>
                   <td className="px-3 py-3">{subscriber.remainingSalesLimit ?? (subscriber.salesLimit == null ? "Unlimited" : 0)}</td>
                   <td className="px-3 py-3">{subscriber.commissionPercentage == null ? "—" : `${subscriber.commissionPercentage}%`}</td>
                   <td className="px-3 py-3"><Button size="sm" variant="outline" onClick={() => openSubscriber(subscriber)}><Eye className="mr-1.5 size-3.5" />View details</Button></td>
                 </tr>)}
-                {!filteredSubscribers.length && <tr><td colSpan="14" className="px-4 py-10 text-center text-muted-foreground">No subscribers match the selected filters.</td></tr>}
+                {!filteredSubscribers.length && <tr><td colSpan="12" className="px-4 py-10 text-center text-muted-foreground">No subscribers match the selected filters.</td></tr>}
               </tbody>
             </table>
           </div>
