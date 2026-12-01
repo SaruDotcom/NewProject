@@ -14,7 +14,6 @@ import {
   ChevronDown,
   CircleDollarSign,
   ClipboardList,
-  Command as CommandIcon,
   CreditCard,
   FileBarChart,
   FileCheck2,
@@ -427,21 +426,6 @@ export function AdminShell({ children }) {
                           description: `Showing matches for “${e.currentTarget.value}”`,
                         });
                     },
-                  }),
-                ],
-              }),
-              _jsxs(Button, {
-                variant: "outline",
-                className:
-                  "hidden h-9 gap-2 px-2.5 text-xs text-muted-foreground xl:inline-flex",
-                onClick: () => setPaletteOpen(true),
-                children: [
-                  _jsx(CommandIcon, { className: "size-3.5" }),
-                  _jsx("span", { children: "Jump to page" }),
-                  _jsx("kbd", {
-                    className:
-                      "ml-1 rounded border bg-muted px-1.5 py-0.5 text-[10px]",
-                    children: "Ctrl K",
                   }),
                 ],
               }),
