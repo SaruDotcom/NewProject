@@ -611,25 +611,25 @@ export default function ReportsPage() {
                 <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                   <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Revenue</div>
                   <div className="text-2xl font-black text-gray-900 mt-1">{formatCurrency(effectiveReport.financial.revenue)}</div>
-                  <div className="text-[11px] text-gray-500 mt-1">Excludes cancelled & returned orders</div>
+                  <div className="text-[10.5px] text-gray-500 mt-1">Excludes cancelled & returned orders</div>
                 </div>
 
                 <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                   <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">Total Profit</div>
                   <div className="text-2xl font-black text-emerald-600 mt-1">{formatCurrency(effectiveReport.financial.profit)}</div>
-                  <div className="text-[11px] text-gray-500 mt-1">{effectiveReport.financial.profitBasis}</div>
+                  <div className="text-[10.5px] text-gray-500 mt-1">{effectiveReport.financial.profitBasis}</div>
                 </div>
 
                 <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                   <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">Avg. Order Value</div>
                   <div className="text-2xl font-black text-blue-600 mt-1">{formatCurrency(effectiveReport.financial.averageOrderValue)}</div>
-                  <div className="text-[11px] text-gray-500 mt-1">Per delivered/confirmed order</div>
+                  <div className="text-[10.5px] text-gray-500 mt-1">Per delivered/confirmed order</div>
                 </div>
 
                 <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                   <div className="text-xs font-bold text-gray-400 uppercase tracking-wider">Payments Received</div>
                   <div className="text-2xl font-black text-teal-600 mt-1">{formatCurrency(effectiveReport.financial.paymentsReceived)}</div>
-                  <div className="text-[11px] text-gray-500 mt-1">Total collected in selected window</div>
+                  <div className="text-[10.5px] text-gray-500 mt-1">Total collected in selected window</div>
                 </div>
               </div>
 
@@ -672,7 +672,7 @@ export default function ReportsPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-gray-50 border-y border-gray-100 text-[11px] font-extrabold text-gray-500 uppercase tracking-wider">
+                    <tr className="bg-gray-50 border-y border-gray-100 text-[10.5px] font-extrabold text-gray-500 uppercase tracking-wider">
                       <th className="py-3 px-4">Order Number</th>
                       <th className="py-3 px-4">Retailer</th>
                       <th className="py-3 px-4">Date & Time (IST)</th>

@@ -245,9 +245,11 @@ export function MarketplaceShell({ children }: { children: React.ReactNode }) {
             <IconLink to="/notifications" label="Notifications" badgeCount={unread} hoverChildren={<Notifications />}>
               <NotificationsNone />
             </IconLink>
-            <IconLink to="/cart" label="Cart" badgeCount={cartCount} hoverChildren={<ShoppingCart />}>
-              <ShoppingCartOutlined />
-            </IconLink>
+            <div className="hidden md:block">
+              <IconLink to="/cart" label="Cart" badgeCount={cartCount} hoverChildren={<ShoppingCart />}>
+                <ShoppingCartOutlined />
+              </IconLink>
+            </div>
 
             {/* Desktop Profile Dropdown / Sign In */}
             {authenticated ? (
@@ -264,7 +266,7 @@ export function MarketplaceShell({ children }: { children: React.ReactNode }) {
                 <div className="invisible absolute right-0 top-full w-60 translate-y-1 border rounded-2xl bg-popover p-2 opacity-0 elevated transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 shadow-lg">
                   <div className="px-3 py-2 border-b border-border/60 mb-1">
                     <p className="text-xs font-bold text-ink truncate">{profileLabel}</p>
-                    <p className="text-[11px] text-muted-foreground truncate">{retailerBusinessName}</p>
+                    <p className="text-[10.5px] text-muted-foreground truncate">{retailerBusinessName}</p>
                     <div className="mt-1 text-[10px] font-extrabold text-primary bg-primary/10 px-2 py-0.5 rounded-full inline-block truncate">
                       Linked to: {linkedWholesalerName}
                     </div>
@@ -352,7 +354,7 @@ export function MarketplaceShell({ children }: { children: React.ReactNode }) {
                             My Retailer Account
                           </h3>
                           <p className="text-xs font-bold text-ink truncate mt-1">{profileLabel}</p>
-                          <p className="text-[11px] text-muted-foreground truncate">{retailerBusinessName}</p>
+                          <p className="text-[10.5px] text-muted-foreground truncate">{retailerBusinessName}</p>
                         </div>
                         <div className="grid gap-1">
                           {account.map((item) => (

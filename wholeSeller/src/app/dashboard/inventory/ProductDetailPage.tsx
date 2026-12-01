@@ -536,7 +536,7 @@ export default function ProductDetailPage() {
               <span className="text-gray-400 font-bold uppercase text-[10px]">Active Wholesaler Buyers</span>
               <span className="font-bold text-gray-800">{metrics.uniqueRetailersCount} Retailers</span>
             </div>
-            <p className="text-[11px] text-gray-500 pt-1 line-clamp-2">{product.description || 'No description provided.'}</p>
+            <p className="text-[10.5px] text-gray-500 pt-1 line-clamp-2">{product.description || 'No description provided.'}</p>
           </div>
         </div>
 
@@ -545,7 +545,7 @@ export default function ProductDetailPage() {
           <div className="p-4 bg-white rounded-2xl border border-tradeflow-gray-200 shadow-xs space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Current Stock Inventory</span>
             <div className="text-2xl font-extrabold text-tradeflow-navy">{product.stock.toLocaleString()} units</div>
-            <div className="text-[11px] text-gray-500 font-medium">Valued at {formatCurrency(metrics.totalStockCost)} (Cost)</div>
+            <div className="text-[10.5px] text-gray-500 font-medium">Valued at {formatCurrency(metrics.totalStockCost)} (Cost)</div>
           </div>
 
           <div className="p-4 bg-white rounded-2xl border border-tradeflow-gray-200 shadow-xs space-y-1">
@@ -555,7 +555,7 @@ export default function ProductDetailPage() {
               <span className="text-gray-400">→</span>
               <span className="text-tradeflow-navy">{formatCurrency(metrics.sellingPrice)}</span>
             </div>
-            <div className="text-[11px] font-bold text-status-success">
+            <div className="text-[10.5px] font-bold text-status-success">
               Unit Profit: +{formatCurrency(metrics.unitMargin)} ({metrics.marginPercent.toFixed(1)}%)
             </div>
           </div>
@@ -563,19 +563,19 @@ export default function ProductDetailPage() {
           <div className="p-4 bg-white rounded-2xl border border-tradeflow-gray-200 shadow-xs space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Total Lifetime Units Sold</span>
             <div className="text-2xl font-extrabold text-tradeflow-navy">{metrics.unitsSold.toLocaleString()} units</div>
-            <div className="text-[11px] text-gray-500 font-medium">Across {metrics.fulfilledOrdersCount} fulfilled order(s)</div>
+            <div className="text-[10.5px] text-gray-500 font-medium">Across {metrics.fulfilledOrdersCount} fulfilled order(s)</div>
           </div>
 
           <div className="p-4 bg-white rounded-2xl border border-tradeflow-gray-200 shadow-xs space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Total Revenue Generated</span>
             <div className="text-2xl font-extrabold text-tradeflow-navy">{formatCurrency(metrics.totalRevenue)}</div>
-            <div className="text-[11px] text-gray-500 font-medium">{metrics.unitsSold} units × {formatCurrency(metrics.sellingPrice)}</div>
+            <div className="text-[10.5px] text-gray-500 font-medium">{metrics.unitsSold} units × {formatCurrency(metrics.sellingPrice)}</div>
           </div>
 
           <div className="p-4 bg-white rounded-2xl border border-tradeflow-gray-200 shadow-xs space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Total Lifetime Profit</span>
             <div className="text-2xl font-extrabold text-status-success">{formatCurrency(metrics.totalProfit)}</div>
-            <div className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+            <div className="text-[10.5px] text-emerald-600 font-semibold flex items-center gap-1">
               <TrendingUp className="w-3.5 h-3.5" />
               <span>Net profit from completed orders</span>
             </div>
@@ -584,7 +584,7 @@ export default function ProductDetailPage() {
           <div className="p-4 bg-white rounded-2xl border border-tradeflow-gray-200 shadow-xs space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Total Orders Fulfilled</span>
             <div className="text-2xl font-extrabold text-tradeflow-navy">{metrics.fulfilledOrdersCount} orders</div>
-            <div className="text-[11px] text-gray-500 font-medium">Confirmed / Shipped / Delivered</div>
+            <div className="text-[10.5px] text-gray-500 font-medium">Confirmed / Shipped / Delivered</div>
           </div>
         </div>
       </div>
@@ -665,7 +665,7 @@ export default function ProductDetailPage() {
                     <span className="text-gray-500 font-mono text-[10px]">{item.date}</span>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-gray-700 font-medium pt-1">
+                  <div className="flex items-center justify-between text-[10.5px] text-gray-700 font-medium pt-1">
                     <span>Retailer: <strong>{item.retailerName}</strong></span>
                     <span className="font-bold text-gray-700">Qty: {item.quantity}</span>
                   </div>
@@ -684,7 +684,7 @@ export default function ProductDetailPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-tradeflow-gray-200 pb-3">
           <div>
             <h2 className="text-base font-bold text-tradeflow-navy">Order-Wise Item Breakdown Table</h2>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-[10.5px] text-gray-500">
               Detailed list of every wholesale order containing {product.title}
             </p>
           </div>
@@ -875,7 +875,7 @@ export default function ProductDetailPage() {
             <form onSubmit={handleSaveProductEdit} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Product Title *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Product Title <span className="required-marker" aria-hidden="true">*</span></label>
                   <input
                     type="text"
                     required
@@ -885,7 +885,7 @@ export default function ProductDetailPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">SKU Code *</label>
+                  <label className="block font-bold text-gray-700 mb-1">SKU Code <span className="required-marker" aria-hidden="true">*</span></label>
                   <input
                     type="text"
                     required
@@ -898,7 +898,7 @@ export default function ProductDetailPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Category *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Category <span className="required-marker" aria-hidden="true">*</span></label>
                   <select
                     value={categoryName}
                     onChange={(e) => setCategoryName(e.target.value)}
@@ -913,7 +913,7 @@ export default function ProductDetailPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Minimum Order Qty (MOQ) *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Minimum Order Qty (MOQ) <span className="required-marker" aria-hidden="true">*</span></label>
                   <input
                     type="number"
                     required
@@ -927,7 +927,7 @@ export default function ProductDetailPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Cost Price (₹) *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Cost Price (₹) <span className="required-marker" aria-hidden="true">*</span></label>
                   <input
                     type="number"
                     required
@@ -938,7 +938,7 @@ export default function ProductDetailPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Wholesale Selling Price (₹) *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Wholesale Selling Price (₹) <span className="required-marker" aria-hidden="true">*</span></label>
                   <input
                     type="number"
                     required
@@ -949,7 +949,7 @@ export default function ProductDetailPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Current Stock *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Current Stock <span className="required-marker" aria-hidden="true">*</span></label>
                   <input
                     type="number"
                     required
@@ -1038,7 +1038,7 @@ export default function ProductDetailPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Adjustment Reason *</label>
+                <label className="block font-bold text-gray-700 mb-1">Adjustment Reason <span className="required-marker" aria-hidden="true">*</span></label>
                 <select
                   value={adjustReason}
                   onChange={(e) => setAdjustReason(e.target.value)}

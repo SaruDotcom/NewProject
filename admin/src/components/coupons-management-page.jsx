@@ -458,7 +458,7 @@ export function CouponsManagementPage() {
           <form onSubmit={handleSave} className="space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Coupon Code *</label>
+                <label className="block font-bold text-gray-700 mb-1">Coupon Code <span className="required-marker" aria-hidden="true">*</span></label>
                 <Input
                   required
                   placeholder="e.g. WELCOME50, FESTIVE200"
@@ -469,7 +469,7 @@ export function CouponsManagementPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Discount Type *</label>
+                <label className="block font-bold text-gray-700 mb-1">Discount Type <span className="required-marker" aria-hidden="true">*</span></label>
                 <Select
                   value={form.discountType}
                   onValueChange={(val) => setForm({ ...form, discountType: val })}
@@ -486,7 +486,7 @@ export function CouponsManagementPage() {
             </div>
 
             <div>
-              <label className="block font-bold text-gray-700 mb-1">Offer Title *</label>
+              <label className="block font-bold text-gray-700 mb-1">Offer Title <span className="required-marker" aria-hidden="true">*</span></label>
               <Input
                 required
                 placeholder="Offer title"
@@ -558,7 +558,7 @@ export function CouponsManagementPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Expiry Date (Optional)</label>
+                <label className="block font-bold text-gray-700 mb-1">Expiry Date</label>
                 <Input
                   type="date"
                   value={form.validUntil}

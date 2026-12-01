@@ -204,11 +204,6 @@ function getEnabledPaymentMethods(settings = {}, bankDetailsVerified = false) {
   return ['UPI', ...ADDITIONAL_PAYMENT_METHODS].filter((method) => methods.has(method));
 }
 
-function maskAccountNumber(accountNumber) {
-  const value = String(accountNumber || '');
-  return value ? `••••••••${value.slice(-4)}` : '';
-}
-
 function getBankDetailsStatus(details, verified, kycApproved) {
   if (!hasAnyBankDetails(details)) return 'NOT_ADDED';
   if (!hasValidBankDetails(details)) return 'INCOMPLETE';
@@ -680,7 +675,7 @@ class PaymentsService {
         profile.kycStatus === 'APPROVED',
       ),
       bankDetails: bankDetailsVerified
-        ? { ...bankDetails, accountNumber: maskAccountNumber(bankDetails.accountNumber) }
+        ? bankDetails
         : null,
     };
   }

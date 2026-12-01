@@ -79,6 +79,7 @@ describe('Direct retailer checkout payments', () => {
     });
     const profile = {
       businessName: 'Trusted Textiles',
+      kycStatus: 'APPROVED',
       bankDetails: verifiedBankDetails,
       paymentSettings: {
         accountName: 'Trusted Textiles',
@@ -100,7 +101,7 @@ describe('Direct retailer checkout payments', () => {
       bankDetails: {
         accountHolderName: 'Trusted Textiles',
         bankName: 'Example Bank',
-        accountNumber: '••••••••9012',
+        accountNumber: verifiedBankDetails.accountNumber,
         ifscCode: 'EXAM0001234',
         branch: 'Main Branch',
       },

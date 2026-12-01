@@ -369,7 +369,7 @@ export default function RetailersPage() {
           <>
             <div>
               <label className="mb-1 block text-[10px] font-extrabold uppercase text-gray-400">Invite link</label>
-              <div className="break-all rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3 font-mono text-[11px] font-bold text-gray-700">
+              <div className="break-all rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3 font-mono text-[10.5px] font-bold text-gray-700">
                 {referralUrl || 'Invite link unavailable'}
               </div>
             </div>
@@ -532,7 +532,7 @@ export default function RetailersPage() {
                     </td>
                     <td className="py-4 pr-3">
                       <div className="font-semibold text-gray-700">{ret.contactPerson}</div>
-                      <div className="truncate text-[11px] text-gray-400">{ret.phone || 'Phone pending'} • {ret.email}</div>
+                      <div className="truncate text-[10.5px] text-gray-400">{ret.phone || 'Phone pending'} • {ret.email}</div>
                       <div className="truncate text-[10px] text-gray-400">{[ret.city, ret.state].filter(Boolean).join(', ') || 'Location pending'}</div>
                     </td>
                     <td className="py-4 font-mono text-gray-500">{ret.joinedDate}</td>
@@ -683,7 +683,7 @@ export default function RetailersPage() {
                           <div key={ord.id || ord._id} className="flex items-center justify-between rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3.5 text-xs">
                             <div>
                               <div className="font-bold text-tradeflow-navy">{ord.orderNumber || ord.orderNo || 'Not provided'}</div>
-                              <div className="text-[11px] text-gray-400">{ord.createdAt ? new Date(ord.createdAt).toLocaleDateString('en-IN') : 'Not provided'}</div>
+                              <div className="text-[10.5px] text-gray-400">{ord.createdAt ? new Date(ord.createdAt).toLocaleDateString('en-IN') : 'Not provided'}</div>
                             </div>
                             <div className="text-right">
                               <div className="font-bold text-tradeflow-navy">₹{Number(ord.grandTotal ?? ord.totalAmount ?? ord.total ?? 0).toLocaleString('en-IN')}</div>

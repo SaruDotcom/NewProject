@@ -249,7 +249,7 @@ export default function OrderDetailsPage() {
         <article className="mt-5 overflow-hidden border border-stone-200">
           <h2 className="border-b border-stone-200 px-3 py-3 text-sm font-extrabold">Product details</h2>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-[11px]">
+            <table className="w-full min-w-[640px] text-left text-[10.5px]">
               <thead className="bg-[#1d2d40] text-[9px] uppercase tracking-wide text-white"><tr>
                 <th className="p-2">S.No.</th><th className="p-2">Product / SKU</th><th className="p-2 text-right">Qty</th><th className="p-2 text-right">Unit price</th><th className="p-2 text-right">Tax</th><th className="p-2 text-right">Discount</th><th className="p-2 text-right">Total</th>
               </tr></thead>

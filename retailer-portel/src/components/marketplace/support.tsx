@@ -348,7 +348,6 @@ export function HelpSupportPage() {
             <label className="block space-y-1 text-xs font-bold text-foreground">
               Related order ID{" "}
               <span className="font-normal text-muted-foreground">
-                (optional)
               </span>
               <input
                 value={relatedOrderId}
@@ -395,7 +394,7 @@ export function HelpSupportPage() {
                   </div>
                 ))}
               </div>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+              <p className="mt-1 text-[10.5px] text-muted-foreground">
                 JPG, JPEG, PNG, or WEBP · max 5 MB each
               </p>
             </div>
@@ -432,7 +431,7 @@ export function HelpSupportPage() {
                   className={`w-full rounded-xl border p-3 text-left transition-colors ${selectedTicket?._id === ticket._id ? "border-primary bg-primary/5" : "border-border hover:bg-accent"}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold text-muted-foreground">
+                    <span className="font-mono text-[10.5px] font-bold text-muted-foreground">
                       {ticket.ticketNo}
                     </span>
                     <div className="flex items-center gap-2">
@@ -451,7 +450,7 @@ export function HelpSupportPage() {
                   <p className="mt-1 truncate text-sm font-bold text-ink">
                     {ticket.subject}
                   </p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
+                  <p className="mt-1 text-[10.5px] text-muted-foreground">
                     {ticket.type} · Updated{" "}
                     {new Date(ticket.updatedAt).toLocaleDateString()}
                   </p>
@@ -464,7 +463,7 @@ export function HelpSupportPage() {
             <div className="mt-5 border-t border-border pt-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-mono text-[11px] font-bold text-primary">
+                  <p className="font-mono text-[10.5px] font-bold text-primary">
                     {selectedTicket.ticketNo}
                   </p>
                   <h3 className="mt-1 text-base font-extrabold text-ink">

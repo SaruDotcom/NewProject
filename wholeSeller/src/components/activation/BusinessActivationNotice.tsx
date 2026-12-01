@@ -29,9 +29,9 @@ export default function BusinessActivationNotice(props: BusinessActivationNotice
 
   if (!kycApproved) {
     if (['SUBMITTED', 'UNDER_REVIEW', 'PENDING'].includes(kycStatus)) {
-      title = 'Complete Your KYC';
-      description = 'Please complete your KYC verification to activate your business management features.';
-      actionText = 'Complete Your KYC';
+      title = 'KYC submitted';
+      description = 'Your KYC details have been submitted. Business management features will be available after approval.';
+      actionText = 'View KYC Status';
       actionLink = '/dashboard/kyc';
       icon = <Clock className="mt-0.5 size-5 shrink-0 text-amber-600" />;
       badgeTone = 'border-amber-200 bg-amber-50/70 text-amber-900';
@@ -55,7 +55,7 @@ export default function BusinessActivationNotice(props: BusinessActivationNotice
   const kycLabel = kycApproved
     ? 'Approved'
     : ['SUBMITTED', 'UNDER_REVIEW', 'PENDING'].includes(kycStatus)
-      ? 'Under review'
+      ? 'Submitted'
       : ['REJECTED', 'RESUBMISSION_REQUIRED', 'RESUBMIT_REQUESTED'].includes(kycStatus)
         ? 'Action required'
         : 'Incomplete';

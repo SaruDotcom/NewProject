@@ -346,11 +346,9 @@ async function saveWorkbook(workbook: ExcelJS.Workbook, filename: string) {
 export default function BulkProductUpload({
   canImport,
   onImported,
-  isProfileLoaded = true,
 }: {
   canImport: boolean;
   onImported: () => Promise<void>;
-  isProfileLoaded?: boolean;
 }) {
   const [template, setTemplate] = useState<TemplateKey | ''>('');
   const [previewRows, setPreviewRows] = useState<PreviewEntry[]>([]);
@@ -505,10 +503,6 @@ export default function BulkProductUpload({
             <FileSpreadsheet className="h-4 w-4 text-status-success" />
             Bulk Upload Products
           </div>
-          <p className="mt-1 max-w-2xl text-xs text-gray-500">
-            Choose a product category, download its Excel template, enter products starting in row 3, then preview before importing.
-            Images are optional.
-          </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="flex items-center gap-2 text-xs font-bold text-gray-600">
@@ -549,14 +543,8 @@ export default function BulkProductUpload({
             }}
           />
         </label>
-        <p className="text-[11px] text-gray-500">Excel .xlsx files only. Uploads are limited to 500 product rows.</p>
       </div>
 
-      {isProfileLoaded && !canImport && (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-800">
-          KYC approval is required to import products. You can still download a template and preview rows.
-        </p>
-      )}
       {error && (
         <p role="alert" className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-700">
           <AlertCircle className="h-4 w-4 shrink-0" /> {error}
@@ -585,7 +573,6 @@ export default function BulkProductUpload({
                 onClick={() => void handleImport()}
                 disabled={!canImport || isImporting || !previewRows.some((row) => row.valid)}
                 className="rounded-lg bg-tradeflow-green px-4 py-2 text-xs font-bold text-tradeflow-navy disabled:cursor-not-allowed disabled:opacity-50"
-                title={!canImport ? 'KYC approval is required to import products' : undefined}
               >
                 {isImporting ? 'Importing...' : `Import ${previewRows.filter((row) => row.valid).length} valid rows`}
               </button>

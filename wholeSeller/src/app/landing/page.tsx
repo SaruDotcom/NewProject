@@ -56,12 +56,8 @@ const landingCopy = {
     { icon: TrendingUp, title: 'Manage & Grow', text: 'Track orders, sales, payments and more.' },
   ],
   benefits: [
-    { icon: ShieldCheck, title: 'Complete Privacy', text: 'Your store, products and customers are only yours.' },
-    { icon: Store, title: 'Easy Store Setup', text: 'Create your online store in minutes without technical skills.' },
-    { icon: Users, title: 'Find New Customers', text: 'Share your store link and get new retailers through social media.' },
-    { icon: CreditCard, title: 'Cash & Credit Orders', text: 'Sell on cash or approved credit with payment tracking.' },
-    { icon: Building2, title: 'Business Management', text: 'Inventory, orders, payments and reports in one dashboard.' },
-    { icon: Truck, title: 'Dedicated Support', text: 'We are here to help you at every step.' },
+    { icon: Users, title: 'Find New Customers', text: 'Share your store link to reach more retailers.' },
+    { icon: Truck, title: 'Dedicated Support', text: 'Get help with your day-to-day business needs.' },
   ],
 };
 
@@ -87,8 +83,8 @@ function AuthModal({
   onClose,
   onSuccess,
 }: {
-  tab: 'welcome' | 'register' | 'login';
-  setTab: (value: 'welcome' | 'register' | 'login') => void;
+  tab: 'register' | 'login';
+  setTab: (value: 'register' | 'login') => void;
   inviteToken: string;
   onClose: () => void;
   onSuccess: () => void;
@@ -141,9 +137,9 @@ function AuthModal({
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-tradeflow-gray-200 bg-white/95 px-5 py-3 pr-14 backdrop-blur">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-tradeflow-green">Welcome to {BRAND_NAME}</p>
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-tradeflow-green">Welcome to {BRAND_NAME}</p>
             <h2 id="auth-modal-heading" className="text-lg font-extrabold text-tradeflow-navy">
-              {tab === 'welcome' ? 'Welcome! Start selling online in minutes' : 'Sign in or create an account'}
+              Sign in or create an account
             </h2>
           </div>
           <div className="relative z-0 mx-auto -mt-px h-2 w-[96%] rounded-b-xl bg-gradient-to-b from-gray-300 to-gray-400 shadow-lg" />
@@ -159,53 +155,37 @@ function AuthModal({
             <span aria-hidden="true" className="text-2xl leading-5">×</span>
           </button>
         </div>
-        {tab === 'welcome' ? (
-          <div className="grid gap-3 p-6 sm:grid-cols-2 sm:p-8">
-            <button type="button" onClick={() => setTab('register')} className="rounded-xl bg-tradeflow-green px-5 py-3 font-bold text-tradeflow-navy transition hover:bg-tradeflow-green-hover">
-              Register Free
+        <div className="sticky top-[65px] z-[9] flex border-b border-tradeflow-gray-200 bg-white">
+          {(['register', 'login'] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setTab(value)}
+              aria-pressed={tab === value}
+              className={`flex-1 border-b-2 px-4 py-3 text-sm font-bold capitalize transition-colors ${
+                tab === value ? 'border-tradeflow-green text-tradeflow-navy' : 'border-transparent text-gray-500 hover:text-tradeflow-navy'
+              }`}
+            >
+              {value}
             </button>
-            <button type="button" onClick={() => setTab('login')} className="rounded-xl border border-tradeflow-gray-200 px-5 py-3 font-bold text-tradeflow-navy transition hover:bg-tradeflow-gray-50">
-              Login
-            </button>
-            <p className="sm:col-span-2 text-center text-xs text-gray-500">
-              Already have an account? <Link to="/login" className="font-bold text-tradeflow-green underline underline-offset-2">Open the login page</Link>
-            </p>
-          </div>
-        ) : (
-          <>
-            <div className="sticky top-[65px] z-[9] flex border-b border-tradeflow-gray-200 bg-white">
-              {(['register', 'login'] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setTab(value)}
-                  aria-pressed={tab === value}
-                  className={`flex-1 border-b-2 px-4 py-3 text-sm font-bold capitalize transition-colors ${
-                    tab === value ? 'border-tradeflow-green text-tradeflow-navy' : 'border-transparent text-gray-500 hover:text-tradeflow-navy'
-                  }`}
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-            <div className="p-2 sm:p-4">
-              {tab === 'register'
-                ? <RegisterForm embedded inviteToken={inviteToken} onGoToLogin={(email) => {
-                    setRegistrationEmail(email);
-                    setTab('login');
-                  }} />
-                : <LoginForm
-                    embedded
-                    initialEmail={registrationEmail}
-                    registrationComplete={Boolean(registrationEmail)}
-                    onSuccess={onSuccess}
-                  />}
-              <p className="pb-3 text-center text-xs text-gray-500">
-                Trouble opening this form? <Link to="/login" className="font-bold text-tradeflow-green underline underline-offset-2">Open the login page</Link>
-              </p>
-            </div>
-          </>
-        )}
+          ))}
+        </div>
+        <div className="p-2 sm:p-4">
+          {tab === 'register'
+            ? <RegisterForm embedded inviteToken={inviteToken} onGoToLogin={(email) => {
+                setRegistrationEmail(email);
+                setTab('login');
+              }} />
+            : <LoginForm
+                embedded
+                initialEmail={registrationEmail}
+                registrationComplete={Boolean(registrationEmail)}
+                onSuccess={onSuccess}
+              />}
+          <p className="pb-3 text-center text-xs text-gray-500">
+            Trouble opening this form? <Link to="/login" className="font-bold text-tradeflow-green underline underline-offset-2">Open the login page</Link>
+          </p>
+        </div>
       </section>
     </div>
   );
@@ -213,13 +193,12 @@ function AuthModal({
 
 function LandingContent() {
   const navigate = useNavigate();
-  const [modalTab, setModalTab] = useState<'welcome' | 'register' | 'login' | null>(null);
+  const [modalTab, setModalTab] = useState<'register' | 'login' | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authStatus, setAuthStatus] = useState<'checking' | 'loggedIn' | 'loggedOut'>(getAuthToken() ? 'checking' : 'loggedOut');
   const [subscriptionPlans, setSubscriptionPlans] = useState<SubscriptionPlan[]>([]);
   const [subscriptionPlanError, setSubscriptionPlanError] = useState('');
   const [subscriptionPlanLoading, setSubscriptionPlanLoading] = useState(true);
-  const authPopupHandled = useRef(false);
   const loggedIn = authStatus === 'loggedIn';
   const inviteToken = new URLSearchParams(window.location.search).get('invite') || '';
   const wholesalerReferralCode = new URLSearchParams(window.location.search).get('wholesaler_ref')?.trim().toUpperCase() || '';
@@ -329,39 +308,7 @@ function LandingContent() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (authStatus !== 'loggedOut' || modalTab !== null) return;
-    if (authPopupHandled.current) return;
-    if (wholesalerReferralCode) return;
-    try {
-      if (sessionStorage.getItem('wholesaler-auth-popup-shown') === 'true') {
-        authPopupHandled.current = true;
-        return;
-      }
-    } catch (error) {
-      console.error('Unable to read the authentication dialog session state.', error);
-    }
-    const timer = window.setTimeout(() => {
-      authPopupHandled.current = true;
-      try {
-        sessionStorage.setItem('wholesaler-auth-popup-shown', 'true');
-      } catch (error) {
-        console.error('Unable to save the authentication dialog session state.', error);
-      }
-      setModalTab('welcome');
-    }, 3000);
-    return () => window.clearTimeout(timer);
-  }, [authStatus, modalTab]);
-
-  const dismissModal = () => {
-    authPopupHandled.current = true;
-    try {
-      sessionStorage.setItem('wholesaler-auth-popup-shown', 'true');
-    } catch (error) {
-      console.error('Unable to save the authentication dialog session state.', error);
-    }
-    setModalTab(null);
-  };
+  const dismissModal = () => setModalTab(null);
 
   const authSuccess = () => {
     setModalTab(null);
@@ -369,12 +316,6 @@ function LandingContent() {
   };
 
   const showModal = (tab: 'register' | 'login') => {
-    authPopupHandled.current = true;
-    try {
-      sessionStorage.setItem('wholesaler-auth-popup-shown', 'true');
-    } catch (error) {
-      console.error('Unable to save the authentication dialog session state.', error);
-    }
     setModalTab(tab);
     setMobileMenuOpen(false);
   };
@@ -433,7 +374,7 @@ function LandingContent() {
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 md:py-24 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
           <div className="relative z-10 landing-reveal">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold text-emerald-100 shadow-sm"><ShieldCheck className="size-4" />{landingCopy.hero.label}</span>
-            <h1 className="mt-6 max-w-2xl whitespace-pre-line font-heading text-4xl font-extrabold leading-[1.14] tracking-[-0.035em] sm:text-5xl lg:text-[3.8rem]">{landingCopy.hero.headline}</h1>
+            <h1 className="mt-6 max-w-2xl whitespace-pre-line font-heading text-4xl font-extrabold leading-[1.14] tracking-[-0.035em] sm:text-5xl lg:text-[3.61rem]">{landingCopy.hero.headline}</h1>
             <p className="mt-5 max-w-xl text-base leading-7 text-white/80 sm:text-lg">{landingCopy.hero.subtext}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               {loggedIn ? (
@@ -532,7 +473,7 @@ function LandingContent() {
           <h2 className="mt-3 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Everything Your Business Needs</h2>
           <p className="mt-3 text-sm leading-5 text-gray-600">Powerful tools to help you grow and manage your wholesale business — all in one place.</p>
         </div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto mt-8 grid max-w-3xl gap-4 sm:grid-cols-2">
           {features.map(({ icon: Icon, title, text }, index) => (
             <article key={title} className={`landing-reveal landing-motion rounded-2xl border border-tradeflow-gray-200 p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-tradeflow-green/40 hover:shadow-lg ${index % 2 ? 'bg-tradeflow-gray-50' : 'bg-white'}`}>
               <span className="flex size-11 items-center justify-center rounded-full bg-tradeflow-green/10 text-tradeflow-green"><Icon className="size-5" /></span>
@@ -548,7 +489,6 @@ function LandingContent() {
           <div className="landing-reveal mx-auto max-w-2xl text-center">
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-tradeflow-green">Get started</p>
             <h2 className="mt-3 font-heading text-3xl font-extrabold tracking-tight">How It Works</h2>
-            <p className="mt-3 text-sm leading-5 text-gray-600">Get started in just a few simple steps.</p>
           </div>
           <div className="relative mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             <div className="pointer-events-none absolute left-[10%] right-[10%] top-7 hidden border-t-2 border-dotted border-tradeflow-green/40 lg:block" />
@@ -566,12 +506,12 @@ function LandingContent() {
         </div>
       </section>
 
-      {/* <section id="pricing" className="bg-tradeflow-gray-50 px-5 py-16 lg:px-8">
+      <section id="pricing" className="bg-tradeflow-gray-50 px-5 py-16 lg:px-8">
         <div className="mx-auto max-w-7xl">
         <div className="landing-reveal mx-auto max-w-2xl text-center">
           <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-tradeflow-green">Straightforward plans</p>
           <h2 className="mt-3 font-heading text-3xl font-extrabold tracking-tight">Simple &amp; Transparent Pricing</h2>
-          <p className="mt-3 text-sm leading-5 text-gray-600">Choose the plan that fits your business. Cancel anytime.</p>
+          <p className="mt-3 text-sm leading-5 text-gray-600">Choose a plan that fits your business.</p>
         </div>
         <div className="mx-auto mt-8 grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-3">
           {subscriptionPlans.length ? subscriptionPlans.map((subscriptionPlan) => (
@@ -595,9 +535,8 @@ function LandingContent() {
             </p>
           )}
         </div>
-        <p className="mx-auto mt-5 max-w-3xl text-center text-xs leading-5 text-gray-500">Plans and prices shown are the active options configured for this platform.</p>
         </div>
-      </section> */}
+      </section>
 
       <section id="about" className="bg-sky-50 px-5 py-16">
         <div className="mx-auto max-w-7xl">

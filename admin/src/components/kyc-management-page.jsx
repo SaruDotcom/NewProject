@@ -325,7 +325,7 @@ export function KycManagementPage() {
               <span className="text-2xl font-extrabold tracking-tight text-foreground">
                 {counts.total}
               </span>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 text-[10.5px] text-muted-foreground">
                 All registered wholesalers
               </p>
             </div>
@@ -361,7 +361,7 @@ export function KycManagementPage() {
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 text-[10.5px] text-muted-foreground">
                 Awaiting approval decision
               </p>
             </div>
@@ -390,7 +390,7 @@ export function KycManagementPage() {
               <span className="text-2xl font-extrabold tracking-tight text-foreground">
                 {counts.approved}
               </span>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 text-[10.5px] text-muted-foreground">
                 Verified & active catalog access
               </p>
             </div>
@@ -419,7 +419,7 @@ export function KycManagementPage() {
               <span className="text-2xl font-extrabold tracking-tight text-foreground">
                 {counts.resubmit}
               </span>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">
+              <p className="mt-0.5 text-[10.5px] text-muted-foreground">
                 Awaiting updated documents
               </p>
             </div>
@@ -647,7 +647,7 @@ export function KycManagementPage() {
                               <p className="font-medium text-sm text-foreground truncate">
                                 {application.ownerName || wholesaler.name || "—"}
                               </p>
-                              <p className="text-[11px] text-muted-foreground">
+                              <p className="text-[10.5px] text-muted-foreground">
                                 Primary Signatory
                               </p>
                             </div>
@@ -661,7 +661,7 @@ export function KycManagementPage() {
                               <Shield className="size-3 text-muted-foreground" />
                               <span>{application.pan || "No PAN"}</span>
                             </div>
-                            <div className="text-[11px] text-muted-foreground flex items-center gap-1">
+                            <div className="text-[10.5px] text-muted-foreground flex items-center gap-1">
                               <span className="font-semibold text-muted-foreground/70 text-[10px]">GST:</span>
                               {application.gstin ? (
                                 <span className="font-mono text-xs font-medium text-foreground">
@@ -688,7 +688,7 @@ export function KycManagementPage() {
                                     })
                                   : "—"}
                               </p>
-                              <p className="text-[11px] text-muted-foreground">
+                              <p className="text-[10.5px] text-muted-foreground">
                                 {getRelativeTime(application.submittedAt)}
                               </p>
                             </div>
@@ -1002,7 +1002,7 @@ export function KycManagementPage() {
                         key={preset}
                         type="button"
                         onClick={() => setReason(preset)}
-                        className="rounded-md border border-border/80 bg-background px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-foreground text-left"
+                        className="rounded-md border border-border/80 bg-background px-2 py-1 text-[10.5px] text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-foreground text-left"
                       >
                         + {preset}
                       </button>
@@ -1013,7 +1013,7 @@ export function KycManagementPage() {
                 {/* Detailed Feedback Textarea */}
                 <div className="space-y-1.5">
                   <label htmlFor="reason-textarea" className="text-xs font-semibold text-foreground">
-                    Notice to Wholesaler <span className="text-destructive">*</span>
+                    Notice to Wholesaler <span className="required-marker" aria-hidden="true">*</span>
                   </label>
                   <Textarea
                     id="reason-textarea"
@@ -1029,7 +1029,7 @@ export function KycManagementPage() {
                     }
                     className="text-sm resize-none focus-visible:ring-primary"
                   />
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[10.5px] text-muted-foreground">
                     This note will be displayed directly on the wholesaler&apos;s KYC portal.
                   </p>
                 </div>

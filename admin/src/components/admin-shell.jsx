@@ -552,7 +552,7 @@ export function AdminShell({ children }) {
                                       wholesaler &&
                                         _jsxs("div", {
                                           className:
-                                            "mt-0.5 text-[11px] font-bold text-status-info-foreground bg-status-info-50 px-1.5 py-0.5 rounded border border-status-info/30",
+                                            "mt-0.5 text-[10.5px] font-bold text-status-info-foreground bg-status-info-50 px-1.5 py-0.5 rounded border border-status-info/30",
                                           children: [
                                             "Wholesaler: ",
                                             wholesaler,
@@ -565,7 +565,7 @@ export function AdminShell({ children }) {
                                       }),
                                       _jsx("p", {
                                         className:
-                                          "text-[11px] text-muted-foreground leading-tight line-clamp-2",
+                                          "text-[10.5px] text-muted-foreground leading-tight line-clamp-2",
                                         children: n.message,
                                       }),
                                     ],
@@ -599,7 +599,7 @@ export function AdminShell({ children }) {
                       children: [
                         _jsx("span", {
                           className:
-                            "flex size-7 sm:size-8 items-center justify-center rounded-full bg-primary text-[11px] sm:text-xs font-bold text-primary-foreground",
+                            "flex size-7 sm:size-8 items-center justify-center rounded-full bg-primary text-[10.5px] sm:text-xs font-bold text-primary-foreground",
                           children: initials,
                         }),
                         _jsxs("span", {

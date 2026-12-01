@@ -303,7 +303,7 @@ describe('KYC Workflow Test Suite', () => {
     expect(res.body.data[0]._id).toBeDefined();
   });
 
-  test('Super Admin can view a private KYC profile without exposing file keys or bank account numbers', async () => {
+  test('Super Admin can view a private KYC profile and full bank account numbers without exposing file keys', async () => {
     const submitRes = await submitKyc({
       businessName: 'Pooja Textiles',
       ownerName: 'Pooja Sharma',
@@ -328,9 +328,9 @@ describe('KYC Workflow Test Suite', () => {
     expect(response.body.data._id).toBe(applicationId);
     expect(response.body.data.documents).toHaveLength(3);
     expect(response.body.data.documents[0]).not.toHaveProperty('fileKey');
-    expect(response.body.data.bankDetails.accountNumber).toBe('•••• 5566');
-    expect(response.body.data.profile.bankDetails.accountNumber).toBe('•••• 5566');
-    expect(JSON.stringify(response.body)).not.toContain('112233445566');
+    expect(response.body.data.bankDetails.accountNumber).toBe('112233445566');
+    expect(response.body.data.profile.bankDetails.accountNumber).toBe('112233445566');
+    expect(JSON.stringify(response.body)).toContain('112233445566');
     await expect(
       AuditLog.findOne({
         action: 'KYC_VIEWED',

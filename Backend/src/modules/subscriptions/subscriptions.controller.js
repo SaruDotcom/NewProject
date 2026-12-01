@@ -19,8 +19,14 @@ module.exports = {
       plans: serializePlans(plans),
       subscribers: subscriberData.subscribers,
       planCounts: subscriberData.planCounts,
+      analytics: subscriberData.analytics,
       pendingApprovals: subscriberData.pendingApprovals,
     }, 'Subscription plans retrieved');
+  }),
+
+  getAdminSubscriberDetails: asyncHandler(async (req, res) => {
+    const details = await SubscriptionService.getAdminSubscriberDetails(req.params.userId);
+    return ApiResponse.success(res, details, 'Subscription details retrieved');
   }),
 
   approvePayment: asyncHandler(async (req, res) => {

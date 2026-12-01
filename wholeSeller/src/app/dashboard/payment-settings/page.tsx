@@ -472,7 +472,7 @@ export default function PaymentSettingsPage() {
                 <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                   {savedBankDetails.accountHolderName && <div className="col-span-2"><dt className="text-xs text-gray-500">Account Holder</dt><dd className="mt-0.5 font-semibold text-tradeflow-navy">{savedBankDetails.accountHolderName}</dd></div>}
                   {savedBankDetails.bankName && <div><dt className="text-xs text-gray-500">Bank Name</dt><dd className="mt-0.5 font-semibold text-tradeflow-navy">{savedBankDetails.bankName}</dd></div>}
-                  {savedBankDetails.accountNumber && <div><dt className="text-xs text-gray-500">Account Number</dt><dd className="mt-0.5 font-semibold text-tradeflow-navy">••••••••{savedBankDetails.accountNumber.slice(-4)}</dd></div>}
+                  {savedBankDetails.accountNumber && <div><dt className="text-xs text-gray-500">Account Number</dt><dd className="mt-0.5 break-all font-semibold text-tradeflow-navy">{savedBankDetails.accountNumber}</dd></div>}
                   {savedBankDetails.ifscCode && <div><dt className="text-xs text-gray-500">IFSC Code</dt><dd className="mt-0.5 font-semibold text-tradeflow-navy">{savedBankDetails.ifscCode}</dd></div>}
                   {savedBankDetails.branch && <div><dt className="text-xs text-gray-500">Branch Name</dt><dd className="mt-0.5 font-semibold text-tradeflow-navy">{savedBankDetails.branch}</dd></div>}
                 </dl>

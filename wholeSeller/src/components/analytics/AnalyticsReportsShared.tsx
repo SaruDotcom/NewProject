@@ -408,7 +408,7 @@ export function ExportReportModal({
                 />
                 <div>
                   <p className="text-xs font-bold">{opt.label}</p>
-                  <p className="text-[11px] text-gray-500">{opt.description}</p>
+                  <p className="text-[10.5px] text-gray-500">{opt.description}</p>
                 </div>
               </label>
             );

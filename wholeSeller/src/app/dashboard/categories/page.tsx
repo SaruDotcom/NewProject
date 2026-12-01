@@ -477,8 +477,8 @@ export default function CategoriesPage() {
         <div className="flex flex-col gap-3 rounded-2xl border border-amber-200/80 bg-amber-50/70 p-4 text-xs sm:flex-row sm:items-center sm:justify-between shadow-2xs">
           <div>
             <p className="font-bold text-amber-900">
-              {profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW'
-                ? 'Complete Your KYC'
+              {profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW' || profile.kycStatus === 'PENDING'
+                ? 'KYC submitted'
                 : profile.kycStatus === 'REJECTED'
                   ? 'KYC verification needs changes.'
                   : profile.kycStatus === 'RESUBMISSION_REQUIRED'
@@ -486,8 +486,8 @@ export default function CategoriesPage() {
                     : 'KYC approval is required to create or modify categories.'}
             </p>
             <p className="mt-0.5 text-gray-600">
-              {profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW'
-                ? 'Category management will unlock automatically once your verification is approved.'
+              {profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW' || profile.kycStatus === 'PENDING'
+                ? 'Category management will unlock once your KYC is approved.'
                 : profile.kycStatus === 'REJECTED'
                   ? 'Please update and resubmit your verification details to manage categories.'
                   : profile.kycStatus === 'RESUBMISSION_REQUIRED'
@@ -499,8 +499,8 @@ export default function CategoriesPage() {
             to="/dashboard/profile?tab=kyc"
             className="inline-flex w-fit items-center rounded-xl bg-tradeflow-green px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-tradeflow-green-hover shadow-2xs transition-colors"
           >
-            {profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW'
-              ? 'Check KYC Status'
+            {profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW' || profile.kycStatus === 'PENDING'
+              ? 'View KYC Status'
               : profile.kycStatus === 'REJECTED' || profile.kycStatus === 'RESUBMISSION_REQUIRED'
                 ? 'Resubmit KYC'
                 : 'Complete KYC'}
@@ -753,7 +753,7 @@ export default function CategoriesPage() {
                                     <div className="absolute -left-3.5 top-1/2 w-3.5 h-px bg-gray-200" />
 
                                     <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                                      <span className="text-[11px] font-normal text-gray-600 truncate" title={level3.name}>
+                                      <span className="text-[10.5px] font-normal text-gray-600 truncate" title={level3.name}>
                                         {level3.name}
                                       </span>
                                       <span className="rounded-full bg-gray-50 border border-gray-100 px-1.5 py-0.2 text-[9px] font-medium text-gray-500 shrink-0">
@@ -799,7 +799,7 @@ export default function CategoriesPage() {
                         <button
                           type="button"
                           onClick={() => toggleCardShowAll(cat.id)}
-                          className="text-[11px] font-semibold text-tradeflow-green hover:underline flex items-center gap-1"
+                          className="text-[10.5px] font-semibold text-tradeflow-green hover:underline flex items-center gap-1"
                         >
                           <span>{isCardExpanded ? 'Show less' : `Show all (${directSubs.length})`}</span>
                           {isCardExpanded ? (
@@ -974,7 +974,7 @@ export default function CategoriesPage() {
 
             <form onSubmit={handleSaveCategory} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Category Name *</label>
+                <label className="block font-bold text-gray-700 mb-1">Category Name <span className="required-marker" aria-hidden="true">*</span></label>
                 <input
                   type="text"
                   required
@@ -1074,7 +1074,7 @@ export default function CategoriesPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Description (Optional)</label>
+                <label className="block font-bold text-gray-700 mb-1">Description</label>
                 <textarea
                   rows={2}
                   value={description}

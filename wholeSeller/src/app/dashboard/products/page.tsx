@@ -64,17 +64,89 @@ const getColorHex = (value: string) => {
       : normalized;
   const paletteColor = COLOR_PALETTE.find((color) => color.name.toLowerCase() === alias);
   if (paletteColor) return paletteColor.hex;
-  return /^#[0-9a-f]{6}$/i.test(value) ? value : '#94A3B8';
+  const hexMatch = value.trim().match(/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+  if (!hexMatch) return '#94A3B8';
+
+  const digits = hexMatch[1];
+  return digits.length <= 4
+    ? `#${digits.slice(0, 3).split('').map((digit) => `${digit}${digit}`).join('')}`.toUpperCase()
+    : `#${digits.slice(0, 6)}`.toUpperCase();
 };
 
-const getColorName = (value: string) => (
-  COLOR_PALETTE.find((color) => color.hex.toLowerCase() === getColorHex(value).toLowerCase())?.name || 'Custom'
-);
+const getColorName = (value: string) => {
+  const normalized = value.trim().toLowerCase();
+  const alias = normalized === 'grey' || normalized === 'space grey'
+    ? 'gray'
+    : normalized === 'navy blue'
+      ? 'navy'
+      : normalized;
+  const namedColor = COLOR_PALETTE.find((color) => color.name.toLowerCase() === alias);
+  if (namedColor) return namedColor.name;
 
-const getRgbValue = (value: string) => {
+  const hexMatch = value.trim().match(/^#?([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+  if (!hexMatch) return value.trim() || 'Custom';
+
   const hex = getColorHex(value).slice(1);
-  const parts = hex.match(/.{2}/g) || ['94', 'A3', 'B8'];
-  return `RGB(${parts.map((part) => parseInt(part, 16)).join(', ')})`;
+  const rgb = hex.match(/.{2}/g)?.map((part) => parseInt(part, 16));
+  if (!rgb) return 'Custom';
+
+  return COLOR_PALETTE.reduce(
+    (closest, color) => {
+      const candidateRgb = color.hex.slice(1).match(/.{2}/g)?.map((part) => parseInt(part, 16));
+      if (!candidateRgb) return closest;
+
+      const distance = rgb.reduce(
+        (total, channel, index) => total + (channel - candidateRgb[index]) ** 2,
+        0,
+      );
+      return distance < closest.distance ? { name: color.name, distance } : closest;
+    },
+    { name: 'Custom', distance: Number.POSITIVE_INFINITY },
+  ).name;
+};
+
+const isColorAttribute = (key: string) => {
+  const normalized = key
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+
+  return /^(?:colou?rs?|available colou?rs?|colou?rs? available|product colou?rs?|colou?r names?)$/.test(normalized);
+};
+
+const hasColorAttribute = (key: string) => /colou?rs?/i.test(key);
+
+const formatColorAttributeValue = (value: unknown): string => {
+  if (Array.isArray(value)) return value.map(formatColorAttributeValue).join(', ');
+  if (typeof value !== 'string') return String(value ?? '');
+  return value.replace(/#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b/gi, getColorName);
+};
+
+const getProductColorNames = (product: Product) => {
+  const values = [
+    product.colors || [],
+    ...Object.entries(product.categoryAttributes || {})
+      .filter(([key]) => isColorAttribute(key))
+      .map(([, value]) => value),
+    ...(product.additionalOptions || [])
+      .filter((option) => isColorAttribute(option.name))
+      .map((option) => option.value),
+  ].flatMap((value) => {
+    if (Array.isArray(value)) return value;
+    return typeof value === 'string' ? value.split(/[;,|]/) : [value];
+  });
+
+  const seen = new Set<string>();
+  return values
+    .map((value) => getColorName(String(value).trim()))
+    .filter((name) => {
+      const key = name.toLowerCase();
+      if (!name || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 };
 
 async function detectImageColor(file: File): Promise<string | null> {
@@ -142,15 +214,15 @@ function ColorPicker({
           <button
             key={color.hex}
             type="button"
-            title={`${color.name} ${color.hex}`}
-            aria-label={`Select ${color.name}, ${color.hex}`}
+            title={color.name}
+            aria-label={`Select ${color.name}`}
             aria-pressed={colors.some((selected) => getColorHex(selected).toLowerCase() === color.hex.toLowerCase())}
             onClick={() => toggleColor(color.hex)}
             className={`h-8 w-8 rounded-full border shadow-sm transition ${colors.some((selected) => getColorHex(selected).toLowerCase() === color.hex.toLowerCase()) ? 'ring-2 ring-tradeflow-green ring-offset-2' : 'border-gray-300'}`}
             style={{ backgroundColor: color.hex }}
           />
         ))}
-        <label className="flex h-8 cursor-pointer items-center gap-2 rounded-full border border-tradeflow-gray-200 px-2 text-[11px] font-bold text-gray-700">
+        <label className="flex h-8 cursor-pointer items-center gap-2 rounded-full border border-tradeflow-gray-200 px-2 text-[10.5px] font-bold text-gray-700">
           <input
             aria-label="Choose custom RGB color"
             type="color"
@@ -164,12 +236,11 @@ function ColorPicker({
       {colors.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {colors.map((color, index) => (
-            <span key={`${color}-${index}`} className="inline-flex items-center gap-2 rounded-lg border border-tradeflow-gray-200 bg-tradeflow-gray-50 px-2 py-1 text-[11px]">
+            <span key={`${color}-${index}`} className="inline-flex items-center gap-2 rounded-lg border border-tradeflow-gray-200 bg-tradeflow-gray-50 px-2 py-1 text-[10.5px]">
               <span className="h-4 w-4 rounded-full border border-black/15" style={{ backgroundColor: getColorHex(color) }} />
               <span className="font-semibold">{getColorName(color)}</span>
-              <span className="font-mono text-gray-500">{getColorHex(color)} · {getRgbValue(color)}</span>
               {multiple && (
-                <button type="button" aria-label={`Remove ${color}`} onClick={() => onChange(colors.filter((_, colorIndex) => colorIndex !== index))} className="text-gray-500 hover:text-red-600">
+                <button type="button" aria-label={`Remove ${getColorName(color)}`} onClick={() => onChange(colors.filter((_, colorIndex) => colorIndex !== index))} className="text-gray-500 hover:text-red-600">
                   <X className="h-3 w-3" />
                 </button>
               )}
@@ -750,7 +821,6 @@ export default function ProductsPage() {
             </span>
           </div>
           <h1 className="text-2xl font-extrabold text-tradeflow-navy">Products Catalog</h1>
-          <p className="text-xs text-gray-500">Manage products, pricing, and stock.</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -776,7 +846,6 @@ export default function ProductsPage() {
             onClick={handleOpenAddModal}
             disabled={!canCreateProducts}
             className="flex items-center gap-2 px-4 py-2.5 bg-tradeflow-green text-tradeflow-navy text-xs font-bold rounded-xl hover:bg-tradeflow-green-hover shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-50"
-            title={!canCreateProducts ? 'Approved KYC is required' : undefined}
           >
             <Plus className="w-4 h-4" />
             <span>Add Product</span>
@@ -792,31 +861,12 @@ export default function ProductsPage() {
       )}
       {isProfileLoaded && profile.kycStatus !== 'APPROVED' && (
         <div className="flex flex-col gap-3 border border-amber-500/30 bg-amber-50 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="font-bold text-status-warning-foreground">
-              {profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW'
-                ? 'Complete Your KYC'
-                : profile.kycStatus === 'REJECTED'
-                  ? 'KYC application needs changes.'
-                  : profile.kycStatus === 'RESUBMISSION_REQUIRED'
-                    ? 'KYC resubmission requested.'
-                    : 'KYC approval is required to add products.'}
-            </p>
-            <p className="mt-1 text-xs text-status-warning-foreground">
-              {profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW'
-                ? 'Adding products will unlock automatically once your verification is approved.'
-                : profile.kycStatus === 'REJECTED'
-                  ? 'Please review admin feedback and resubmit your documents to unlock product creation.'
-                  : profile.kycStatus === 'RESUBMISSION_REQUIRED'
-                    ? 'Additional or updated documents are required before products can be added.'
-                    : `Current status: ${profile.kycStatus || 'Not submitted'}`}
-            </p>
-          </div>
+          <p className="font-bold text-status-warning-foreground">Complete Your KYC</p>
           <Link
             to="/dashboard/profile?tab=kyc"
             className="inline-flex w-fit items-center rounded-md bg-tradeflow-green px-3 py-2 text-xs font-bold text-tradeflow-navy hover:bg-tradeflow-green-hover"
           >
-            {profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW'
+            {profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW' || profile.kycStatus === 'PENDING'
               ? 'Check KYC Status'
               : profile.kycStatus === 'REJECTED' || profile.kycStatus === 'RESUBMISSION_REQUIRED'
                 ? 'Resubmit KYC'
@@ -828,7 +878,6 @@ export default function ProductsPage() {
       <React.Suspense fallback={<div className="h-20 animate-pulse rounded-2xl bg-tradeflow-gray-50 border border-tradeflow-gray-200" />}>
         <BulkProductUpload
           canImport={canCreateProducts}
-          isProfileLoaded={isProfileLoaded}
           onImported={async () => { await refreshData(true); }}
         />
       </React.Suspense>
@@ -892,6 +941,9 @@ export default function ProductsPage() {
             const cost = product.costPrice ?? 0;
             const selling = product.sellingPrice ?? product.basePrice;
             const profitMargin = selling - cost;
+            const categoryAttributes = Object.entries(product.categoryAttributes || {})
+              .filter(([key]) => !isColorAttribute(key));
+            const colorNames = getProductColorNames(product);
 
             return (
               <div
@@ -937,20 +989,30 @@ export default function ProductsPage() {
                     </div>
 
                     {/* Dynamic Category Attributes Summary Badges */}
-                    {product.categoryAttributes && Object.keys(product.categoryAttributes).length > 0 && (
-                      <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[11px] space-y-1">
+                    {(categoryAttributes.length > 0 || colorNames.length > 0) && (
+                      <div className="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-[10.5px] space-y-1">
                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block flex items-center gap-1">
                           <Sparkles className="w-3 h-3 text-green-700" />
                           <span>Category Attributes:</span>
                         </span>
-                        {Object.entries(product.categoryAttributes).map(([k, v], idx) => (
+                        {categoryAttributes.map(([k, v], idx) => (
                           <div key={`attr-${k}-${idx}`} className="flex justify-between text-xs">
                             <span className="text-gray-500 capitalize">{k}:</span>
                             <span className="font-bold text-gray-800 truncate max-w-[150px]">
-                              {Array.isArray(v) ? v.join(', ') : String(v)}
+                              {hasColorAttribute(k)
+                                ? formatColorAttributeValue(v)
+                                : Array.isArray(v) ? v.join(', ') : String(v)}
                             </span>
                           </div>
                         ))}
+                        {colorNames.length > 0 && (
+                          <div className="flex justify-between text-xs">
+                            <span className="text-gray-500">Colors:</span>
+                            <span className="max-w-[150px] truncate font-bold text-gray-800">
+                              {colorNames.join(', ')}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1125,7 +1187,7 @@ export default function ProductsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Product Name <span className="text-tradeflow-navy">*</span></label>
+                    <label className="block font-bold text-gray-700 mb-1">Product Name <span className="required-marker" aria-hidden="true">*</span></label>
                     <input
                       type="text"
                       required
@@ -1135,14 +1197,14 @@ export default function ProductsPage() {
                       className={`w-full px-3.5 py-2.5 border rounded-xl bg-tradeflow-gray-50 focus:outline-none ${getFieldError('title') || getFieldError('name') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-gray-200 focus:border-tradeflow-green'}`}
                     />
                     {(getFieldError('title') || getFieldError('name')) && (
-                      <p className="text-[11px] text-red-600 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[10.5px] text-red-600 font-semibold mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         {getFieldError('title') || getFieldError('name')}
                       </p>
                     )}
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Main Category <span className="text-tradeflow-navy">*</span></label>
+                    <label className="block font-bold text-gray-700 mb-1">Main Category <span className="required-marker" aria-hidden="true">*</span></label>
                     <select
                       value={categoryName}
                       onChange={(e) => handleCategoryChange(e.target.value)}
@@ -1154,7 +1216,7 @@ export default function ProductsPage() {
                       ))}
                     </select>
                     {(getFieldError('category') || getFieldError('categoryId')) && (
-                      <p className="text-[11px] text-red-600 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[10.5px] text-red-600 font-semibold mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         {getFieldError('category') || getFieldError('categoryId')}
                       </p>
@@ -1214,7 +1276,7 @@ export default function ProductsPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">SKU Number <span className="font-normal text-gray-500">(Optional)</span></label>
+                    <label className="block font-bold text-gray-700 mb-1">SKU Number <span className="font-normal text-gray-500"></span></label>
                     <input
                       type="text"
                       value={sku}
@@ -1222,16 +1284,16 @@ export default function ProductsPage() {
                       placeholder="e.g. SKU-9901"
                       className={`w-full px-3 py-2 border rounded-xl bg-tradeflow-gray-50 font-mono focus:outline-none ${getFieldError('sku') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-gray-200 focus:border-tradeflow-green'}`}
                     />
-                    <p className="mt-1 text-[11px] text-gray-500">Leave blank to generate an SKU automatically.</p>
+                    <p className="mt-1 text-[10.5px] text-gray-500">Leave blank to generate an SKU automatically.</p>
                     {getFieldError('sku') && (
-                      <p className="text-[11px] text-red-600 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[10.5px] text-red-600 font-semibold mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         {getFieldError('sku')}
                       </p>
                     )}
                   </div>
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Product Image <span className="text-tradeflow-navy">*</span></label>
+                    <label className="block font-bold text-gray-700 mb-1">Product Image <span className="required-marker" aria-hidden="true">*</span></label>
                     <div 
                       className="border-2 border-dashed border-tradeflow-green rounded-xl bg-tradeflow-gray-50 p-4 text-center cursor-pointer hover:bg-red-50 transition"
                       onDragOver={(e) => e.preventDefault()}
@@ -1323,7 +1385,7 @@ export default function ProductsPage() {
                         return (
                           <div key={field.key} className={field.type === 'multiselect' ? 'sm:col-span-2' : ''}>
                             <label className="block font-bold text-gray-700 mb-1 text-xs">
-                              {field.label} {field.required && <span className="text-tradeflow-navy font-bold">*</span>}
+                              {field.label} {field.required && <span className="required-marker" aria-hidden="true">*</span>}
                             </label>
 
                             {field.key === 'color' && (
@@ -1466,7 +1528,6 @@ export default function ProductsPage() {
                 <div className="space-y-2 rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Color-wise images</h3>
-                    <p className="text-[10px] text-gray-500">Optional. Uses the main gallery if no variant images are added.</p>
                   </div>
                   {colorVariants.map((variant, index) => (
                     <div key={`${variant.color}-${index}`} className="grid grid-cols-1 items-center gap-2 rounded-lg border border-tradeflow-gray-200 bg-white p-2 sm:grid-cols-[minmax(150px,1fr)_auto]">
@@ -1474,7 +1535,7 @@ export default function ProductsPage() {
                         <span
                           className="size-6 shrink-0 rounded-full border border-gray-300"
                           style={{ backgroundColor: getColorHex(variant.color) }}
-                          title={`${getColorName(variant.color)} ${getColorHex(variant.color)}`}
+                          title={getColorName(variant.color)}
                         />
                         <select
                           aria-label={`Color for variant ${index + 1}`}
@@ -1497,7 +1558,7 @@ export default function ProductsPage() {
                           className="size-7 shrink-0 cursor-pointer rounded border-0 bg-transparent p-0"
                         />
                       </div>
-                      <label className="inline-flex cursor-pointer items-center justify-center rounded-md border border-tradeflow-gray-200 px-2.5 py-1.5 text-[11px] font-bold text-gray-700 hover:bg-gray-50">
+                      <label className="inline-flex cursor-pointer items-center justify-center rounded-md border border-tradeflow-gray-200 px-2.5 py-1.5 text-[10.5px] font-bold text-gray-700 hover:bg-gray-50">
                         {variant.files.length || variant.images.length ? 'Replace images' : 'Add images'}
                         <input
                           type="file"
@@ -1550,7 +1611,6 @@ export default function ProductsPage() {
                       )}
                     </div>
                   ))}
-                  {colors.length === 0 && <p className="text-[11px] italic text-gray-500">Add a color tag above to create its image card.</p>}
                 </div>
               )}
 
@@ -1563,7 +1623,7 @@ export default function ProductsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   <div>
                     <label className="block font-bold text-gray-700 mb-1 flex items-center justify-between">
-                      <span>Cost Price (₹) <span className="text-tradeflow-navy">*</span></span>
+                      <span>Cost Price (₹) <span className="required-marker" aria-hidden="true">*</span></span>
                     </label>
                     <input
                       type="number"
@@ -1575,7 +1635,7 @@ export default function ProductsPage() {
                       className={`w-full px-3 py-2 border rounded-xl bg-tradeflow-gray-50 font-mono focus:outline-none ${getFieldError('costPrice') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-gray-200 focus:border-tradeflow-green'}`}
                     />
                     {getFieldError('costPrice') && (
-                      <p className="text-[11px] text-red-600 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[10.5px] text-red-600 font-semibold mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         {getFieldError('costPrice')}
                       </p>
@@ -1583,7 +1643,7 @@ export default function ProductsPage() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-tradeflow-navy mb-1">Wholesale Price (₹) <span className="text-tradeflow-navy">*</span></label>
+                    <label className="block font-bold text-tradeflow-navy mb-1">Wholesale Price (₹) <span className="required-marker" aria-hidden="true">*</span></label>
                     <input
                       type="number"
                       required
@@ -1594,7 +1654,7 @@ export default function ProductsPage() {
                       className={`w-full px-3 py-2 border rounded-xl bg-white font-mono font-bold text-tradeflow-navy focus:outline-none ${getFieldError('sellingPrice') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-green/40 focus:border-tradeflow-green'}`}
                     />
                     {getFieldError('sellingPrice') && (
-                      <p className="text-[11px] text-red-600 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[10.5px] text-red-600 font-semibold mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         {getFieldError('sellingPrice')}
                       </p>
@@ -1612,7 +1672,7 @@ export default function ProductsPage() {
                       className={`w-full px-3 py-2 border rounded-xl bg-tradeflow-gray-50 font-mono focus:outline-none ${getFieldError('mrp') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-gray-200 focus:border-tradeflow-green'}`}
                     />
                     {getFieldError('mrp') && (
-                      <p className="text-[11px] text-red-600 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[10.5px] text-red-600 font-semibold mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         {getFieldError('mrp')}
                       </p>
@@ -1620,7 +1680,7 @@ export default function ProductsPage() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Stock Quantity <span className="text-tradeflow-navy">*</span></label>
+                    <label className="block font-bold text-gray-700 mb-1">Stock Quantity <span className="required-marker" aria-hidden="true">*</span></label>
                     <input
                       type="number"
                       required
@@ -1631,7 +1691,7 @@ export default function ProductsPage() {
                       className={`w-full px-3 py-2 border rounded-xl bg-tradeflow-gray-50 focus:outline-none ${getFieldError('stock') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-gray-200 focus:border-tradeflow-green'}`}
                     />
                     {getFieldError('stock') && (
-                      <p className="text-[11px] text-red-600 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[10.5px] text-red-600 font-semibold mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         {getFieldError('stock')}
                       </p>
@@ -1639,7 +1699,7 @@ export default function ProductsPage() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Minimum Order Quantity <span className="text-tradeflow-navy">*</span></label>
+                    <label className="block font-bold text-gray-700 mb-1">Minimum Order Quantity <span className="required-marker" aria-hidden="true">*</span></label>
                     <input
                       type="number"
                       required
@@ -1651,7 +1711,7 @@ export default function ProductsPage() {
                       className={`w-full px-3 py-2 border rounded-xl bg-tradeflow-gray-50 font-mono focus:outline-none ${getFieldError('minOrderQty') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-gray-200 focus:border-tradeflow-green'}`}
                     />
                     {getFieldError('minOrderQty') && (
-                      <p className="text-[11px] text-red-600 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[10.5px] text-red-600 font-semibold mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         {getFieldError('minOrderQty')}
                       </p>
@@ -1659,7 +1719,7 @@ export default function ProductsPage() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-gray-700 mb-1">Order Unit <span className="text-tradeflow-navy">*</span></label>
+                    <label className="block font-bold text-gray-700 mb-1">Order Unit <span className="required-marker" aria-hidden="true">*</span></label>
                     <input
                       type="text"
                       required
@@ -1670,7 +1730,7 @@ export default function ProductsPage() {
                       className={`w-full px-3 py-2 border rounded-xl bg-tradeflow-gray-50 focus:outline-none ${getFieldError('unit') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-gray-200 focus:border-tradeflow-green'}`}
                     />
                     {getFieldError('unit') && (
-                      <p className="text-[11px] text-red-600 font-semibold mt-1 flex items-center gap-1">
+                      <p className="text-[10.5px] text-red-600 font-semibold mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                         {getFieldError('unit')}
                       </p>
@@ -1724,7 +1784,7 @@ export default function ProductsPage() {
                   <button
                     type="button"
                     onClick={handleAddPricingTier}
-                    className="px-3 py-1.5 bg-amber-500 text-white text-[11px] font-bold rounded-xl hover:bg-amber-600 transition-colors flex items-center gap-1"
+                    className="px-3 py-1.5 bg-amber-500 text-white text-[10.5px] font-bold rounded-xl hover:bg-amber-600 transition-colors flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Tier</span>
@@ -1732,7 +1792,7 @@ export default function ProductsPage() {
                 </div>
 
                 {pricingTiers.length === 0 ? (
-                  <div className="text-[11px] text-gray-500 italic">No bulk tiers added. Standard wholesale price applies.</div>
+                  <div className="text-[10.5px] text-gray-500 italic">No bulk tiers added. Standard wholesale price applies.</div>
                 ) : (
                   <div className="space-y-2">
                     {pricingTiers.map((tier, tIdx) => (

@@ -394,7 +394,7 @@ export default function BannerSlidesPage() {
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">{currentCategoryInfo.description}</p>
           </div>
-          <span className="text-[11px] text-gray-400 font-medium self-start sm:self-auto">
+          <span className="text-[10.5px] text-gray-400 font-medium self-start sm:self-auto">
             Banners are matched to your catalog & business type
           </span>
         </div>
@@ -480,7 +480,7 @@ export default function BannerSlidesPage() {
 
                 {/* Card Body */}
                 <div className="p-3 space-y-2 flex-1 flex flex-col justify-between text-xs">
-                  <p className="text-gray-600 text-[11px] line-clamp-2 leading-relaxed">{currentSubtitle}</p>
+                  <p className="text-gray-600 text-[10.5px] line-clamp-2 leading-relaxed">{currentSubtitle}</p>
 
                   <div className="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
                     <button
@@ -526,7 +526,7 @@ export default function BannerSlidesPage() {
           <div className="flex items-center gap-2">
             <Eye className="w-5 h-5 text-tradeflow-navy" />
             <h2 className="text-sm font-bold text-tradeflow-navy">Retailer Homepage Live Preview</h2>
-            <span className="text-[11px] font-semibold text-gray-500">
+            <span className="text-[10.5px] font-semibold text-gray-500">
               (Theme: <strong>{activeTheme}</strong>)
             </span>
           </div>
@@ -542,7 +542,7 @@ export default function BannerSlidesPage() {
 
             {/* Top Badges */}
             <div className="relative z-10 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-white/20 backdrop-blur-md border border-white/20">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-black uppercase tracking-wider bg-white/20 backdrop-blur-md border border-white/20">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                 {currentPreview.badgeText || 'WHOLESALE OFFER'}
               </span>
@@ -568,7 +568,7 @@ export default function BannerSlidesPage() {
                   <span>{currentPreview.buttonText || 'Shop Trade Deals'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
-                <span className="text-[11px] text-gray-300 font-medium">
+                <span className="text-[10.5px] text-gray-300 font-medium">
                   Category: <strong className="text-white">{currentPreview.targetCategory || 'All'}</strong>
                 </span>
               </div>
@@ -669,10 +669,10 @@ export default function BannerSlidesPage() {
 
                 {/* Card Body */}
                 <div className="p-3 space-y-2 flex-1 flex flex-col justify-between text-xs">
-                  <p className="text-gray-600 text-[11px] line-clamp-2 leading-relaxed">{slide.subtitle}</p>
+                  <p className="text-gray-600 text-[10.5px] line-clamp-2 leading-relaxed">{slide.subtitle}</p>
 
                   <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
-                    <span className="text-[11px] text-gray-500">
+                    <span className="text-[10.5px] text-gray-500">
                       Target: <strong>{slide.targetCategory || 'All'}</strong>
                     </span>
                     <div className="flex items-center gap-1">
@@ -714,7 +714,7 @@ export default function BannerSlidesPage() {
 
             <form onSubmit={handleSaveSlide} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Banner Heading / Title *</label>
+                <label className="block font-bold text-gray-700 mb-1">Banner Heading / Title <span className="required-marker" aria-hidden="true">*</span></label>
                 <input
                   type="text"
                   required
@@ -791,7 +791,7 @@ export default function BannerSlidesPage() {
 
               <div>
                 <label className="block font-bold text-gray-700 mb-1">Banner Image</label>
-                <p className="text-[11px] text-gray-500 mb-2">JPG, PNG, or WebP up to 5 MB.</p>
+                <p className="text-[10.5px] text-gray-500 mb-2">JPG, PNG, or WebP up to 5 MB.</p>
                 {(imagePreview || form.imageUrl) && (
                   <img
                     src={imagePreview || form.imageUrl}
@@ -825,9 +825,9 @@ export default function BannerSlidesPage() {
                       Remove Image
                     </button>
                   )}
-                  {imageFile && <span className="text-[11px] text-gray-500">{imageFile.name}</span>}
+                  {imageFile && <span className="text-[10.5px] text-gray-500">{imageFile.name}</span>}
                 </div>
-                {error && <p className="mt-2 text-[11px] font-semibold text-rose-700">{error}</p>}
+                {error && <p className="mt-2 text-[10.5px] font-semibold text-rose-700">{error}</p>}
               </div>
 
               <div>

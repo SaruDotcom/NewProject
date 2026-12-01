@@ -116,7 +116,7 @@ function BankDetailsCard({ details, status }: { details?: PaymentBankDetails | n
         </div>
         <div>
           <dt className="text-muted-foreground">Account Number</dt>
-          <dd className="mt-0.5 font-semibold text-ink">••••••••{details.accountNumber.slice(-4)}</dd>
+          <dd className="mt-0.5 break-all font-semibold text-ink">{details.accountNumber}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground">IFSC Code</dt>
@@ -388,7 +388,7 @@ function CreditRepaymentPanel({ outstanding, wholesalerId }: { outstanding: numb
               <Input value={paymentDetails} onChange={(event) => setPaymentDetails(event.target.value)} />
             </label>
           )}
-          <label className="text-xs font-bold sm:col-span-2">Receipt or screenshot (optional)
+          <label className="text-xs font-bold sm:col-span-2">Receipt or screenshot
             <Input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setScreenshot(event.target.files?.[0] || null)} />
           </label>
           <Button type="button" onClick={() => void submit()} disabled={submitting || !availableMethods.includes(paymentMethod)} className="sm:col-span-2">
@@ -660,7 +660,7 @@ export function TransactionsHistoryPage() {
                 <article key={`${transaction.transactionId}-${index}`} className="rounded-xl border p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="break-all font-mono text-[11px] font-bold text-ink">{transaction.transactionId}</p>
+                      <p className="break-all font-mono text-[10.5px] font-bold text-ink">{transaction.transactionId}</p>
                       <p className="mt-1 text-xs text-muted-foreground">Order {transaction.orderId}</p>
                     </div>
                     <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-extrabold ${statusClass(transaction.status)}`}>{transaction.status}</span>
@@ -931,7 +931,7 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
       {returnReq && (
         <div className="mt-6 rounded-2xl border border-warning/40 bg-warning/10 p-5 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-warning-foreground">Return Request</span>
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-warning-foreground">Return Request</span>
             <h3 className="text-base font-bold text-ink mt-1">Reason: {returnReq.reason || "Return requested"}</h3>
             {returnReq.retailerNote && <p className="mt-1 text-sm text-muted-foreground">Note: {returnReq.retailerNote}</p>}
             <p className="text-xs text-muted-foreground mt-0.5">Reference: {returnReq.returnNumber || returnReq._id || returnReq.id || "RET-LOGGED"}</p>
@@ -969,7 +969,7 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
                 </select>
               </div>
               <div>
-                <label className="text-sm font-semibold" htmlFor="cancel-note">Note (optional)</label>
+                <label className="text-sm font-semibold" htmlFor="cancel-note">Note</label>
                 <textarea id="cancel-note" className="mt-2 min-h-20 w-full rounded-lg border bg-background p-2 text-sm" value={cancelNote} onChange={(e) => setCancelNote(e.target.value)} maxLength={1000} />
               </div>
               <div className="flex justify-end gap-3">
@@ -1019,7 +1019,7 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
                   </select>
                 </div>
                 <div>
-                  <label className="text-sm font-semibold" htmlFor="return-note">Note (optional)</label>
+                  <label className="text-sm font-semibold" htmlFor="return-note">Note</label>
                   <textarea id="return-note" className="mt-2 min-h-20 w-full rounded-lg border bg-background p-2 text-sm" value={returnNote} onChange={(e) => setReturnNote(e.target.value)} maxLength={1000} />
                 </div>
               </div>
@@ -1091,12 +1091,12 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
                         <b className={cn("block text-sm truncate", isCurrent ? "text-primary" : "text-ink")}>
                           {step.label}
                         </b>
-                        <p className="text-[11px] text-muted-foreground truncate">
+                        <p className="text-[10.5px] text-muted-foreground truncate">
                           {isCompleted ? "Completed" : isCurrent ? (order.status === "Pending" ? "Awaiting confirmation" : "In progress") : "Pending"}
                         </p>
                       </div>
                     </div>
-                    <p className="mt-2 text-[11px] text-muted-foreground leading-tight">
+                    <p className="mt-2 text-[10.5px] text-muted-foreground leading-tight">
                       {step.desc}
                     </p>
                   </div>
@@ -1240,7 +1240,7 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
                         <p className="text-sm font-bold text-ink truncate">
                           {order.shippingDetails.biltyFileName || "Shipping_Bilty_Document"}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-[10.5px] text-muted-foreground">
                           Official carrier receipt document
                         </p>
                       </div>
@@ -1321,7 +1321,7 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-extrabold text-ink truncate">{name}</p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-[10.5px] text-muted-foreground">
                           Qty: <strong className="text-ink">{item.quantity}</strong> · {money(item.pricePerUnit || 0)}/unit
                         </p>
                       </div>
@@ -1522,7 +1522,7 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
         <article className="mt-5 overflow-hidden border border-stone-200">
           <h2 className="border-b border-stone-200 px-3 py-3 text-sm font-extrabold">Product details</h2>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-[11px]">
+            <table className="w-full min-w-[640px] text-left text-[10.5px]">
               <thead className="bg-[#1d2d40] text-[9px] uppercase tracking-wide text-white"><tr>
                 <th className="p-2">S.No.</th><th className="p-2">Product / SKU</th><th className="p-2 text-right">Qty</th><th className="p-2 text-right">Unit price</th><th className="p-2 text-right">Tax</th><th className="p-2 text-right">Discount</th><th className="p-2 text-right">Total</th>
               </tr></thead>
@@ -1668,7 +1668,7 @@ export function CartPage() {
         <div className="shell py-12 sm:py-16">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="max-w-2xl">
-              <span className="inline-flex rounded-full bg-primary/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+              <span className="inline-flex rounded-full bg-primary/10 px-3.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-primary">
                 YOUR CART
               </span>
               <div className="mt-3 flex flex-wrap items-baseline gap-3">
@@ -1766,7 +1766,7 @@ export function CartPage() {
                               {wholesaler.name}
                             </Link>
                             {wholesaler.verified && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-700">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10.5px] font-bold text-emerald-700">
                                 <Verified className="size-3 text-emerald-600" />
                                 Verified
                               </span>
@@ -1815,7 +1815,7 @@ export function CartPage() {
                 </div>
                 <div className="flex justify-between gap-4">
                   <span className="text-muted-foreground">Estimated delivery</span>
-                  <span className="text-right font-semibold text-emerald-600">Confirmed by each wholesaler</span>
+                  <span className="text-right font-semibold text-emerald-600">Confirmed by wholesaler</span>
                 </div>
               </div>
 
@@ -2376,7 +2376,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
                   setQrImageError(false);
                   void startQrSession();
                 }}
-                className="mt-2 rounded bg-primary text-primary-foreground px-3 py-1 font-bold text-[11px]"
+                className="mt-2 rounded bg-primary text-primary-foreground px-3 py-1 font-bold text-[10.5px]"
               >
                 Retry Loading QR
               </button>
@@ -2401,7 +2401,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
             <p className="text-xs font-semibold text-ink">
               Scan with any UPI app (GPay, PhonePe, Paytm, BHIM)
             </p>
-            <p className="text-[11px] text-muted-foreground max-w-sm mx-auto">
+            <p className="text-[10.5px] text-muted-foreground max-w-sm mx-auto">
               {qrSecondsLeft > 0
                 ? `QR display expires in ${Math.floor(qrSecondsLeft / 60)}:${String(qrSecondsLeft % 60).padStart(2, "0")}. Display expiry only closes this session timer; your wholesaler's saved QR remains valid.`
                 : "Display session expired. The saved QR code above is still valid to scan and pay. You can refresh the session timer below."}
@@ -2602,7 +2602,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
                   )}
 
                   {!loadingCredit && !isCreditEnabled && (
-                    <div className="mt-2 text-[11px] font-semibold text-amber-700">
+                    <div className="mt-2 text-[10.5px] font-semibold text-amber-700">
                       {creditInfo?.creditStatus === "PENDING_APPROVAL"
                         ? "Your credit request is pending wholesaler approval."
                         : "Credit is not currently enabled for your account."}
@@ -2615,13 +2615,13 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
                   )}
 
                   {!loadingCredit && isCreditEnabled && !meetsMinOrder && (
-                    <div className="mt-2 text-[11px] font-semibold text-amber-700">
+                    <div className="mt-2 text-[10.5px] font-semibold text-amber-700">
                       ⚠️ Minimum order value for credit purchase is {money(minOrderForCredit)}.
                     </div>
                   )}
 
                   {!loadingCredit && isCreditEnabled && meetsMinOrder && availableCredit < finalTotal && (
-                    <div className="mt-2 text-[11px] font-semibold text-amber-700">
+                    <div className="mt-2 text-[10.5px] font-semibold text-amber-700">
                       🚫 Order total ({money(finalTotal)}) exceeds your available credit limit ({money(availableCredit)}). Outstanding: {money(outstanding)} / Limit: {money(effectiveLimit)}.
                     </div>
                   )}
@@ -2658,7 +2658,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
                         <Input value={paymentDetails} onChange={(event) => setPaymentDetails(event.target.value)} />
                       </label>
                     )}
-                    <label className="text-xs font-bold text-ink sm:col-span-2">Receipt or screenshot (optional)
+                    <label className="text-xs font-bold text-ink sm:col-span-2">Receipt or screenshot
                       <Input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setPaymentScreenshot(event.target.files?.[0] || null)} />
                     </label>
                     <Button type="button" onClick={() => void submitPaymentReport()} disabled={submitting} className="sm:col-span-2">
@@ -2709,7 +2709,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
                           APPLIED
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[11px] font-medium text-emerald-800 dark:text-emerald-200">
+                      <p className="mt-0.5 text-[10.5px] font-medium text-emerald-800 dark:text-emerald-200">
                         Saving <b className="font-bold">{money(discountAmount)}</b> on this order
                       </p>
                     </div>
@@ -2736,7 +2736,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
               <div className="rounded-xl border border-dashed border-border/80 bg-muted/20 p-3.5 text-center">
                 <LocalOffer className="mx-auto !size-5 text-muted-foreground/50" />
                 <p className="mt-1 text-xs font-bold text-ink">No offers available for this order</p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="mt-0.5 text-[10.5px] text-muted-foreground">
                   Check back later or enter a promo code below
                 </p>
               </div>
@@ -2782,13 +2782,13 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
                           <span className="font-mono text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded border border-dashed border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200">
                             {coupon.code}
                           </span>
-                          <span className="text-[11px] font-extrabold text-emerald-600 dark:text-emerald-400">
+                          <span className="text-[10.5px] font-extrabold text-emerald-600 dark:text-emerald-400">
                             {discountBadge}
                           </span>
                         </div>
 
                         {isApplied ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100 dark:bg-emerald-900/60 dark:text-emerald-300 px-2 py-0.5 rounded-full">
+                          <span className="inline-flex items-center gap-1 text-[10.5px] font-bold text-emerald-700 bg-emerald-100 dark:bg-emerald-900/60 dark:text-emerald-300 px-2 py-0.5 rounded-full">
                             <Check className="!size-3" /> Applied
                           </span>
                         ) : (
@@ -2815,7 +2815,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
                           {coupon.title}
                         </b>
                         {coupon.description && (
-                          <p className="mt-0.5 text-[11px] text-muted-foreground leading-snug line-clamp-1">
+                          <p className="mt-0.5 text-[10.5px] text-muted-foreground leading-snug line-clamp-1">
                             {coupon.description}
                           </p>
                         )}
@@ -2867,7 +2867,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
                 <button
                   type="button"
                   onClick={() => setShowManualInput(true)}
-                  className="text-[11px] font-bold text-primary hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  className="text-[10.5px] font-bold text-primary hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>Have an unlisted promo code?</span>
                   <ChevronDown className="size-3" />
@@ -2875,7 +2875,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
               ) : (
                 <div className="space-y-1.5 pt-1.5 border-t border-border/60">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-muted-foreground">Enter promo code</span>
+                    <span className="text-[10.5px] font-bold text-muted-foreground">Enter promo code</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -2909,7 +2909,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
                     </Button>
                   </div>
                   {couponError && (
-                    <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">⚠️ {couponError}</p>
+                    <p className="text-[10.5px] font-semibold text-rose-600 dark:text-rose-400">⚠️ {couponError}</p>
                   )}
                 </div>
               )}
@@ -2998,7 +2998,7 @@ export function WishlistPage() {
         <div className="shell py-12 sm:py-16">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="max-w-2xl">
-              <span className="inline-flex rounded-full bg-primary/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+              <span className="inline-flex rounded-full bg-primary/10 px-3.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-primary">
                 SAVED FOR LATER
               </span>
               <div className="mt-3 flex flex-wrap items-baseline gap-3">
@@ -3059,7 +3059,7 @@ export function NotificationsPage() {
         <div className="shell py-12 sm:py-16">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="max-w-2xl">
-              <span className="inline-flex rounded-full bg-primary/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+              <span className="inline-flex rounded-full bg-primary/10 px-3.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-primary">
                 NOTIFICATIONS
               </span>
               <div className="mt-3 flex flex-wrap items-baseline gap-3">
@@ -3800,10 +3800,10 @@ export function AuthPage({
     }
   };
 
-  const title = mode === "login" ? "Retailer Sign In" : mode === "register" ? "Retailer Registration" : "Reset Password";
+  const title = mode === "login" ? "Retailer Sign In" : mode === "register" ? "Registration" : "Reset Password";
 
   return (
-    <main className="relative min-h-[calc(100vh-80px)] overflow-hidden bg-[#F4F7F8] px-4 py-8 sm:py-12 flex items-center justify-center">
+    <main className="relative min-h-[calc(100vh-80px)] overflow-hidden bg-[#F4F7F8] px-4 py-6 sm:py-8 flex items-center justify-center">
       {/* Ambient background decoration */}
       {mode !== "register" && <div className="pointer-events-none absolute -top-40 -left-40 size-[520px] rounded-full bg-[#20A66A]/10 blur-[110px]" />}
       {mode !== "register" && <div className="pointer-events-none absolute -bottom-40 -right-40 size-[520px] rounded-full bg-[#12304A]/10 blur-[110px]" />}
@@ -3855,7 +3855,7 @@ export function AuthPage({
             {activeReferralWholesaler && (
               <div className="mt-6 rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-white/12 to-white/5 p-4.5 backdrop-blur-md shadow-xl">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-400">
                     <span className="size-2 rounded-full bg-emerald-400 animate-pulse" />
                     Invited by Distributor
                   </span>
@@ -3871,7 +3871,7 @@ export function AuthPage({
                     className="size-12 rounded-xl border border-emerald-400/40 bg-white text-base shadow-sm"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] font-medium text-slate-300">You are joining:</p>
+                    <p className="text-[10.5px] font-medium text-slate-300">You are joining:</p>
                     <p className="truncate text-base font-extrabold text-white">
                       {activeReferralWholesaler.businessName}
                     </p>
@@ -3885,11 +3885,11 @@ export function AuthPage({
                 </div>
                 {mode === "register" && (
                   <div className="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between">
-                    <span className="text-[11px] text-slate-300">Not your wholesaler?</span>
+                    <span className="text-[10.5px] text-slate-300">Not your wholesaler?</span>
                     <button
                       type="button"
                       onClick={clearReferral}
-                      className="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 underline underline-offset-2 cursor-pointer transition-colors"
+                      className="text-[10.5px] font-bold text-emerald-300 hover:text-emerald-200 underline underline-offset-2 cursor-pointer transition-colors"
                     >
                       Clear & switch
                     </button>
@@ -3921,7 +3921,7 @@ export function AuthPage({
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-white">Direct Wholesale Rates</p>
-                  <p className="text-[11px] text-slate-300 truncate">Tier-1 distributor pricing with zero broker commission.</p>
+                  <p className="text-[10.5px] text-slate-300 truncate">Tier-1 distributor pricing with zero broker commission.</p>
                 </div>
               </div>
 
@@ -3931,7 +3931,7 @@ export function AuthPage({
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-white">Store Doorstep Delivery</p>
-                  <p className="text-[11px] text-slate-300 truncate">Fast order dispatch directly to your shop with live tracking.</p>
+                  <p className="text-[10.5px] text-slate-300 truncate">Fast order dispatch directly to your shop with live tracking.</p>
                 </div>
               </div>
 
@@ -3941,14 +3941,14 @@ export function AuthPage({
                 </div>
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-white">100% Tax Compliant (ITC)</p>
-                  <p className="text-[11px] text-slate-300 truncate">Automated GST tax invoices ready for monthly input credit.</p>
+                  <p className="text-[10.5px] text-slate-300 truncate">Automated GST tax invoices ready for monthly input credit.</p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Bottom Trust Badge */}
-          <div className="relative z-10 mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-300">
+          <div className="relative z-10 mt-8 pt-6 border-t border-white/10 flex items-center justify-between text-[10.5px] text-slate-300">
             <span className="flex items-center gap-1.5">
               <VerifiedUser className="!size-3.5 text-emerald-400" />
               256-Bit SSL Encrypted
@@ -3958,26 +3958,30 @@ export function AuthPage({
         </section>
 
         {/* Right Column: Dynamic Form & Status View */}
-        <section className={cn("bg-white p-6 sm:p-10 flex flex-col justify-between", mode !== "register" && "lg:col-span-7")}>
+        <section className={cn(
+          "bg-white flex flex-col justify-between",
+          mode === "register" ? "p-5 sm:p-7" : "p-6 sm:p-10",
+          mode !== "register" && "lg:col-span-7",
+        )}>
           <div>
             {/* Top Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-700">
-                  {mode === "register" ? "Retailer Onboarding" : mode === "login" ? "Retailer Portal" : "Security"}
-                </span>
+                {mode !== "register" && (
+                  <span className="text-[10.5px] font-black uppercase tracking-wider text-emerald-700">
+                    {mode === "login" ? "Retailer Portal" : "Security"}
+                  </span>
+                )}
                 <h1 className="text-2xl sm:text-3xl font-black text-[#12304A] tracking-tight mt-0.5">
                   {title}
                 </h1>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {mode === "forgot"
-                    ? "We'll send a reset link to your account email."
-                    : mode === "register"
-                      ? canShowRegisterForm
-                        ? "Fill in your store details to activate your wholesale buying account."
-                        : "Create your account using your wholesaler's invite link."
+                {mode !== "register" && (
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {mode === "forgot"
+                      ? "We'll send a reset link to your account email."
                       : "Sign in with your retailer ID or email and password."}
-                </p>
+                  </p>
+                )}
               </div>
               {mode === "login" && (
                 <button
@@ -4046,10 +4050,7 @@ export function AuthPage({
                     <div>
                       <h2 className="text-lg font-extrabold text-[#12304A]">Invitation Link Invalid</h2>
                       <p role="alert" className="mt-2 text-sm font-semibold leading-relaxed text-red-600">
-                        This link is not valid. Please ask your wholesaler for a new link.
-                      </p>
-                      <p className="mt-2 text-xs text-muted-foreground max-w-md mx-auto">
-                        Wholesaler invite links are single-use or unique. Please ask your distributor for an updated registration link.
+                        This link is not valid. Please ask your wholesaler for a new one.
                       </p>
                     </div>
                   </div>
@@ -4079,21 +4080,10 @@ export function AuthPage({
                       <LockIcon className="size-7" />
                     </div>
                     <div>
-                      <h2 className="text-lg font-extrabold text-[#12304A]">Distributor Invitation Required</h2>
+                      <h2 className="text-lg font-extrabold text-[#12304A]">Wholesaler Invitation Required</h2>
                       <p className="mt-2 text-sm font-semibold leading-relaxed text-muted-foreground">
-                        Please open the registration link sent by your wholesaler.
+                        Open the registration link from your wholesaler to continue.
                       </p>
-                      <div className="mt-5 rounded-2xl border border-gray-100 bg-white p-4 text-left text-xs text-muted-foreground space-y-2.5">
-                        <p className="font-bold text-[#12304A]">How to join your distributor:</p>
-                        <div className="flex items-start gap-2.5">
-                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">1</span>
-                          <span>Request an invite link from your authorized FMCG or product wholesaler.</span>
-                        </div>
-                        <div className="flex items-start gap-2.5">
-                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">2</span>
-                          <span>Click the link received on WhatsApp or SMS to auto-verify your retailer account.</span>
-                        </div>
-                      </div>
                     </div>
                   </div>
                 )}
@@ -4111,20 +4101,19 @@ export function AuthPage({
 
             {/* State: Registration Form */}
             {mode === "register" && canShowRegisterForm && (
-              <form className="mt-6 space-y-6" onSubmit={handleAuthSubmit}>
+              <form className="mt-4 space-y-4" onSubmit={handleAuthSubmit}>
                 {/* Section 1: Store & Owner Identity */}
-                <div className="space-y-3.5">
+                <div className="space-y-3">
                   <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
                     <Store className="size-4 text-emerald-600" />
                     <span className="text-xs font-bold uppercase tracking-wider text-[#12304A]">
-                      1. Store & Owner Identity
+                      Store & Owner
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    {/* Owner / Contact Name */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label className="block text-xs font-bold text-[#12304A]">
-                      Owner / Contact Name <span className="text-red-500">*</span>
+                      Name <span className="required-marker" aria-hidden="true">*</span>
                       <Input
                         className="mt-1.5"
                         type="text"
@@ -4135,9 +4124,8 @@ export function AuthPage({
                       />
                     </label>
 
-                    {/* Business / Store Name */}
                     <label className="block text-xs font-bold text-[#12304A]">
-                      Business / Store Name <span className="text-red-500">*</span>
+                      Business Name <span className="required-marker" aria-hidden="true">*</span>
                       <Input
                         className="mt-1.5"
                         type="text"
@@ -4152,18 +4140,18 @@ export function AuthPage({
                 </div>
 
                 {/* Section 2: Contact & Store Location */}
-                <div className="space-y-3.5">
+                <div className="space-y-3">
                   <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
                     <MapPin className="size-4 text-emerald-600" />
                     <span className="text-xs font-bold uppercase tracking-wider text-[#12304A]">
-                      2. Contact & Store Location
+                      Contact & Address
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     {/* Mobile Number */}
                     <label className="block text-xs font-bold text-[#12304A]">
-                      10-Digit Mobile Number <span className="text-red-500">*</span>
+                      Mobile No. <span className="required-marker" aria-hidden="true">*</span>
                       <Input
                         className="mt-1.5"
                         type="tel"
@@ -4180,7 +4168,7 @@ export function AuthPage({
 
                     {/* Email */}
                     <label className="block text-xs font-bold text-[#12304A]">
-                      Email Address (Gmail / Email ID) <span className="text-red-500">*</span>
+                      Email <span className="required-marker" aria-hidden="true">*</span>
                       <Input
                         className="mt-1.5"
                         type="email"
@@ -4195,7 +4183,7 @@ export function AuthPage({
                     {/* Shop address */}
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-bold text-[#12304A]">
-                        Shop address <span className="text-red-500">*</span>
+                        Address <span className="required-marker" aria-hidden="true">*</span>
                         <Input
                           className="mt-1.5"
                           value={address}
@@ -4209,15 +4197,15 @@ export function AuthPage({
                     {/* City, State, Pincode */}
                     <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <label className="block text-xs font-bold text-[#12304A]">
-                        City <span className="text-red-500">*</span>
+                        City <span className="required-marker" aria-hidden="true">*</span>
                         <Input className="mt-1.5" value={city} onChange={(event) => setCity(event.target.value)} required />
                       </label>
                       <label className="block text-xs font-bold text-[#12304A]">
-                        State <span className="text-red-500">*</span>
+                        State <span className="required-marker" aria-hidden="true">*</span>
                         <Input className="mt-1.5" value={state} onChange={(event) => setState(event.target.value)} required />
                       </label>
                       <label className="block text-xs font-bold text-[#12304A]">
-                        Pincode <span className="text-red-500">*</span>
+                        Pincode <span className="required-marker" aria-hidden="true">*</span>
                         <Input
                           className="mt-1.5"
                           inputMode="numeric"
@@ -4233,17 +4221,17 @@ export function AuthPage({
                 </div>
 
                 {/* Section 3: Account Security */}
-                <div className="space-y-3.5">
+                <div className="space-y-3">
                   <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
                     <LockIcon className="size-4 text-emerald-600" />
                     <span className="text-xs font-bold uppercase tracking-wider text-[#12304A]">
-                      3. Account Security
+                      Account Security
                     </span>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-[#12304A]">
-                      Password <span className="text-red-500">*</span>
+                      Password <span className="required-marker" aria-hidden="true">*</span>
                       <div className="relative mt-1.5 flex items-center">
                         <Input
                           type={showPassword ? "text" : "password"}
@@ -4262,7 +4250,6 @@ export function AuthPage({
                           {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                         </button>
                       </div>
-                      <span className="mt-1 block text-[11px] font-normal text-muted-foreground">At least 6 characters.</span>
                     </label>
                   </div>
                 </div>
@@ -4287,7 +4274,7 @@ export function AuthPage({
                       </span>
                     )}
                   </Button>
-                  <p className="mt-2.5 text-center text-[11px] text-muted-foreground">
+                  <p className="mt-2.5 text-center text-[10.5px] text-muted-foreground">
                     By registering, you agree to NEXORA's B2B Terms of Service and Privacy Policy.
                   </p>
                 </div>
@@ -4298,7 +4285,7 @@ export function AuthPage({
             {mode === "login" && (
               <form className="mt-6 space-y-4" onSubmit={handleAuthSubmit}>
                 <label className="block text-xs font-bold text-[#12304A]">
-                  Retailer ID / Email Address <span className="text-red-500">*</span>
+                  Retailer ID / Email Address <span className="required-marker" aria-hidden="true">*</span>
                   <Input
                     className="mt-1.5"
                     type="text"
@@ -4312,7 +4299,7 @@ export function AuthPage({
 
                 <label className="block text-xs font-bold text-[#12304A]">
                   <div className="flex items-center justify-between">
-                    <span>Password <span className="text-red-500">*</span></span>
+                    <span>Password <span className="required-marker" aria-hidden="true">*</span></span>
                     <Link to="/forgot-password" className="text-xs font-bold text-emerald-700 hover:underline">
                       Forgot password?
                     </Link>
@@ -4354,7 +4341,7 @@ export function AuthPage({
             {mode === "forgot" && (
               <form className="mt-6 space-y-4" onSubmit={handleAuthSubmit}>
                 <label className="block text-xs font-bold text-[#12304A]">
-                  Registered Email Address <span className="text-red-500">*</span>
+                  Registered Email Address <span className="required-marker" aria-hidden="true">*</span>
                   <Input
                     className="mt-1.5"
                     type="email"
@@ -4364,7 +4351,7 @@ export function AuthPage({
                     onChange={(e) => setEmail(e.target.value)}
                     required
                   />
-                  <span className="mt-1 block text-[11px] font-normal text-muted-foreground">
+                  <span className="mt-1 block text-[10.5px] font-normal text-muted-foreground">
                     We'll send password reset instructions to this email.
                   </span>
                 </label>
@@ -4394,7 +4381,7 @@ export function AuthPage({
           </div>
 
           {/* Bottom Footer Switcher */}
-          <div className="mt-8 pt-4 border-t border-slate-100 text-center text-xs text-muted-foreground">
+          <div className={cn("mt-8 pt-4 border-t border-slate-100 text-center text-xs text-muted-foreground", mode === "register" && "hidden")}>
             {mode === "login" ? (
               <>
                 {activeReferralWholesaler ? (
@@ -4412,17 +4399,7 @@ export function AuthPage({
                   <p>New here? Please open the registration link your wholesaler sent you.</p>
                 )}
               </>
-            ) : (
-              mode === "register" && canShowRegisterForm && (
-                <button
-                  type="button"
-                  onClick={() => setMode("login")}
-                  className="text-primary hover:underline font-bold cursor-pointer"
-                >
-                  Already have an account? Sign in
-                </button>
-              )
-            )}
+            ) : null}
           </div>
         </section>
       </div>

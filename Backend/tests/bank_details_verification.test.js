@@ -126,7 +126,7 @@ describe('Wholesaler bank details and retailer payment options', () => {
     expect(retailerOptions.body.data.paymentMethods).toEqual(
       expect.arrayContaining(['UPI', 'BANK_TRANSFER', 'NET_BANKING'])
     );
-    expect(retailerOptions.body.data.bankDetails.accountNumber).toBe('••••••••9012');
+    expect(retailerOptions.body.data.bankDetails.accountNumber).toBe(bankDetails.accountNumber);
   });
 
   it('requires approved KYC to save bank details but keeps UPI independent', async () => {

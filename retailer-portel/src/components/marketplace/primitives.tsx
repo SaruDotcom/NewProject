@@ -676,7 +676,7 @@ export function CartItem({ product, quantity }: { product: Product; quantity: nu
           <b className="text-base font-extrabold text-ink sm:text-lg block transition-all">
             {money(product.price * effectiveQty)}
           </b>
-          <span className="text-[11px] text-muted-foreground hidden sm:block">
+          <span className="text-[10.5px] text-muted-foreground hidden sm:block">
             {effectiveQty} × {money(product.price)}
           </span>
         </div>
@@ -818,7 +818,7 @@ export function OrderCard({ order }: { order: Order }) {
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <span className="text-[11px] font-medium text-muted-foreground block">Subtotal</span>
+                <span className="text-[10.5px] font-medium text-muted-foreground block">Subtotal</span>
                 <strong className="text-sm sm:text-base font-extrabold text-ink">{money(itemSubtotal)}</strong>
               </div>
             </div>

@@ -240,7 +240,7 @@ export default function WholesalerProfilePage() {
             <Save className="h-4 w-4" /> {savingBranding ? 'Saving…' : 'Save branding'}
           </button>
         </form>
-        <p className="mt-2 text-[11px] text-gray-500">Optional image: JPG, JPEG, PNG, or WebP up to 5 MB.</p>
+        <p className="mt-2 text-[10.5px] text-gray-500">Optional image: JPG, JPEG, PNG, or WebP up to 5 MB.</p>
         {brandingError && <p role="alert" className="mt-3 text-xs font-semibold text-red-600">{brandingError}</p>}
         {brandingSaved && <p role="status" className="mt-3 text-xs font-semibold text-green-700">Business branding saved.</p>}
       </section>
@@ -305,7 +305,7 @@ export default function WholesalerProfilePage() {
 function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] font-semibold text-gray-500">{label}</dt>
+      <dt className="text-[10.5px] font-semibold text-gray-500">{label}</dt>
       <dd className="mt-1 break-words text-sm font-bold text-tradeflow-navy">{value || 'Not provided'}</dd>
     </div>
   );

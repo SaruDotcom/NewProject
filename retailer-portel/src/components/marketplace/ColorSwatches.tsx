@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { normalizeColorName, uniqueColorNames } from '@/lib/color';
 import { ProductImage } from './ProductImage';
 
 const COLOR_MAP: Record<string, string> = {
@@ -56,13 +57,15 @@ export function ColorSwatches({
   className = '',
 }: ColorSwatchesProps) {
   if (!colors || colors.length === 0) return null;
+  const normalizedColors = uniqueColorNames(colors);
 
   return (
     <div className={cn('flex flex-wrap gap-2.5 items-center', className)}>
-      {colors.map((color) => {
-        const isSelected = selectedColor.toLowerCase() === color.toLowerCase();
+      {normalizedColors.map((color) => {
+        const isSelected = selectedColor.toLowerCase() === normalizeColorName(selectedColor).toLowerCase()
+          && normalizeColorName(selectedColor).toLowerCase() === color.toLowerCase();
         const variant = colorVariants.find(
-          (v) => v.color.toLowerCase() === color.toLowerCase()
+          (v) => normalizeColorName(v.color).toLowerCase() === color.toLowerCase()
         );
         const variantImage = variant?.images?.[0];
         const hex = getColorHex(color);

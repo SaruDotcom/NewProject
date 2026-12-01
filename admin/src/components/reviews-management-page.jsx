@@ -454,7 +454,7 @@ export function ReviewsManagementPage() {
             </div>
           </div>
           <span
-            className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusStyle(item.status)}`}
+            className={`rounded-full border px-2.5 py-1 text-[10.5px] font-semibold ${statusStyle(item.status)}`}
           >
             {isFeedback
               ? item.status || "Open"
@@ -465,7 +465,7 @@ export function ReviewsManagementPage() {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-semibold text-stone-600">
+          <span className="inline-flex items-center rounded-full bg-stone-100 px-2.5 py-1 text-[10.5px] font-semibold text-stone-600">
             {category}
           </span>
           <div className="flex items-center gap-3">
@@ -504,7 +504,7 @@ export function ReviewsManagementPage() {
             <Eye className="mr-1.5 size-3.5" /> View details
           </Button>
           {isFeedback ? (
-            <span className="text-[11px] text-stone-400">
+            <span className="text-[10.5px] text-stone-400">
               {item.ticketNo || "Feedback ticket"}
             </span>
           ) : (
@@ -519,7 +519,7 @@ export function ReviewsManagementPage() {
     <div className="space-y-7 pb-8">
       <header className="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#718174]">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#718174]">
             Marketplace voice
           </p>
           <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#20352a] sm:text-4xl">
@@ -768,7 +768,7 @@ export function ReviewsManagementPage() {
           {selectedItem && (
             <>
               <DialogHeader className="pr-7">
-                <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#718174]">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.15em] text-[#718174]">
                   {selectedItem.kind === "feedback"
                     ? "Wholesaler feedback"
                     : selectedItem.category || "Partner review"}
@@ -802,7 +802,7 @@ export function ReviewsManagementPage() {
                   <div className="space-y-1 text-right">
                     <StarRating rating={selectedItem.rating} />
                     <span
-                      className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${statusStyle(selectedItem.status)}`}
+                      className={`inline-flex rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${statusStyle(selectedItem.status)}`}
                     >
                       {selectedItem.status || "Open"}
                     </span>
@@ -812,7 +812,7 @@ export function ReviewsManagementPage() {
                 {selectedItem.kind === "review" && (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-stone-200 p-3">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-stone-400">
+                      <p className="text-[10.5px] font-bold uppercase tracking-wide text-stone-400">
                         Review category
                       </p>
                       <p className="mt-1 text-sm font-semibold text-stone-700">
@@ -820,7 +820,7 @@ export function ReviewsManagementPage() {
                       </p>
                     </div>
                     <div className="rounded-xl border border-stone-200 p-3">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-stone-400">
+                      <p className="text-[10.5px] font-bold uppercase tracking-wide text-stone-400">
                         Recipient
                       </p>
                       <p className="mt-1 text-sm font-semibold text-stone-700">
@@ -838,7 +838,7 @@ export function ReviewsManagementPage() {
                 {selectedItem.kind === "feedback" && (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-stone-200 p-3">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-stone-400">
+                      <p className="text-[10.5px] font-bold uppercase tracking-wide text-stone-400">
                         Feedback category
                       </p>
                       <p className="mt-1 text-sm font-semibold text-stone-700">
@@ -846,7 +846,7 @@ export function ReviewsManagementPage() {
                       </p>
                     </div>
                     <div className="rounded-xl border border-stone-200 p-3">
-                      <p className="text-[11px] font-bold uppercase tracking-wide text-stone-400">
+                      <p className="text-[10.5px] font-bold uppercase tracking-wide text-stone-400">
                         Ticket
                       </p>
                       <p className="mt-1 text-sm font-semibold text-stone-700">
@@ -857,7 +857,7 @@ export function ReviewsManagementPage() {
                 )}
 
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-stone-400">
+                  <p className="text-[10.5px] font-bold uppercase tracking-wide text-stone-400">
                     {selectedItem.kind === "feedback"
                       ? "Feedback message"
                       : "Review"}
@@ -889,7 +889,7 @@ export function ReviewsManagementPage() {
                                   "Participant"}
                                 {entry.role ? ` · ${entry.role}` : ""}
                               </p>
-                              <time className="text-[11px] text-stone-400">
+                              <time className="text-[10.5px] text-stone-400">
                                 {formatDate(entry.createdAt, true)}
                               </time>
                             </div>

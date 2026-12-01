@@ -5,6 +5,8 @@ const {
   SubscriptionPayment,
   WholesalerProfile,
   WholesalerSubscription,
+  User,
+  Order,
 } = require('../src/models');
 const SubscriptionService = require('../src/modules/subscriptions/subscriptions.service');
 
@@ -63,6 +65,143 @@ describe('Wholesaler subscriptions', () => {
     });
     expect(() => SubscriptionService.validatePlanInput({ billingPeriod: 'ANNUAL' }))
       .toThrow('Billing period must be MONTHLY or YEARLY');
+  });
+
+  test('validates subscription sales limits, commission metadata, and benefits', () => {
+    expect(SubscriptionService.validatePlanInput({
+      salesLimit: 20,
+      commissionPercentage: 10,
+      features: ['Priority support', 'Unlimited products', 'priority support'],
+    })).toEqual({
+      salesLimit: 20,
+      commissionPercentage: 10,
+      features: [
+        { title: 'Priority support', enabled: true, order: 0 },
+        { title: 'Unlimited products', enabled: true, order: 1 },
+      ],
+    });
+
+    expect(() => SubscriptionService.validatePlanInput({ salesLimit: 1.5 }))
+      .toThrow('Sales limit must be a non-negative whole number');
+    expect(() => SubscriptionService.validatePlanInput({ commissionPercentage: 101 }))
+      .toThrow('Commission percentage must be between 0 and 100');
+  });
+
+  test('allows editing the stored price for a canonical plan', async () => {
+    const plan = { _id: 'plan-monthly', key: 'WHOLESALER_MONTHLY', price: 299, billingPeriod: 'MONTHLY' };
+    jest.spyOn(SubscriptionService, 'getPlan').mockResolvedValue(plan);
+    const updatePlan = jest.spyOn(SubscriptionPlan, 'findByIdAndUpdate')
+      .mockResolvedValue({ ...plan, price: 350 });
+
+    await expect(SubscriptionService.updatePlan(plan._id, { price: 350 }))
+      .resolves.toMatchObject({ price: 350 });
+    expect(updatePlan).toHaveBeenCalledWith(
+      plan._id,
+      { $set: { price: 350 } },
+      { new: true, runValidators: true },
+    );
+  });
+
+  test('keeps canonical plans from being disabled but permits edits to an already-disabled plan', async () => {
+    const activePlan = { _id: 'plan-active', key: 'WHOLESALER_MONTHLY', isActive: true };
+    jest.spyOn(SubscriptionService, 'getPlan').mockResolvedValue(activePlan);
+    await expect(SubscriptionService.updatePlan(activePlan._id, { isActive: false }))
+      .rejects.toThrow('The six standard wholesaler plans cannot be disabled');
+
+    jest.restoreAllMocks();
+    const inactivePlan = { _id: 'plan-inactive', key: 'WHOLESALER_MONTHLY', isActive: false };
+    jest.spyOn(SubscriptionService, 'getPlan').mockResolvedValue(inactivePlan);
+    jest.spyOn(SubscriptionPlan, 'findByIdAndUpdate').mockResolvedValue({ ...inactivePlan, price: 350 });
+
+    await expect(SubscriptionService.updatePlan(inactivePlan._id, { price: 350 }))
+      .resolves.toMatchObject({ price: 350 });
+  });
+
+  test('calculates subscriber analytics from current statuses and billing periods', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-03-01T00:00:00.000Z'));
+    const subscriptions = [
+      { _id: 'sub-monthly', userId: { _id: 'user-monthly', name: 'Monthly' }, planId: { _id: 'plan-monthly', name: 'Basic Monthly' }, status: 'ACTIVE', billingPeriod: 'MONTHLY', amount: 299, renewalDate: new Date('2026-04-01') },
+      { _id: 'sub-yearly', userId: { _id: 'user-yearly', name: 'Yearly' }, planId: { _id: 'plan-yearly', name: 'Basic Yearly' }, status: 'ACTIVE', billingPeriod: 'YEARLY', amount: 1499, renewalDate: new Date('2027-03-01') },
+      { _id: 'sub-expired', userId: { _id: 'user-expired', name: 'Expired' }, planId: { _id: 'plan-monthly' }, status: 'ACTIVE', billingPeriod: 'MONTHLY', amount: 299, renewalDate: new Date('2026-02-01') },
+      { _id: 'sub-cancelled', userId: { _id: 'user-cancelled', name: 'Cancelled' }, planId: { _id: 'plan-yearly' }, status: 'CANCELLED', billingPeriod: 'YEARLY', amount: 1499, renewalDate: new Date('2027-03-01') },
+    ];
+    const query = (value) => ({
+      sort: jest.fn().mockReturnThis(),
+      populate: jest.fn().mockReturnThis(),
+      lean: jest.fn().mockResolvedValue(value),
+    });
+    jest.spyOn(WholesalerSubscription, 'find').mockReturnValue(query(subscriptions));
+    jest.spyOn(SubscriptionPayment, 'find').mockReturnValue(query([]));
+    jest.spyOn(WholesalerSubscription, 'aggregate').mockResolvedValue([]);
+    jest.spyOn(SubscriptionService, 'getPlans').mockResolvedValue([]);
+
+    const result = await SubscriptionService.listSubscribers();
+
+    expect(result.analytics).toEqual({
+      totalActiveSubscribers: 2,
+      monthlyActiveSubscriptions: 1,
+      yearlyActiveSubscriptions: 1,
+      totalMonthlySubscriptionRevenue: 299,
+      totalYearlySubscriptionRevenue: 1499,
+      expiredSubscriptions: 1,
+      cancelledSubscriptions: 1,
+    });
+    expect(result.subscribers.map((subscriber) => subscriber.status)).toEqual([
+      'ACTIVE',
+      'ACTIVE',
+      'EXPIRED',
+      'CANCELLED',
+    ]);
+  });
+
+  test('returns wholesaler subscription and delivered-sales details for the admin view', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-02-01T00:00:00.000Z'));
+    const user = { _id: 'user-detail', name: 'Owner', email: 'owner@example.test', phone: '1234567890' };
+    const profile = { businessName: 'Sample Wholesale', kycStatus: 'APPROVED' };
+    const subscription = {
+      status: 'ACTIVE',
+      startedAt: new Date('2026-01-01T00:00:00.000Z'),
+      renewalDate: new Date('2026-12-31T00:00:00.000Z'),
+      billingPeriod: 'YEARLY',
+      amount: 1499,
+      salesLimit: 20,
+      commissionPercentage: 8,
+      planId: { name: 'Basic Yearly' },
+    };
+    const userQuery = { select: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(user) };
+    const profileQuery = { lean: jest.fn().mockResolvedValue(profile) };
+    const subscriptionQuery = { populate: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue(subscription) };
+    const paymentQuery = { sort: jest.fn().mockReturnThis(), lean: jest.fn().mockResolvedValue([]) };
+    jest.spyOn(User, 'findById').mockReturnValue(userQuery);
+    jest.spyOn(WholesalerProfile, 'findOne').mockReturnValue(profileQuery);
+    jest.spyOn(WholesalerSubscription, 'findOne').mockReturnValue(subscriptionQuery);
+    jest.spyOn(SubscriptionPayment, 'find').mockReturnValue(paymentQuery);
+    jest.spyOn(Order, 'aggregate').mockResolvedValue([{
+      lifetime: [{ completedOrders: 4, completedSalesAmount: 12500 }],
+      currentPeriod: [{ salesUsed: 2 }],
+    }]);
+
+    const result = await SubscriptionService.getAdminSubscriberDetails(user._id);
+
+    expect(result).toMatchObject({
+      user,
+      wholesaler: profile,
+      subscription: {
+        planName: 'Basic Yearly',
+        billingPeriod: 'YEARLY',
+        salesLimit: 20,
+        salesUsed: 2,
+        remainingSalesLimit: 18,
+        commissionPercentage: 8,
+      },
+      sales: { completedOrders: 4, completedSalesAmount: 12500, salesUsed: 2 },
+      payments: [],
+    });
+    expect(Order.aggregate).toHaveBeenCalledWith(expect.arrayContaining([
+      expect.objectContaining({
+        $match: expect.objectContaining({ wholesalerId: user._id, orderStatus: 'DELIVERED' }),
+      }),
+    ]));
   });
 
   test('rejects an invalid Razorpay signature before looking up a purchase', async () => {
@@ -361,7 +500,10 @@ describe('Wholesaler subscriptions', () => {
     expect(WholesalerSubscription.findOneAndUpdate).toHaveBeenCalledWith(
       { _id: 'subscription-1', razorpayPaymentId: 'previous-payment' },
       expect.objectContaining({
-        $set: expect.objectContaining({ renewalDate: new Date('2025-02-28T12:00:00.000Z') }),
+        $set: expect.objectContaining({
+          currentPeriodStartedAt: renewalDate,
+          renewalDate: new Date('2025-02-28T12:00:00.000Z'),
+        }),
       }),
       { new: true, runValidators: true },
     );
@@ -407,6 +549,7 @@ describe('Wholesaler subscriptions', () => {
       expect.objectContaining({
         $set: expect.objectContaining({
           billingPeriod: 'YEARLY',
+          currentPeriodStartedAt: new Date('2025-03-01T12:00:00.000Z'),
           renewalDate: new Date('2026-03-01T12:00:00.000Z'),
           amount: 3000,
         }),

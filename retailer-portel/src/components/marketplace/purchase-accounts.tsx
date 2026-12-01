@@ -702,7 +702,7 @@ export function PurchaseAccountsPage({ initialTab = "overview" }: { initialTab?:
                   <article key={String(label)} className="rounded-2xl border bg-card p-5 shadow-sm">
                     <p className="text-xs font-semibold text-muted-foreground">{label}</p>
                     <p className="mt-2 text-2xl font-black text-ink">{money(Number(amount))}</p>
-                    <p className="mt-2 text-[11px] leading-4 text-muted-foreground">{hint}</p>
+                    <p className="mt-2 text-[10.5px] leading-4 text-muted-foreground">{hint}</p>
                   </article>
                 ))}
               </div>
@@ -797,7 +797,7 @@ export function PurchaseAccountsPage({ initialTab = "overview" }: { initialTab?:
                   return (
                   <details key={group.id} className="mt-4 rounded-xl border bg-background" open={ledgerGroups.length === 1}>
                     <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-3 p-4">
-                      <div><p className="font-extrabold text-ink">{group.name}</p><p className="mt-1 text-[11px] text-muted-foreground">Opening balance: Not recorded · Next due: {formatDate(group.nextDue)}</p></div>
+                      <div><p className="font-extrabold text-ink">{group.name}</p><p className="mt-1 text-[10.5px] text-muted-foreground">Opening balance: Not recorded · Next due: {formatDate(group.nextDue)}</p></div>
                       <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-right text-xs sm:grid-cols-4">
                         <span>Purchases <b className="block text-ink">{money(group.purchases)}</b></span><span>Payments <b className="block text-emerald-700">{money(group.payments)}</b></span><span>Returns <b className="block text-emerald-700">{money(group.returns)}</b></span><span>Balance <b className="block text-amber-700">{money(group.due)}</b></span>
                       </div>
@@ -850,8 +850,8 @@ export function PurchaseAccountsPage({ initialTab = "overview" }: { initialTab?:
                 {!paymentOptionsQuery.isLoading && !availableMethods.length && <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">No payment methods are currently enabled by this wholesaler.</p>}
                 <label className="block space-y-1.5 text-sm font-semibold">UTR / transaction reference<Input value={paymentReference} onChange={(event) => setPaymentReference(event.target.value)} minLength={4} maxLength={100} required /></label>
                 {["CASH_DEPOSIT", "CHEQUE"].includes(paymentMode) && <label className="block space-y-1.5 text-sm font-semibold">Deposit / cheque details<Input value={paymentDetails} onChange={(event) => setPaymentDetails(event.target.value)} maxLength={500} required /></label>}
-                <label className="block space-y-1.5 text-sm font-semibold">Payment proof (optional)<Input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" onChange={(event) => setPaymentProof(event.target.files?.[0] || null)} /></label>
-                <label className="block space-y-1.5 text-sm font-semibold">Notes (optional)<textarea value={paymentNotes} onChange={(event) => setPaymentNotes(event.target.value)} maxLength={500} rows={2} className="w-full rounded-lg border bg-background p-3 text-sm" /></label>
+                <label className="block space-y-1.5 text-sm font-semibold">Payment proof<Input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" onChange={(event) => setPaymentProof(event.target.files?.[0] || null)} /></label>
+                <label className="block space-y-1.5 text-sm font-semibold">Notes<textarea value={paymentNotes} onChange={(event) => setPaymentNotes(event.target.value)} maxLength={500} rows={2} className="w-full rounded-lg border bg-background p-3 text-sm" /></label>
                 <Button type="submit" className="w-full" disabled={submittingPayment || !selectedPaymentOrder || !availableMethods.length}>{submittingPayment ? "Submitting…" : "Submit for Verification"}</Button>
               </form>
 
@@ -895,7 +895,7 @@ export function PurchaseAccountsPage({ initialTab = "overview" }: { initialTab?:
                   ["delivery", "Delivery experience"],
                   ["communication", "Communication"],
                 ] as const).map(([key, label]) => <label key={key} className="flex items-center justify-between gap-3 text-sm font-semibold">{label}<select value={categoryRatings[key]} onChange={(event) => setCategoryRatings((current) => ({ ...current, [key]: Number(event.target.value) as CategoryRatings[typeof key] }))} className="h-9 rounded-lg border bg-background px-2">{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value} / 5</option>)}</select></label>)}
-                <label className="block space-y-1.5 text-sm font-semibold">Title (optional)<Input value={reviewTitle} onChange={(event) => setReviewTitle(event.target.value)} maxLength={120} /></label>
+                <label className="block space-y-1.5 text-sm font-semibold">Title<Input value={reviewTitle} onChange={(event) => setReviewTitle(event.target.value)} maxLength={120} /></label>
                 <label className="block space-y-1.5 text-sm font-semibold">Written feedback<textarea required value={reviewComment} onChange={(event) => setReviewComment(event.target.value)} maxLength={2000} rows={4} className="w-full rounded-lg border bg-background p-3 text-sm" /></label>
                 <Button type="submit" className="w-full" disabled={!reviewOrder || !reviewComment.trim() || submittingReview}>{submittingReview ? "Saving…" : existingReview ? "Update Review" : "Submit Review"}</Button>
               </form>
@@ -974,7 +974,7 @@ export function PurchaseAccountsPage({ initialTab = "overview" }: { initialTab?:
                 <article className="mt-5 overflow-hidden border border-[#e5e8ec]">
                   <h3 className="border-b border-[#e5e8ec] px-3 py-3 text-sm font-extrabold">Product details</h3>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[690px] text-left text-[11px]">
+                    <table className="w-full min-w-[690px] text-left text-[10.5px]">
                       <thead className="bg-[#1d2d40] text-[9px] uppercase tracking-wide text-white"><tr>
                         <th className="px-2 py-3">S.No.</th><th className="px-2 py-3">Product / SKU</th><th className="px-2 py-3 text-right">Qty</th><th className="px-2 py-3 text-right">Unit price</th><th className="px-2 py-3 text-right">Tax</th><th className="px-2 py-3 text-right">Discount</th><th className="px-2 py-3 text-right">Total</th>
                       </tr></thead>

@@ -611,7 +611,7 @@ export default function OrdersPage() {
                   <button
                     type="button"
                     onClick={() => openShippingModalForOrder(selectedOrder)}
-                    className="text-[11px] font-bold text-blue-700 hover:underline"
+                    className="text-[10.5px] font-bold text-blue-700 hover:underline"
                   >
                     Edit Shipping Details
                   </button>
@@ -645,7 +645,7 @@ export default function OrdersPage() {
                         href={selectedOrder.shippingDetails.biltyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px]"
+                        className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[10.5px]"
                       >
                         <ExternalLink className="w-3 h-3" /> View
                       </a>
@@ -654,7 +654,7 @@ export default function OrdersPage() {
                         download={selectedOrder.shippingDetails.biltyFileName || 'bilty'}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[11px]"
+                        className="text-blue-600 font-bold hover:underline flex items-center gap-1 text-[10.5px]"
                       >
                         <Download className="w-3 h-3" /> Download
                       </a>
@@ -662,7 +662,7 @@ export default function OrdersPage() {
                   </div>
                 )}
                 {selectedOrder.shippingDetails?.shippingNotes && (
-                  <div className="text-[11px] text-gray-600 bg-white p-2.5 rounded-lg border border-blue-100">
+                  <div className="text-[10.5px] text-gray-600 bg-white p-2.5 rounded-lg border border-blue-100">
                     <span className="font-bold text-gray-700">Notes: </span>
                     {selectedOrder.shippingDetails.shippingNotes}
                   </div>
@@ -788,7 +788,7 @@ export default function OrdersPage() {
                 </span>
                 <div>
                   <h2 className="text-base font-extrabold text-tradeflow-navy">Dispatch Order & Shipping Details</h2>
-                  <p className="text-[11px] text-gray-500 font-mono">Order {selectedOrder.orderNumber} • {selectedOrder.retailerName}</p>
+                  <p className="text-[10.5px] text-gray-500 font-mono">Order {selectedOrder.orderNumber} • {selectedOrder.retailerName}</p>
                 </div>
               </div>
               <button
@@ -836,7 +836,7 @@ export default function OrdersPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="sm:col-span-2">
                   <label className="text-xs font-bold text-tradeflow-navy block mb-1">
-                    Transport / Courier Company Name <span className="text-red-500">*</span>
+                    Transport / Courier Company Name <span className="required-marker" aria-hidden="true">*</span>
                   </label>
                   <input
                     type="text"
@@ -856,7 +856,7 @@ export default function OrdersPage() {
                   <input
                     type="text"
                     maxLength={50}
-                    pattern="(?=.*[0-9])[A-Za-z0-9][A-Za-z0-9 ./-]{2,49}"
+                    pattern={"(?=.*[0-9])[A-Za-z0-9](?:[A-Za-z0-9 .\\/]|-){2,49}"}
                     title="Use 3–50 letters, digits, spaces, dots, slashes, or hyphens, including at least one digit."
                     placeholder="e.g. BLT-98234 / LR-4401"
                     value={shippingForm.biltyNumber}
@@ -873,7 +873,7 @@ export default function OrdersPage() {
                   <input
                     type="text"
                     maxLength={50}
-                    pattern="(?=.*[0-9])[A-Za-z0-9][A-Za-z0-9 ./-]{2,49}"
+                    pattern={"(?=.*[0-9])[A-Za-z0-9](?:[A-Za-z0-9 .\\/]|-){2,49}"}
                     title="Use 3–50 letters, digits, spaces, dots, slashes, or hyphens, including at least one digit."
                     placeholder="e.g. TRK-77881920"
                     value={shippingForm.trackingNumber}
@@ -884,7 +884,7 @@ export default function OrdersPage() {
 
                 <div>
                   <label className="text-xs font-bold text-tradeflow-navy block mb-1">
-                    Shipping Date <span className="text-red-500">*</span>
+                    Shipping Date <span className="required-marker" aria-hidden="true">*</span>
                   </label>
                   <input
                     type="date"
@@ -956,14 +956,14 @@ export default function OrdersPage() {
                   )}
                 </div>
                 {biltyUploadError && (
-                  <p className="text-[11px] text-red-600 font-semibold">{biltyUploadError}</p>
+                  <p className="text-[10.5px] text-red-600 font-semibold">{biltyUploadError}</p>
                 )}
               </div>
 
               {/* Additional Shipping Notes */}
               <div>
                 <label className="text-xs font-bold text-tradeflow-navy block mb-1">
-                  Additional Shipping Notes (Optional)
+                  Additional Shipping Notes
                 </label>
                 <textarea
                   rows={2}

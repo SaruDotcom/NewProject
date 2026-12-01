@@ -299,10 +299,14 @@ export default function KycPage() {
   };
 
   const isLocked = ['SUBMITTED', 'UNDER_REVIEW', 'APPROVED'].includes(status);
+  const hasSubmittedKyc = ['SUBMITTED', 'UNDER_REVIEW', 'PENDING'].includes(status);
+  const displayStatus = hasSubmittedKyc
+    ? 'Submitted'
+    : status.replace(/_/g, ' ');
   const statusConfig = status === 'APPROVED'
     ? { icon: CheckCircle2, tone: 'border-status-success/25 bg-tradeflow-green-50 text-status-success', title: 'KYC approved', detail: 'You can now add products and categories.' }
-    : isLocked
-      ? { icon: Clock3, tone: 'border-amber-500/30 bg-amber-50 text-status-warning-foreground', title: 'Complete Your KYC', detail: 'Please complete your KYC verification to activate your business management features.' }
+    : hasSubmittedKyc
+      ? { icon: Clock3, tone: 'border-amber-500/30 bg-amber-50 text-status-warning-foreground', title: 'KYC status', detail: 'Your KYC details have been submitted. Business management features will be available after approval.' }
       : { icon: AlertCircle, tone: 'border-tradeflow-green/20 bg-tradeflow-green-50 text-green-700', title: status === 'REJECTED' ? 'KYC needs changes' : status === 'RESUBMISSION_REQUIRED' ? 'KYC resubmission requested' : 'Complete Your KYC', detail: reviewReason || 'Please complete your KYC verification to activate your business management features.' };
   const StatusIcon = statusConfig.icon;
   const existingBusinessProof = [...existingDocuments]
@@ -314,12 +318,12 @@ export default function KycPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <header className="flex flex-col gap-4 border-b border-tradeflow-gray-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wide text-green-700"><FileCheck2 className="h-4 w-4" /> Account verification</div>
+          <div className="mb-2 flex items-center gap-2 text-[10.5px] font-extrabold uppercase tracking-wide text-green-700"><FileCheck2 className="h-4 w-4" /> Account verification</div>
           <h1 className="text-3xl font-extrabold text-tradeflow-navy">Verify your business</h1>
-          <p className="mt-1 text-sm text-gray-500">Submit your legal identity and payout details for review.</p>
+          <p className="mt-1 text-sm text-gray-500">Submit your legal identity and payout details to verify your business.</p>
         </div>
         <div className={`inline-flex w-fit items-center gap-2 rounded-md border px-3 py-2 text-xs font-bold ${statusConfig.tone}`}>
-          <StatusIcon className="h-4 w-4" /> {statusConfig.title} <span className="opacity-70">·</span> {status.replace(/_/g, ' ')}
+          <StatusIcon className="h-4 w-4" /> {statusConfig.title} <span className="opacity-70">·</span> {displayStatus}
         </div>
       </header>
 
@@ -336,12 +340,12 @@ export default function KycPage() {
                   <h2 className="mt-1 text-base font-extrabold text-tradeflow-navy">Legal details</h2>
                 </div>
                 <div className="grid gap-4 p-5 sm:grid-cols-2">
-                  <label className={fieldClass}>Business name (optional)<input className={inputClass} value={form.businessName} onChange={changeField('businessName')} /></label>
-                  <label className={fieldClass}>Proprietor / owner name (optional)<input className={inputClass} value={form.ownerName} onChange={changeField('ownerName')} /></label>
-                  <label className={fieldClass}>Registration type (optional)<select className={inputClass} value={form.businessType} onChange={changeField('businessType')}><option value="">Select registration type (optional)</option><option value="Proprietorship">Sole proprietorship</option><option value="Partnership">Partnership</option><option value="LLP">Limited liability partnership (LLP)</option><option value="Private Limited">Private limited company</option><option value="Public Limited">Public limited company</option><option value="Other">Other</option></select></label>
-                  <label className={fieldClass}>Registration number (optional)<input className={inputClass} value={form.registrationNumber} maxLength={100} onChange={changeField('registrationNumber')} placeholder="CIN, LLPIN, or other registration number" /></label>
+                  <label className={fieldClass}>Business name<input className={inputClass} value={form.businessName} onChange={changeField('businessName')} /></label>
+                  <label className={fieldClass}>Proprietor / owner name<input className={inputClass} value={form.ownerName} onChange={changeField('ownerName')} /></label>
+                  <label className={fieldClass}>Registration type<select className={inputClass} value={form.businessType} onChange={changeField('businessType')}><option value="">Select registration type</option><option value="Proprietorship">Sole proprietorship</option><option value="Partnership">Partnership</option><option value="LLP">Limited liability partnership (LLP)</option><option value="Private Limited">Private limited company</option><option value="Public Limited">Public limited company</option><option value="Other">Other</option></select></label>
+                  <label className={fieldClass}>Registration number<input className={inputClass} value={form.registrationNumber} maxLength={100} onChange={changeField('registrationNumber')} placeholder="CIN, LLPIN, or other registration number" /></label>
                   <label className={fieldClass}>
-                    PAN number *
+                    PAN number <span className="required-marker" aria-hidden="true">*</span>
                     <input
                       required
                       maxLength={10}
@@ -354,7 +358,7 @@ export default function KycPage() {
                   </label>
                   
                   <div className={`${fieldClass} sm:col-span-2 rounded-md border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3.5`}>
-                    <p className="text-xs font-bold text-tradeflow-navy">Do you have a GST number? (optional)</p>
+                    <p className="text-xs font-bold text-tradeflow-navy">Do you have a GST number?</p>
                     <div className="flex items-center gap-6 pt-2">
                       <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-tradeflow-navy">
                         <input
@@ -381,7 +385,7 @@ export default function KycPage() {
 
                   {form.hasGst && (
                     <label className={`${fieldClass} sm:col-span-2`}>
-                      GSTIN / GST Number (optional)
+                      GSTIN / GST Number
                       <input
                         className={`${inputClass} uppercase tracking-wider font-mono`}
                         value={form.gstin}
@@ -401,11 +405,11 @@ export default function KycPage() {
                   <h2 className="mt-1 text-base font-extrabold text-tradeflow-navy">Where your business is registered</h2>
                 </div>
                 <div className="grid gap-4 p-5 sm:grid-cols-2">
-                  <label className={`${fieldClass} sm:col-span-2`}>Street address (optional)<input className={inputClass} value={form.street} onChange={changeField('street')} /></label>
-                  <label className={fieldClass}>City (optional)<input className={inputClass} value={form.city} onChange={changeField('city')} /></label>
-                  <label className={fieldClass}>State (optional)<input className={inputClass} value={form.state} onChange={changeField('state')} /></label>
+                  <label className={`${fieldClass} sm:col-span-2`}>Street address<input className={inputClass} value={form.street} onChange={changeField('street')} /></label>
+                  <label className={fieldClass}>City<input className={inputClass} value={form.city} onChange={changeField('city')} /></label>
+                  <label className={fieldClass}>State<input className={inputClass} value={form.state} onChange={changeField('state')} /></label>
                   <label className={fieldClass}>
-                    PIN code (optional)
+                    PIN code
                     <input
                       maxLength={6}
                       className={`${inputClass} font-mono`}
@@ -421,15 +425,15 @@ export default function KycPage() {
               <section className="overflow-hidden rounded-lg border border-tradeflow-gray-200 bg-white shadow-sm">
                 <div className="border-b border-tradeflow-gray-200 px-5 py-4 flex items-center justify-between">
                   <div>
-                    <p className="text-[10px] font-extrabold uppercase tracking-wide text-green-700">03 · Payout account (Optional)</p>
+                    <p className="text-[10px] font-extrabold uppercase tracking-wide text-green-700">03 · Payout account</p>
                     <h2 className="mt-1 text-base font-extrabold text-tradeflow-navy">Bank details</h2>
                   </div>
                   <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-md">Optional</span>
                 </div>
                 <div className="grid gap-4 p-5 sm:grid-cols-2">
-                  <label className={fieldClass}>Account holder name (optional)<input className={inputClass} value={form.accountHolderName} maxLength={100} onChange={changeField('accountHolderName')} placeholder="Enter account holder name" /></label>
+                  <label className={fieldClass}>Account holder name<input className={inputClass} value={form.accountHolderName} maxLength={100} onChange={changeField('accountHolderName')} placeholder="Enter account holder name" /></label>
                   <label className={fieldClass}>
-                    Account number (optional)
+                    Account number
                     <input
                       maxLength={18}
                       className={`${inputClass} font-mono`}
@@ -440,7 +444,7 @@ export default function KycPage() {
                     />
                   </label>
                   <label className={fieldClass}>
-                    IFSC code (optional)
+                    IFSC code
                     <input
                       maxLength={11}
                       className={`${inputClass} uppercase tracking-wider font-mono`}
@@ -450,8 +454,8 @@ export default function KycPage() {
                       autoComplete="off"
                     />
                   </label>
-                  <label className={fieldClass}>Bank name (optional)<input className={inputClass} value={form.bankName} maxLength={100} onChange={changeField('bankName')} placeholder="Enter bank name" /></label>
-                  <label className={fieldClass}>Branch (optional)<input className={inputClass} value={form.branch} maxLength={100} onChange={changeField('branch')} placeholder="Enter branch name" /></label>
+                  <label className={fieldClass}>Bank name<input className={inputClass} value={form.bankName} maxLength={100} onChange={changeField('bankName')} placeholder="Enter bank name" /></label>
+                  <label className={fieldClass}>Branch<input className={inputClass} value={form.branch} maxLength={100} onChange={changeField('branch')} placeholder="Enter branch name" /></label>
                 </div>
               </section>
             </fieldset>
@@ -481,7 +485,7 @@ export default function KycPage() {
                   return (
                     <div key={slot.key} className="rounded-md border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3">
                       <div className="mb-2 flex items-center justify-between gap-2">
-                        <div><p className="text-xs font-extrabold text-tradeflow-navy">{slot.title}</p><p className="text-[11px] text-gray-500">{slot.side}</p></div>
+                        <div><p className="text-xs font-extrabold text-tradeflow-navy">{slot.title}</p><p className="text-[10.5px] text-gray-500">{slot.side}</p></div>
                         {existing && !selectedFile && <span className="rounded-sm bg-tradeflow-green-50 px-2 py-1 text-[10px] font-bold text-status-success">On file</span>}
                       </div>
                       <label htmlFor={labelId} className={`group relative flex h-36 cursor-pointer items-center justify-center overflow-hidden rounded border border-dashed ${preview ? 'border-status-success/40 bg-white' : 'border-tradeflow-gray-300 bg-white hover:border-tradeflow-green'}`}>
@@ -499,7 +503,7 @@ export default function KycPage() {
                         <p className="text-xs font-extrabold text-tradeflow-navy">
                           Business registration certificate
                         </p>
-                        <p className="text-[11px] text-gray-500">Optional · PDF, JPG or PNG · up to 10 MB</p>
+                        <p className="text-[10.5px] text-gray-500">Optional · PDF, JPG or PNG · up to 10 MB</p>
                       </div>
                       {existingBusinessProof && !businessProofFile && (
                         <span className="shrink-0 rounded-sm bg-tradeflow-green-50 px-2 py-1 text-[10px] font-bold text-status-success">
@@ -533,7 +537,7 @@ export default function KycPage() {
                     />
                   </div>
               </div>
-              <div className="flex items-start gap-2 border-t border-tradeflow-gray-200 bg-tradeflow-gray-50 px-4 py-3 text-[11px] leading-relaxed text-gray-600">
+              <div className="flex items-start gap-2 border-t border-tradeflow-gray-200 bg-tradeflow-gray-50 px-4 py-3 text-[10.5px] leading-relaxed text-gray-600">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-status-success" />
                 Your documents are sent securely and only visible to you and authorized reviewers.
               </div>

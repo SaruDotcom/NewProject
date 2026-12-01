@@ -9,6 +9,8 @@ const subscriptionPaymentSchema = new mongoose.Schema(
     billingPeriod: { type: String, enum: ['MONTHLY', 'YEARLY'], default: 'MONTHLY' },
     amount: { type: Number, required: true, min: 0 },
     amountPaise: { type: Number, required: true, min: 0 },
+    salesLimit: { type: Number, min: 0, default: undefined },
+    commissionPercentage: { type: Number, min: 0, max: 100, default: undefined },
     currency: { type: String, default: 'INR' },
     status: { type: String, enum: ['PENDING', 'PAID', 'FAILED', 'CANCELLED'], default: 'PENDING', index: true },
     approvalStatus: { type: String, enum: ['PENDING', 'APPROVED'], default: 'PENDING', index: true },

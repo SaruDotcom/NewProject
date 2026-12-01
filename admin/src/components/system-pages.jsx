@@ -374,9 +374,9 @@ export function ReportsPage() {
                   dataKey: "month",
                   tickLine: false,
                   axisLine: false,
-                  fontSize: 11,
+                  fontSize: 10.5,
                 }),
-                _jsx(YAxis, { tickLine: false, axisLine: false, fontSize: 11 }),
+                _jsx(YAxis, { tickLine: false, axisLine: false, fontSize: 10.5 }),
                 _jsx(Tooltip, {
                   contentStyle: {
                     borderColor: "var(--color-border)",
@@ -462,7 +462,7 @@ export function NotificationsPage() {
                   children: [
                     _jsx(StatusBadge, { status: n.module ?? "System" }),
                     _jsx("p", {
-                      className: "mt-1 text-[11px] text-muted-foreground",
+                      className: "mt-1 text-[10.5px] text-muted-foreground",
                       children: n.time,
                     }),
                   ],
@@ -776,7 +776,7 @@ export function ActivityPage() {
                             children: [entry.user, entry.entity].filter(Boolean).join(" · "),
                           }),
                           _jsx("p", {
-                            className: "mt-1 text-[11px] text-muted-foreground",
+                            className: "mt-1 text-[10.5px] text-muted-foreground",
                             children: entry.timestamp
                               ? new Date(entry.timestamp).toLocaleString()
                               : "Date unavailable",
@@ -983,7 +983,7 @@ export function SettingsPage() {
           </div>
         </div>
         {lastSavedTime && (
-          <div className="text-[11px] font-mono text-muted-foreground bg-muted/50 px-2.5 py-1 rounded-md">
+          <div className="text-[10.5px] font-mono text-muted-foreground bg-muted/50 px-2.5 py-1 rounded-md">
             Last saved: {lastSavedTime}
           </div>
         )}
@@ -1017,34 +1017,34 @@ export function SettingsPage() {
           >
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label className="text-xs font-bold">Marketplace Name *</Label>
+                <Label className="text-xs font-bold">Marketplace Name <span className="required-marker" aria-hidden="true">*</span></Label>
                 <Input
                   value="ThokStore"
                   disabled
                   placeholder="ThokStore"
                 />
-                <p className="text-[11px] text-muted-foreground">The platform name is fixed as ThokStore.</p>
+                <p className="text-[10.5px] text-muted-foreground">The platform name is fixed as ThokStore.</p>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold">Official Support Email *</Label>
+                <Label className="text-xs font-bold">Official Support Email <span className="required-marker" aria-hidden="true">*</span></Label>
                 <Input
                   type="email"
                   value={settings.supportEmail}
                   onChange={(e) => handleChange("supportEmail", e.target.value)}
                   placeholder="support@vyaparone.com"
                 />
-                <p className="text-[11px] text-muted-foreground">Primary contact email for system tickets and inquiries.</p>
+                <p className="text-[10.5px] text-muted-foreground">Primary contact email for system tickets and inquiries.</p>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold">Support Helpline Phone *</Label>
+                <Label className="text-xs font-bold">Support Helpline Phone <span className="required-marker" aria-hidden="true">*</span></Label>
                 <Input
                   value={settings.supportPhone}
                   onChange={(e) => handleChange("supportPhone", e.target.value)}
                   placeholder="+91 1800-123-9999"
                 />
-                <p className="text-[11px] text-muted-foreground">Toll-free customer support line for wholesalers and retailers.</p>
+                <p className="text-[10.5px] text-muted-foreground">Toll-free customer support line for wholesalers and retailers.</p>
               </div>
 
               <div className="space-y-2">
@@ -1059,7 +1059,7 @@ export function SettingsPage() {
                     <SelectItem value="AED (AED)">AED (UAE Dirham)</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] text-muted-foreground">Default currency used across all transaction processing.</p>
+                <p className="text-[10.5px] text-muted-foreground">Default currency used across all transaction processing.</p>
               </div>
 
               <div className="sm:col-span-2 space-y-2">
@@ -1069,14 +1069,14 @@ export function SettingsPage() {
                   onChange={(e) => handleChange("supportAddress", e.target.value)}
                   placeholder="Company office address"
                 />
-                <p className="text-[11px] text-muted-foreground">Official business address printed on legal documents and footers.</p>
+                <p className="text-[10.5px] text-muted-foreground">Official business address printed on legal documents and footers.</p>
               </div>
             </div>
 
             <div className="mt-6 pt-5 border-t flex items-center justify-between">
               <div>
                 <Label className="text-xs font-bold text-foreground">Maintenance Mode</Label>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-[10.5px] text-muted-foreground">
                   Temporarily pause new order placements while keeping portals in read-only mode.
                 </p>
               </div>
@@ -1107,7 +1107,7 @@ export function SettingsPage() {
                   />
                   <span className="absolute right-3 top-2.5 text-xs font-bold text-muted-foreground">%</span>
                 </div>
-                <p className="text-[11px] text-muted-foreground">Standard commission deducted from gross order subtotal.</p>
+                <p className="text-[10.5px] text-muted-foreground">Standard commission deducted from gross order subtotal.</p>
               </div>
 
               <div className="space-y-2">
@@ -1121,7 +1121,7 @@ export function SettingsPage() {
                     className="pl-8 font-mono font-bold"
                   />
                 </div>
-                <p className="text-[11px] text-muted-foreground">Floor commission amount charged for low-value orders.</p>
+                <p className="text-[10.5px] text-muted-foreground">Floor commission amount charged for low-value orders.</p>
               </div>
 
               <div className="space-y-2">
@@ -1135,7 +1135,7 @@ export function SettingsPage() {
                     className="pl-8 font-mono font-bold"
                   />
                 </div>
-                <p className="text-[11px] text-muted-foreground">Upper cap on commission fee for bulk high-value orders.</p>
+                <p className="text-[10.5px] text-muted-foreground">Upper cap on commission fee for bulk high-value orders.</p>
               </div>
             </div>
           </SectionCard>
@@ -1156,7 +1156,7 @@ export function SettingsPage() {
                     className="pl-8 font-mono font-bold"
                   />
                 </div>
-                <p className="text-[11px] text-muted-foreground">Minimum wallet balance required for payout requests.</p>
+                <p className="text-[10.5px] text-muted-foreground">Minimum wallet balance required for payout requests.</p>
               </div>
 
               <div className="space-y-2">
@@ -1172,7 +1172,7 @@ export function SettingsPage() {
                     <SelectItem value="Weekly">Weekly (Every Monday)</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] text-muted-foreground">Time taken to release earnings after order delivery.</p>
+                <p className="text-[10.5px] text-muted-foreground">Time taken to release earnings after order delivery.</p>
               </div>
 
               <div className="space-y-2">
@@ -1188,7 +1188,7 @@ export function SettingsPage() {
                     <SelectItem value="UPI Direct">UPI Direct Merchant</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] text-muted-foreground">Active gateway handling online payment checkouts.</p>
+                <p className="text-[10.5px] text-muted-foreground">Active gateway handling online payment checkouts.</p>
               </div>
             </div>
           </SectionCard>
@@ -1212,7 +1212,7 @@ export function SettingsPage() {
                     className="pl-8 font-mono font-bold"
                   />
                 </div>
-                <p className="text-[11px] text-muted-foreground">Minimum cart total required to place a B2B order.</p>
+                <p className="text-[10.5px] text-muted-foreground">Minimum cart total required to place a B2B order.</p>
               </div>
 
               <div className="space-y-2">
@@ -1228,7 +1228,7 @@ export function SettingsPage() {
                     <SelectItem value="5 Days">5 Days</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] text-muted-foreground">Target dispatch SLA expected from wholesalers.</p>
+                <p className="text-[10.5px] text-muted-foreground">Target dispatch SLA expected from wholesalers.</p>
               </div>
 
               <div className="space-y-2">
@@ -1239,7 +1239,7 @@ export function SettingsPage() {
                   onChange={(e) => handleChange("autoCancelWindowHours", parseInt(e.target.value, 10) || 0)}
                   className="font-mono font-bold"
                 />
-                <p className="text-[11px] text-muted-foreground">Unconfirmed orders auto-cancel after this duration.</p>
+                <p className="text-[10.5px] text-muted-foreground">Unconfirmed orders auto-cancel after this duration.</p>
               </div>
 
               <div className="space-y-2">
@@ -1250,7 +1250,7 @@ export function SettingsPage() {
                   onChange={(e) => handleChange("returnWindowDays", parseInt(e.target.value, 10) || 0)}
                   className="font-mono font-bold"
                 />
-                <p className="text-[11px] text-muted-foreground">Days after delivery during which returns are accepted.</p>
+                <p className="text-[10.5px] text-muted-foreground">Days after delivery during which returns are accepted.</p>
               </div>
 
               <div className="space-y-2">
@@ -1264,14 +1264,14 @@ export function SettingsPage() {
                     className="pl-8 font-mono font-bold"
                   />
                 </div>
-                <p className="text-[11px] text-muted-foreground">Orders above this amount get free delivery.</p>
+                <p className="text-[10.5px] text-muted-foreground">Orders above this amount get free delivery.</p>
               </div>
             </div>
 
             <div className="mt-6 pt-5 border-t flex items-center justify-between">
               <div>
                 <Label className="text-xs font-bold text-foreground">Automatic Stock Reservation</Label>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-[10.5px] text-muted-foreground">
                   Reserve inventory stock automatically when a retailer places an order.
                 </p>
               </div>
@@ -1293,7 +1293,7 @@ export function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
                 <div>
                   <Label className="text-xs font-bold text-foreground">Auto-Approve Wholesaler KYC</Label>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[10.5px] text-muted-foreground">
                     Automatically approve KYC applications without Super Admin manual document review.
                   </p>
                 </div>
@@ -1306,7 +1306,7 @@ export function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
                 <div>
                   <Label className="text-xs font-bold text-foreground">Mandatory GSTIN Verification</Label>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[10.5px] text-muted-foreground">
                     Require verified GSTIN certificate before allowing wholesalers to publish products.
                   </p>
                 </div>
@@ -1319,7 +1319,7 @@ export function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
                 <div>
                   <Label className="text-xs font-bold text-foreground">Allow Retailer Self-Registration</Label>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[10.5px] text-muted-foreground">
                     Allow retailers to sign up publicly without an invite link from a wholesaler.
                   </p>
                 </div>
@@ -1339,7 +1339,7 @@ export function SettingsPage() {
                   onChange={(e) => handleChange("maxFailedLoginAttempts", parseInt(e.target.value, 10) || 5)}
                   className="font-mono font-bold"
                 />
-                <p className="text-[11px] text-muted-foreground">Lock user account after consecutive incorrect password attempts.</p>
+                <p className="text-[10.5px] text-muted-foreground">Lock user account after consecutive incorrect password attempts.</p>
               </div>
 
               <div className="space-y-2">
@@ -1350,7 +1350,7 @@ export function SettingsPage() {
                   onChange={(e) => handleChange("sessionTimeoutMinutes", parseInt(e.target.value, 10) || 60)}
                   className="font-mono font-bold"
                 />
-                <p className="text-[11px] text-muted-foreground">Inactivity duration before requiring re-authentication.</p>
+                <p className="text-[10.5px] text-muted-foreground">Inactivity duration before requiring re-authentication.</p>
               </div>
             </div>
           </SectionCard>
@@ -1366,7 +1366,7 @@ export function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
                 <div>
                   <Label className="text-xs font-bold text-foreground">Order SMS & WhatsApp Alerts</Label>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[10.5px] text-muted-foreground">
                     Send instant transactional SMS/WhatsApp notifications to retailers and wholesalers upon order placement.
                   </p>
                 </div>
@@ -1379,7 +1379,7 @@ export function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
                 <div>
                   <Label className="text-xs font-bold text-foreground">Low Stock Inventory Warnings</Label>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[10.5px] text-muted-foreground">
                     Notify wholesalers when product inventory drops below reorder thresholds.
                   </p>
                 </div>
@@ -1392,7 +1392,7 @@ export function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
                 <div>
                   <Label className="text-xs font-bold text-foreground">System Email Notifications</Label>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[10.5px] text-muted-foreground">
                     Send invoice PDFs, payout receipts, and status updates via email.
                   </p>
                 </div>
@@ -1405,7 +1405,7 @@ export function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
                 <div>
                   <Label className="text-xs font-bold text-foreground">Weekly Performance Digest</Label>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[10.5px] text-muted-foreground">
                     Send weekly automated analytics digests to Super Admin and active wholesalers.
                   </p>
                 </div>
@@ -1418,7 +1418,7 @@ export function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-lg border bg-muted/20">
                 <div>
                   <Label className="text-xs font-bold text-foreground">Help Center Desk Notifications</Label>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[10.5px] text-muted-foreground">
                     Notify Super Admin in real-time when wholesalers submit urgent help desk requests.
                   </p>
                 </div>

@@ -169,7 +169,7 @@ export default function SecurityPage() {
 
             <h2 className="font-extrabold text-base text-tradeflow-navy">Account Access Status</h2>
             <p className="text-xs text-gray-500 mt-1">
-              Your account is available after registration. KYC review controls product and category creation.
+              Your account is available after registration. KYC approval controls product and category creation.
             </p>
 
             <div className="mt-4 p-4 rounded-xl bg-tradeflow-gray-50 border border-tradeflow-gray-200 space-y-2 text-xs">
@@ -178,8 +178,12 @@ export default function SecurityPage() {
                 <span className="font-bold text-tradeflow-navy">{profile.businessName}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-600 font-semibold">KYC review:</span>
-                <span className="font-bold text-tradeflow-navy">{profile.kycStatus || 'Not submitted'}</span>
+                <span className="text-gray-600 font-semibold">KYC status:</span>
+                <span className="font-bold text-tradeflow-navy">
+                  {['SUBMITTED', 'UNDER_REVIEW', 'PENDING'].includes(String(profile.kycStatus || '').toUpperCase())
+                    ? 'Submitted'
+                    : String(profile.kycStatus || 'Not submitted').replace(/_/g, ' ')}
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-600 font-semibold">Trade License:</span>
@@ -194,8 +198,8 @@ export default function SecurityPage() {
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 {profile.kycStatus === 'APPROVED' ? (
                   <span>Your account is active and verified. Catalog and product management are unlocked.</span>
-                ) : profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW' ? (
-                  <span className="text-amber-800">Complete Your KYC. Please complete your KYC verification to activate your business management features.</span>
+                ) : profile.kycStatus === 'SUBMITTED' || profile.kycStatus === 'UNDER_REVIEW' || profile.kycStatus === 'PENDING' ? (
+                  <span className="text-amber-800">KYC submitted. Business management features will be available after approval.</span>
                 ) : profile.kycStatus === 'REJECTED' || profile.kycStatus === 'RESUBMISSION_REQUIRED' ? (
                   <span className="text-red-700">Your account is active. KYC requires correction and resubmission.</span>
                 ) : (
@@ -244,7 +248,7 @@ export default function SecurityPage() {
                 <Mail className="w-5 h-5 text-green-700 shrink-0" />
                 <div>
                   <div className="font-bold text-tradeflow-navy">OTP Verification Email</div>
-                  <div className="text-gray-500 font-mono text-[11px]">{profile.email}</div>
+                  <div className="text-gray-500 font-mono text-[10.5px]">{profile.email}</div>
                 </div>
               </div>
             </div>
@@ -292,7 +296,7 @@ export default function SecurityPage() {
 
         <form onSubmit={handleChangePassword} className="space-y-4 text-xs max-w-2xl">
           <div>
-            <label className="block font-bold text-gray-700 mb-1">Current Password *</label>
+            <label className="block font-bold text-gray-700 mb-1">Current Password <span className="required-marker" aria-hidden="true">*</span></label>
             <input
               type="password"
               required
@@ -305,7 +309,7 @@ export default function SecurityPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block font-bold text-gray-700 mb-1">New Password *</label>
+              <label className="block font-bold text-gray-700 mb-1">New Password <span className="required-marker" aria-hidden="true">*</span></label>
               <input
                 type="password"
                 required
@@ -317,7 +321,7 @@ export default function SecurityPage() {
             </div>
 
             <div>
-              <label className="block font-bold text-gray-700 mb-1">Confirm New Password *</label>
+              <label className="block font-bold text-gray-700 mb-1">Confirm New Password <span className="required-marker" aria-hidden="true">*</span></label>
               <input
                 type="password"
                 required
@@ -424,7 +428,7 @@ export default function SecurityPage() {
             {otpStep === 'ENTER_OTP' && (
               <form onSubmit={handleVerifyOtp} className="space-y-4">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Enter 6-Digit Email OTP *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Enter 6-Digit Email OTP <span className="required-marker" aria-hidden="true">*</span></label>
                   <input
                     type="text"
                     required

@@ -226,7 +226,7 @@ export function NotificationsManagementPage() {
 
                     <p className="text-xs text-muted-foreground leading-relaxed">{item.message}</p>
 
-                    <div className="flex items-center gap-3 pt-1 text-[11px] text-muted-foreground">
+                    <div className="flex items-center gap-3 pt-1 text-[10.5px] text-muted-foreground">
                       <span>{item.createdAt ? new Date(item.createdAt).toLocaleString("en-IN") : "—"}</span>
                       {isHelp && (
                         <span className="font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">

@@ -537,7 +537,7 @@ export default function CouponsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-extrabold text-gray-700 mb-1">
-                    Coupon Code *
+                    Coupon Code <span className="required-marker" aria-hidden="true">*</span>
                   </label>
                   <input
                     type="text"
@@ -551,7 +551,7 @@ export default function CouponsPage() {
 
                 <div>
                   <label className="block text-xs font-extrabold text-gray-700 mb-1">
-                    Title / Offer Name *
+                    Title / Offer Name <span className="required-marker" aria-hidden="true">*</span>
                   </label>
                   <input
                     type="text"
@@ -566,7 +566,7 @@ export default function CouponsPage() {
 
               <div>
                 <label className="block text-xs font-extrabold text-gray-700 mb-1">
-                  Description (Optional)
+                  Description
                 </label>
                 <textarea
                   rows={2}
@@ -580,7 +580,7 @@ export default function CouponsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-tradeflow-gray-50 p-3 rounded-xl border border-tradeflow-gray-200">
                 <div>
                   <label className="block text-xs font-extrabold text-gray-700 mb-1">
-                    Discount Type *
+                    Discount Type <span className="required-marker" aria-hidden="true">*</span>
                   </label>
                   <select
                     value={formData.discountType}
@@ -660,7 +660,7 @@ export default function CouponsPage() {
 
                 <div>
                   <label className="block text-xs font-extrabold text-gray-700 mb-1">
-                    Valid Until (Optional)
+                    Valid Until
                   </label>
                   <input
                     type="date"

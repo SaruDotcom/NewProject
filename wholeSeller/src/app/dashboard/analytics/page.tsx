@@ -116,7 +116,7 @@ function GrowthBadge({ value }: { value?: number }) {
   const isPositive = value >= 0;
   return (
     <span
-      className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[11px] font-extrabold ${
+      className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[10.5px] font-extrabold ${
         isPositive ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
       }`}
     >
@@ -161,7 +161,7 @@ function MetricCard({
       </div>
       <div className="mt-3 flex items-center justify-between gap-2">
         <GrowthBadge value={growth} />
-        {detail && <span className="text-[11px] font-semibold text-gray-400">{detail}</span>}
+        {detail && <span className="text-[10.5px] font-semibold text-gray-400">{detail}</span>}
       </div>
     </article>
   );
@@ -241,7 +241,7 @@ export default function AnalyticsPage() {
       {/* Top Header */}
       <header className="flex flex-col justify-between gap-4 xl:flex-row xl:items-end bg-white p-6 rounded-2xl border border-tradeflow-gray-200 shadow-xs">
         <div>
-          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-tradeflow-green/20 bg-tradeflow-green-50 px-3 py-1 text-[11px] font-extrabold uppercase text-green-700">
+          <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-tradeflow-green/20 bg-tradeflow-green-50 px-3 py-1 text-[10.5px] font-extrabold uppercase text-green-700">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             Visual Performance Dashboard
           </div>
@@ -389,7 +389,7 @@ export default function AnalyticsPage() {
                 <RefreshCw className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-[11px] font-extrabold uppercase text-tradeflow-navy">Return Rate %</p>
+                <p className="text-[10.5px] font-extrabold uppercase text-tradeflow-navy">Return Rate %</p>
                 <p className="text-xl font-black text-tradeflow-navy mt-0.5">{insights.returnRatePercent}%</p>
                 <p className="text-[10px] text-tradeflow-navy/75 font-semibold">{insights.returnedOrders} returns / {insights.deliveredOrders} delivered</p>
               </div>
@@ -400,7 +400,7 @@ export default function AnalyticsPage() {
                 <AlertTriangle className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-[11px] font-extrabold uppercase text-amber-800">Low-Stock Alerts</p>
+                <p className="text-[10.5px] font-extrabold uppercase text-amber-800">Low-Stock Alerts</p>
                 <p className="text-xl font-black text-tradeflow-navy mt-0.5">{insights.lowStockAlerts.length} Products</p>
                 <p className="text-[10px] text-amber-700 font-semibold">Stock &le; low-stock threshold</p>
               </div>
@@ -411,7 +411,7 @@ export default function AnalyticsPage() {
                 <Flame className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-[11px] font-extrabold uppercase text-amber-800">Fast-Moving Top Pick</p>
+                <p className="text-[10.5px] font-extrabold uppercase text-amber-800">Fast-Moving Top Pick</p>
                 <p className="text-sm font-extrabold text-amber-950 truncate max-w-[160px]">
                   {insights.fastMovingProducts[0]?.name || 'N/A'}
                 </p>
@@ -426,7 +426,7 @@ export default function AnalyticsPage() {
                 <Snail className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-[11px] font-extrabold uppercase text-blue-800">Slow-Moving Watch</p>
+                <p className="text-[10.5px] font-extrabold uppercase text-blue-800">Slow-Moving Watch</p>
                 <p className="text-sm font-extrabold text-blue-950 truncate max-w-[160px]">
                   {insights.slowMovingProducts[0]?.name || 'N/A'}
                 </p>
@@ -655,7 +655,7 @@ export default function AnalyticsPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <p className="text-[11px] font-extrabold uppercase text-emerald-800 mb-2">🔥 Fast-Moving</p>
+                  <p className="text-[10.5px] font-extrabold uppercase text-emerald-800 mb-2">🔥 Fast-Moving</p>
                   <div className="space-y-1.5 text-xs">
                     {insights.fastMovingProducts.slice(0, 4).map((p) => (
                       <div key={p._id} className="p-2 bg-emerald-50/60 rounded-lg border border-emerald-100">
@@ -667,7 +667,7 @@ export default function AnalyticsPage() {
                 </div>
 
                 <div>
-                  <p className="text-[11px] font-extrabold uppercase text-blue-800 mb-2">🐢 Slow-Moving</p>
+                  <p className="text-[10.5px] font-extrabold uppercase text-blue-800 mb-2">🐢 Slow-Moving</p>
                   <div className="space-y-1.5 text-xs">
                     {insights.slowMovingProducts.slice(0, 4).map((p) => (
                       <div key={p._id} className="p-2 bg-blue-50/60 rounded-lg border border-blue-100">

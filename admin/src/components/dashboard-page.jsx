@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -39,6 +39,7 @@ import {
   StatusBadge,
 } from "@/components/admin-ui";
 import { getAdminUser } from "@/lib/auth";
+import { apiGet } from "@/lib/api";
 import {
   useAdminDashboardCharts,
   useAdminDashboardRecent,
@@ -50,6 +51,27 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const [range, setRange] = useState("30 Days");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [subscriptionPlans, setSubscriptionPlans] = useState([]);
+  const [subscriptionPlansLoading, setSubscriptionPlansLoading] = useState(true);
+  const [subscriptionPlansError, setSubscriptionPlansError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    apiGet("/admin/subscription-plans")
+      .then((result) => {
+        if (active) setSubscriptionPlans(Array.isArray(result.plans) ? result.plans : []);
+      })
+      .catch((error) => {
+        if (active) setSubscriptionPlansError(error.message || "Unable to load subscription plans.");
+      })
+      .finally(() => {
+        if (active) setSubscriptionPlansLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const period =
     {
@@ -101,15 +123,6 @@ export function DashboardPage() {
   const formatActivityDate = (value) => (
     value ? new Date(value).toLocaleDateString("en-IN") : "—"
   );
-  const subscriptionPlans = [
-    { key: "WHOLESALER_MONTHLY", name: "Basic Monthly", price: "₹299", duration: "1 Month" },
-    { key: "WHOLESALER_ANNUAL", name: "Basic Yearly", price: "₹1,499", duration: "1 Year" },
-    { key: "WHOLESALER_MEDIUM_MONTHLY", name: "Medium Monthly", price: "₹399", duration: "1 Month" },
-    { key: "WHOLESALER_MEDIUM_YEARLY", name: "Medium Yearly", price: "₹2,499", duration: "1 Year" },
-    { key: "WHOLESALER_499", name: "Pro Monthly", price: "₹499", duration: "1 Month" },
-    { key: "WHOLESALER_PRO_YEARLY", name: "Pro Yearly", price: "₹4,499", duration: "1 Year" },
-  ];
-
   const chartError = chartsError
     ? `Unable to load dashboard charts: ${chartsError}`
     : null;
@@ -131,7 +144,7 @@ export function DashboardPage() {
         />
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-200">
+            <div className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.18em] text-emerald-200">
               <CalendarDays className="size-3.5" />
               <span>
                 {new Date().toLocaleDateString("en-IN", {
@@ -143,7 +156,7 @@ export function DashboardPage() {
               </span>
             </div>
             <h1 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-              WelCome, {adminName}
+              Welcome, {adminName}
             </h1>
             <p className="mt-2 text-sm text-white/70">
               {statsLoading ? (
@@ -326,46 +339,59 @@ export function DashboardPage() {
             Active wholesalers currently subscribed to each plan.
           </p>
         </div>
-        {statsLoading ? (
+        {subscriptionPlansLoading ? (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {subscriptionPlans.map((plan) => (
+            {Array.from({ length: 3 }, (_, index) => (
               <div
-                key={plan.key}
+                key={`subscription-plan-loading-${index}`}
                 className="admin-card skeleton-shimmer h-28"
-                aria-label={`Loading ${plan.name} subscriber count`}
+                aria-label="Loading subscription plan"
               />
             ))}
           </div>
-        ) : statsError ? (
-          <p className="text-sm text-destructive">
-            Unable to load subscription plan counts: {statsError}
+        ) : subscriptionPlansError ? (
+          <p role="alert" className="text-sm text-destructive">
+            Unable to load subscription plans: {subscriptionPlansError}
           </p>
+        ) : subscriptionPlans.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No subscription plans are configured.</p>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {subscriptionPlans.map((plan) => (
-              <article
-                key={plan.key}
-                className="admin-card relative min-w-0 overflow-hidden rounded-lg border border-primary/15 bg-background p-4 shadow-xs"
-              >
-                <div className="absolute inset-x-0 top-0 h-0.5 bg-primary" />
-                <h3 className="truncate text-xs font-semibold text-muted-foreground">
-                  {plan.name}
-                </h3>
-                <p className="mt-2 text-lg font-bold tracking-tight text-foreground">
-                  {plan.price}
-                  <span className="ml-1 text-xs font-medium text-muted-foreground">
-                    / {plan.duration}
-                  </span>
-                </p>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  <span className="font-bold tabular-nums text-primary">
-                    {formatNumber(stats.subscriptionPlanCounts?.[plan.key] ?? 0)}
-                  </span>{" "}
-                  wholesalers
-                </p>
-              </article>
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {subscriptionPlans.map((plan) => (
+                <article
+                  key={plan.key}
+                  className="admin-card relative min-w-0 overflow-hidden rounded-lg border border-primary/15 bg-background p-4 shadow-xs"
+                >
+                  <div className="absolute inset-x-0 top-0 h-0.5 bg-primary" />
+                  <h3 className="truncate text-xs font-semibold text-muted-foreground">
+                    {plan.name}
+                  </h3>
+                  <p className="mt-2 text-lg font-bold tracking-tight text-foreground">
+                    {formatCurrency(plan.price)}
+                    <span className="ml-1 text-xs font-medium text-muted-foreground">
+                      / {plan.billingPeriod === "YEARLY" ? "Year" : "Month"}
+                    </span>
+                  </p>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    <span className="font-bold tabular-nums text-primary">
+                      {statsLoading
+                        ? "Loading…"
+                        : statsError
+                          ? "Unavailable"
+                          : formatNumber(stats?.subscriptionPlanCounts?.[plan.key] ?? 0)}
+                    </span>{" "}
+                    wholesalers
+                  </p>
+                </article>
+              ))}
+            </div>
+            {statsError && (
+              <p role="alert" className="mt-3 text-xs text-destructive">
+                Unable to load subscription plan counts: {statsError}
+              </p>
+            )}
+          </>
         )}
       </section>
 
@@ -639,7 +665,7 @@ export function DashboardPage() {
                     <p className="truncate text-xs font-bold text-foreground">
                       {w.business}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-[10.5px] text-muted-foreground">
                       {w.location} · {w.registered}
                     </p>
                   </div>
@@ -684,7 +710,7 @@ export function DashboardPage() {
                     <p className="truncate text-xs font-bold text-foreground">
                       {registration.name}
                     </p>
-                    <p className="truncate text-[11px] text-muted-foreground">
+                    <p className="truncate text-[10.5px] text-muted-foreground">
                       {registration.email}
                     </p>
                   </div>
@@ -771,7 +797,7 @@ function AttentionItem({ icon: Icon, label, count, detail, onClick }) {
         <span className="block truncate text-xs font-bold text-foreground">
           {label}
         </span>
-        <span className="mt-1 block truncate text-[11px] text-muted-foreground">
+        <span className="mt-1 block truncate text-[10.5px] text-muted-foreground">
           {detail}
         </span>
       </span>

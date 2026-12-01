@@ -62,7 +62,7 @@ function LoginRoute() {
           </div>
         </div>
         <div className="relative z-10 max-w-xl pb-10">
-          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-emerald-100">
+          <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[10.5px] font-semibold tracking-wide text-emerald-100">
             <Sparkles className="size-3.5" /> ADMIN WORKSPACE
           </span>
           <h1 className="font-heading text-5xl font-semibold leading-[1.08] tracking-tight xl:text-6xl">
@@ -87,7 +87,7 @@ function LoginRoute() {
           <div className="mb-7 flex items-center gap-3 lg:hidden">
             <BrandLogo className="w-40" />
           </div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+          <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-primary">
             Administrator access
           </p>
           <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight">
@@ -151,7 +151,7 @@ function LoginRoute() {
             <LogIn className="size-4" />
             {submitting ? "Signing in..." : "Sign in"}
           </Button>
-          <p className="mt-5 text-center text-[11px] text-muted-foreground">
+          <p className="mt-5 text-center text-[10.5px] text-muted-foreground">
             Your session is protected with secure administrator access.
           </p>
         </form>

@@ -5,6 +5,8 @@ const {
   SubscriptionPayment,
   WholesalerSubscription,
   WholesalerProfile,
+  Order,
+  User,
 } = require('../../models');
 const env = require('../../config/env');
 const { BadRequestError, ConflictError, NotFoundError } = require('../../utils/errors');
@@ -143,7 +145,7 @@ class SubscriptionService {
         await SubscriptionPlan.findOneAndUpdate(
           { key: plan.key },
           {
-            $set: {
+            $setOnInsert: {
               name: plan.name,
               price: plan.price,
               billingPeriod: plan.billingPeriod,
@@ -152,8 +154,8 @@ class SubscriptionService {
               isActive: plan.isActive,
               order: plan.order,
               recommended: plan.recommended,
+              features: plan.features,
             },
-            $setOnInsert: { features: plan.features },
           },
           { new: true, upsert: true, setDefaultsOnInsert: true },
         );
@@ -193,7 +195,19 @@ class SubscriptionService {
 
   static validatePlanInput(payload, { creating = false } = {}) {
     const updates = {};
-    for (const field of ['name', 'price', 'billingPeriod', 'description', 'taxNote', 'isActive', 'order', 'recommended']) {
+    for (const field of [
+      'name',
+      'price',
+      'billingPeriod',
+      'description',
+      'taxNote',
+      'isActive',
+      'order',
+      'recommended',
+      'salesLimit',
+      'commissionPercentage',
+      'features',
+    ]) {
       if (payload[field] !== undefined) updates[field] = payload[field];
     }
     if (creating && (!updates.name || updates.price === undefined || !updates.billingPeriod)) {
@@ -223,6 +237,40 @@ class SubscriptionService {
     if (updates.order !== undefined) updates.order = Number(updates.order);
     if (updates.description !== undefined) updates.description = String(updates.description).trim();
     if (updates.taxNote !== undefined) updates.taxNote = String(updates.taxNote).trim();
+    for (const field of ['salesLimit', 'commissionPercentage']) {
+      if (updates[field] === null || updates[field] === '') {
+        updates[field] = null;
+        continue;
+      }
+      if (updates[field] !== undefined) {
+        const value = Number(updates[field]);
+        const max = field === 'commissionPercentage' ? 100 : Number.MAX_SAFE_INTEGER;
+        if (!Number.isFinite(value) || value < 0 || value > max || (field === 'salesLimit' && !Number.isInteger(value))) {
+          throw new BadRequestError(
+            field === 'salesLimit'
+              ? 'Sales limit must be a non-negative whole number'
+              : 'Commission percentage must be between 0 and 100',
+          );
+        }
+        updates[field] = value;
+      }
+    }
+    if (updates.features !== undefined) {
+      if (!Array.isArray(updates.features)) throw new BadRequestError('Plan benefits must be an array');
+      const seen = new Set();
+      updates.features = updates.features
+        .map((feature, order) => ({
+          title: String(typeof feature === 'string' ? feature : feature?.title || '').trim(),
+          enabled: typeof feature === 'object' && feature !== null && feature.enabled === false ? false : true,
+          order,
+        }))
+        .filter((feature) => {
+          const key = feature.title.toLowerCase();
+          if (!key || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+    }
     return updates;
   }
 
@@ -241,14 +289,8 @@ class SubscriptionService {
   static async updatePlan(planId, payload) {
     const updates = this.validatePlanInput(payload);
     const existing = await this.getPlan(planId);
-    if (
-      CANONICAL_PLAN_KEYS.includes(existing.key) &&
-      ((updates.name !== undefined && updates.name !== existing.name) ||
-        (updates.price !== undefined && updates.price !== existing.price) ||
-        (updates.billingPeriod !== undefined && updates.billingPeriod !== existing.billingPeriod) ||
-        updates.isActive === false)
-    ) {
-      throw new BadRequestError('The six standard wholesaler plans and their prices cannot be changed');
+    if (CANONICAL_PLAN_KEYS.includes(existing.key) && updates.isActive === false && existing.isActive !== false) {
+      throw new BadRequestError('The six standard wholesaler plans cannot be disabled');
     }
     const plan = await SubscriptionPlan.findByIdAndUpdate(
       planId,
@@ -341,7 +383,8 @@ class SubscriptionService {
       WholesalerSubscription.find()
         .sort({ renewalDate: -1 })
         .populate({ path: 'userId', select: 'name email phone' })
-        .populate({ path: 'wholesalerProfileId', select: 'businessName kycStatus' })
+        .populate({ path: 'wholesalerProfileId', select: 'businessName kycStatus commissionRate' })
+        .populate({ path: 'planId', select: 'name price billingPeriod salesLimit commissionPercentage features' })
         .lean(),
       SubscriptionPayment.find({ status: 'PAID', approvalStatus: 'PENDING' })
         .sort({ verifiedAt: 1, createdAt: 1 })
@@ -351,20 +394,107 @@ class SubscriptionService {
     ]);
     const counts = new Map();
     subscriptions.forEach((subscription) => {
-      const planId = String(subscription.planId);
+      const planId = String(subscription.planId?._id || subscription.planId);
       counts.set(planId, (counts.get(planId) || 0) + 1);
     });
     const plans = await this.getPlans({ includeInactive: true });
     const planCounts = Object.fromEntries(plans.map((plan) => [String(plan._id), counts.get(String(plan._id)) || 0]));
+    const subscriptionIds = subscriptions.map((subscription) => subscription._id);
+    const salesRows = subscriptionIds.length
+      ? await WholesalerSubscription.aggregate([
+        { $match: { _id: { $in: subscriptionIds } } },
+        {
+          $lookup: {
+            from: SubscriptionPayment.collection.name,
+            let: { paymentId: '$razorpayPaymentId' },
+            pipeline: [
+              {
+                $match: {
+                  $expr: {
+                    $and: [
+                      { $eq: ['$razorpayPaymentId', '$$paymentId'] },
+                      { $eq: ['$status', 'PAID'] },
+                      { $eq: ['$approvalStatus', 'APPROVED'] },
+                    ],
+                  },
+                },
+              },
+              { $sort: { approvedAt: -1 } },
+              { $limit: 1 },
+              { $project: { approvedAt: 1 } },
+            ],
+            as: 'currentPayment',
+          },
+        },
+        {
+          $addFields: {
+            salesPeriodStart: {
+              $ifNull: [
+                '$currentPeriodStartedAt',
+                { $ifNull: [{ $arrayElemAt: ['$currentPayment.approvedAt', 0] }, '$startedAt'] },
+              ],
+            },
+            salesPeriodEnd: { $min: ['$renewalDate', now] },
+          },
+        },
+        {
+          $lookup: {
+            from: Order.collection.name,
+            let: { wholesalerId: '$userId', start: '$salesPeriodStart', end: '$salesPeriodEnd' },
+            pipeline: [
+              {
+                $match: {
+                  $expr: {
+                    $and: [
+                      { $eq: ['$wholesalerId', '$$wholesalerId'] },
+                      { $eq: ['$orderStatus', 'DELIVERED'] },
+                      { $gte: ['$createdAt', '$$start'] },
+                      { $lte: ['$createdAt', '$$end'] },
+                    ],
+                  },
+                },
+              },
+              { $group: { _id: null, count: { $sum: 1 } } },
+            ],
+            as: 'sales',
+          },
+        },
+        {
+          $project: {
+            userId: 1,
+            salesUsed: { $ifNull: [{ $arrayElemAt: ['$sales.count', 0] }, 0] },
+          },
+        },
+      ])
+      : [];
+    const salesUsedByUser = new Map(salesRows.map((row) => [String(row.userId), row.salesUsed]));
     return {
-      subscribers: subscriptions.map((subscription) => ({
-        ...subscription,
-        billingPeriod: subscription.billingPeriod || 'MONTHLY',
-        planName: subscription.planName || 'Subscription plan',
-        status: subscription.renewalDate <= now ? 'EXPIRED' : subscription.status,
-        wholesaler: subscription.wholesalerProfileId,
-        user: subscription.userId,
-      })),
+      subscribers: subscriptions.map((subscription) => {
+        const plan = subscription.planId && typeof subscription.planId === 'object' ? subscription.planId : null;
+        const wholesaler = subscription.wholesalerProfileId;
+        const user = subscription.userId;
+        const salesLimit = subscription.salesLimit ?? plan?.salesLimit ?? null;
+        const status = subscription.status === 'ACTIVE' && subscription.renewalDate <= now
+          ? 'EXPIRED'
+          : subscription.status;
+        const salesUsed = Number(salesUsedByUser.get(String(user?._id || user)) || 0);
+        return {
+          ...subscription,
+          billingPeriod: subscription.billingPeriod || 'MONTHLY',
+          planName: subscription.planName || plan?.name || 'Subscription plan',
+          status,
+          salesLimit,
+          salesUsed,
+          remainingSalesLimit: salesLimit === null ? null : Math.max(0, salesLimit - salesUsed),
+          commissionPercentage:
+            subscription.commissionPercentage ??
+            plan?.commissionPercentage ??
+            wholesaler?.commissionRate ??
+            null,
+          wholesaler,
+          user,
+        };
+      }),
       pendingApprovals: pendingPayments.map((payment) => ({
         ...this.serializePayment(payment),
         wholesaler: payment.wholesalerProfileId,
@@ -372,6 +502,125 @@ class SubscriptionService {
         kycStatus: payment.wholesalerProfileId?.kycStatus || 'UNKNOWN',
       })),
       planCounts,
+      analytics: subscriptions.reduce((analytics, subscription) => {
+        const status = subscription.status === 'ACTIVE' && subscription.renewalDate <= now
+          ? 'EXPIRED'
+          : subscription.status;
+        if (status === 'ACTIVE') {
+          analytics.totalActiveSubscribers += 1;
+          if ((subscription.billingPeriod || 'MONTHLY') === 'YEARLY') {
+            analytics.yearlyActiveSubscriptions += 1;
+            analytics.totalYearlySubscriptionRevenue += Number(subscription.amount || 0);
+          } else {
+            analytics.monthlyActiveSubscriptions += 1;
+            analytics.totalMonthlySubscriptionRevenue += Number(subscription.amount || 0);
+          }
+        } else if (status === 'EXPIRED') {
+          analytics.expiredSubscriptions += 1;
+        } else if (status === 'CANCELLED') {
+          analytics.cancelledSubscriptions += 1;
+        }
+        return analytics;
+      }, {
+        totalActiveSubscribers: 0,
+        monthlyActiveSubscriptions: 0,
+        yearlyActiveSubscriptions: 0,
+        totalMonthlySubscriptionRevenue: 0,
+        totalYearlySubscriptionRevenue: 0,
+        expiredSubscriptions: 0,
+        cancelledSubscriptions: 0,
+      }),
+    };
+  }
+
+  static async getAdminSubscriberDetails(userId) {
+    const [user, wholesaler, subscription, payments] = await Promise.all([
+      User.findById(userId).select('name email phone status createdAt lastLoginAt').lean(),
+      WholesalerProfile.findOne({ userId }).lean(),
+      WholesalerSubscription.findOne({ userId })
+        .populate({ path: 'planId', select: 'name price billingPeriod salesLimit commissionPercentage features' })
+        .lean(),
+      SubscriptionPayment.find({ userId }).sort({ createdAt: -1 }).lean(),
+    ]);
+    if (!user || !wholesaler || wholesaler.isDeleted) throw new NotFoundError('Wholesaler subscription not found');
+
+    const now = new Date();
+    const status = subscription?.status === 'ACTIVE' && subscription.renewalDate <= now
+      ? 'EXPIRED'
+      : subscription?.status;
+    let sales = { completedOrders: 0, completedSalesAmount: 0, salesUsed: 0 };
+    if (subscription?.startedAt) {
+      const endDate = subscription.renewalDate && subscription.renewalDate < now
+        ? subscription.renewalDate
+        : now;
+      const currentPayment = payments.find((payment) => (
+        payment.razorpayPaymentId &&
+        payment.razorpayPaymentId === subscription.razorpayPaymentId &&
+        payment.status === 'PAID' &&
+        payment.approvalStatus === 'APPROVED'
+      ));
+      const salesPeriodStart = subscription.currentPeriodStartedAt
+        || currentPayment?.approvedAt
+        || subscription.startedAt;
+      const [salesSummary] = await Order.aggregate([
+        {
+          $match: {
+            wholesalerId: user._id,
+            orderStatus: 'DELIVERED',
+            createdAt: { $gte: subscription.startedAt, $lte: endDate },
+          },
+        },
+        {
+          $facet: {
+            lifetime: [{
+              $group: {
+                _id: null,
+                completedOrders: { $sum: 1 },
+                completedSalesAmount: { $sum: '$grandTotal' },
+              },
+            }],
+            currentPeriod: [
+              { $match: { createdAt: { $gte: salesPeriodStart } } },
+              { $group: { _id: null, salesUsed: { $sum: 1 } } },
+            ],
+          },
+        },
+      ]);
+      if (salesSummary) {
+        const [lifetimeSales] = salesSummary.lifetime || [];
+        const [currentPeriodSales] = salesSummary.currentPeriod || [];
+        sales = {
+          completedOrders: lifetimeSales?.completedOrders || 0,
+          completedSalesAmount: lifetimeSales?.completedSalesAmount || 0,
+          salesUsed: currentPeriodSales?.salesUsed || 0,
+        };
+      }
+    }
+
+    const plan = subscription?.planId && typeof subscription.planId === 'object'
+      ? subscription.planId
+      : null;
+    const salesLimit = subscription?.salesLimit ?? plan?.salesLimit ?? null;
+    return {
+      user,
+      wholesaler,
+      subscription: subscription
+        ? {
+          ...subscription,
+          status,
+          planName: subscription.planName || plan?.name || 'Subscription plan',
+          salesLimit,
+          salesUsed: sales.salesUsed,
+          remainingSalesLimit: salesLimit === null ? null : Math.max(0, salesLimit - sales.salesUsed),
+          commissionPercentage:
+            subscription.commissionPercentage ??
+            plan?.commissionPercentage ??
+            wholesaler.commissionRate ??
+            null,
+        }
+        : null,
+      sales,
+      payments: payments.map((payment) => this.serializePayment(payment)),
     };
   }
 
@@ -410,6 +659,8 @@ class SubscriptionService {
       name: plan.name,
       price: plan.price,
       billingPeriod: plan.billingPeriod,
+      salesLimit: plan.salesLimit ?? null,
+      commissionPercentage: plan.commissionPercentage ?? null,
       description: plan.description,
       taxNote: plan.taxNote,
       isActive: plan.isActive,
@@ -441,6 +692,8 @@ class SubscriptionService {
       billingPeriod: payment.billingPeriod || 'MONTHLY',
       amount: payment.amount,
       amountPaise: payment.amountPaise,
+      salesLimit: payment.salesLimit ?? null,
+      commissionPercentage: payment.commissionPercentage ?? null,
       currency: payment.currency || 'INR',
       status: payment.status,
       approvalStatus: payment.approvalStatus || 'APPROVED',
@@ -511,6 +764,8 @@ class SubscriptionService {
       billingPeriod: plan.billingPeriod,
       amount: plan.price,
       amountPaise: amount,
+      salesLimit: plan.salesLimit,
+      commissionPercentage: plan.commissionPercentage,
       currency: order.currency,
       razorpayOrderId: order.id,
     });
@@ -623,10 +878,13 @@ class SubscriptionService {
           planName: payment.planName,
           billingPeriod: payment.billingPeriod || 'MONTHLY',
           amount: payment.amount,
+          salesLimit: payment.salesLimit ?? null,
+          commissionPercentage: payment.commissionPercentage ?? null,
           currency: 'INR',
           paymentMethod: payment.paymentMethod || '',
           status: 'ACTIVE',
           startedAt: continuesActiveTerm ? subscription.startedAt : now,
+          currentPeriodStartedAt: startsAt,
           renewalDate,
           razorpayOrderId: payment.razorpayOrderId,
           razorpayPaymentId: payment.razorpayPaymentId,

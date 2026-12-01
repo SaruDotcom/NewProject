@@ -10,6 +10,7 @@ publicRoutes.get('/', controller.getPublicPlan);
 const adminRoutes = express.Router();
 adminRoutes.use(authenticate, authorize(ROLES.SUPER_ADMIN));
 adminRoutes.get('/', controller.getAdminPlan);
+adminRoutes.get('/subscribers/:userId', controller.getAdminSubscriberDetails);
 adminRoutes.post('/', controller.createPlan);
 adminRoutes.patch('/reorder', controller.reorderPlans);
 adminRoutes.post('/payments/:paymentId/approve', controller.approvePayment);

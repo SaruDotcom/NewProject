@@ -294,7 +294,7 @@ export default function CreditPolicyPage() {
         <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ${!policy.creditEnabled ? 'opacity-50 pointer-events-none' : ''}`}>
           <div>
             <label className="block text-xs font-bold text-tradeflow-navy mb-1.5">
-              Default Credit Limit (₹) *
+              Default Credit Limit (₹) <span className="required-marker" aria-hidden="true">*</span>
             </label>
             <div className="flex items-center rounded-xl border border-tradeflow-gray-300 bg-white px-2 py-1 focus-within:border-tradeflow-green">
               <button
@@ -331,7 +331,7 @@ export default function CreditPolicyPage() {
 
           <div>
             <label className="block text-xs font-bold text-tradeflow-navy mb-1.5">
-              Credit Period (Days) *
+              Credit Period (Days) <span className="required-marker" aria-hidden="true">*</span>
             </label>
             <div className="rounded-xl border border-tradeflow-gray-300 bg-white px-3 py-1 focus-within:border-tradeflow-green">
               <input
@@ -390,7 +390,7 @@ export default function CreditPolicyPage() {
 
           <div>
             <label className="block text-xs font-bold text-tradeflow-navy mb-1.5">
-              Late Fee / Interest % (Optional)
+              Late Fee / Interest %
             </label>
             <div className="flex items-center rounded-xl border border-tradeflow-gray-300 bg-white px-2 py-1 focus-within:border-tradeflow-green">
               <button
@@ -450,7 +450,7 @@ export default function CreditPolicyPage() {
             <Users className="h-4 w-4 text-blue-600" />
           </div>
           <div className="mt-3 text-2xl font-black text-tradeflow-navy">{summary.totalRetailersOnCredit}</div>
-          <p className="mt-1 text-[11px] text-gray-500">Retailers with active outstanding balances</p>
+          <p className="mt-1 text-[10.5px] text-gray-500">Retailers with active outstanding balances</p>
         </div>
 
         <div className="rounded-2xl border border-tradeflow-gray-200 bg-white p-5 shadow-xs">
@@ -459,7 +459,7 @@ export default function CreditPolicyPage() {
             <DollarSign className="h-4 w-4 text-amber-600" />
           </div>
           <div className="mt-3 text-2xl font-black text-amber-700">₹{summary.totalOutstandingAmount.toLocaleString('en-IN')}</div>
-          <p className="mt-1 text-[11px] text-gray-500">Total credit owed across all retailers</p>
+          <p className="mt-1 text-[10.5px] text-gray-500">Total credit owed across all retailers</p>
         </div>
 
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 shadow-xs">
@@ -468,7 +468,7 @@ export default function CreditPolicyPage() {
             <AlertTriangle className="h-4 w-4 text-amber-700" />
           </div>
           <div className="mt-3 text-2xl font-black text-amber-800">₹{summary.totalOverdueAmount.toLocaleString('en-IN')}</div>
-          <p className="mt-1 text-[11px] text-amber-800">Payments past due date requiring follow-up</p>
+          <p className="mt-1 text-[10.5px] text-amber-800">Payments past due date requiring follow-up</p>
         </div>
       </div>
 
@@ -537,7 +537,7 @@ export default function CreditPolicyPage() {
                   <tr key={item.relationshipId} className="hover:bg-tradeflow-gray-50 transition-colors">
                     <td className="py-3.5 pr-3">
                       <div className="font-extrabold text-tradeflow-navy text-sm">{item.businessName}</div>
-                      <div className="text-gray-400 text-[11px]">{item.ownerName} • {item.phone}</div>
+                      <div className="text-gray-400 text-[10.5px]">{item.ownerName} • {item.phone}</div>
                     </td>
 
                     <td className="py-3.5 pr-3">
@@ -681,7 +681,7 @@ export default function CreditPolicyPage() {
                   +
                 </button>
               </div>
-              <p className="mt-1.5 text-[11px] text-gray-500">
+              <p className="mt-1.5 text-[10.5px] text-gray-500">
                 Leave blank or empty to reset to wholesaler default limit (₹{policy.defaultCreditLimit.toLocaleString('en-IN')}). Type directly or use -/+ controls.
               </p>
             </div>

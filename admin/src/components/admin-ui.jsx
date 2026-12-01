@@ -676,7 +676,7 @@ export function DataTable({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 text-[11px]"
+                className="h-7 px-2 text-[10.5px]"
                 onClick={() =>
                   setDensity((value) =>
                     value === "compact" ? "comfortable" : "compact",

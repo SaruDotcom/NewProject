@@ -480,7 +480,7 @@ export function CategoriesManagementPage() {
             {/* Category Name */}
             <div>
               <label className="block text-xs font-bold text-foreground mb-1">
-                Category Name <span className="text-destructive">*</span>
+                Category Name <span className="required-marker" aria-hidden="true">*</span>
               </label>
               <Input
                 value={form.name}

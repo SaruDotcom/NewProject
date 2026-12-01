@@ -161,7 +161,7 @@ function StatusBadge({ status }: { status: PurchaseBill['paymentStatus'] }) {
       ? 'bg-amber-50 text-amber-800 ring-amber-200'
       : 'bg-rose-50 text-rose-700 ring-rose-200';
   const text = status === 'UDHAAR' ? 'Unpaid' : status === 'PARTIAL' ? 'Partly Paid' : 'Paid';
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${styles}`}>{text}</span>;
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-[10.5px] font-bold ring-1 ring-inset ${styles}`}>{text}</span>;
 }
 
 export default function PurchasesPage() {
@@ -1016,7 +1016,7 @@ export default function PurchasesPage() {
 
         {tab === 'purchases' && <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-stone-50 text-[11px] uppercase tracking-wide text-stone-500"><tr>
+            <thead className="bg-stone-50 text-[10.5px] uppercase tracking-wide text-stone-500"><tr>
               <th className="px-4 py-3">Bill / date</th><th className="px-4 py-3">Supplier</th><th className="px-4 py-3">Total</th><th className="px-4 py-3">Paid</th><th className="px-4 py-3">Balance</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Due date</th><th className="px-4 py-3 text-right">Actions</th>
             </tr></thead>
             <tbody className="divide-y divide-stone-100">
@@ -1029,7 +1029,7 @@ export default function PurchasesPage() {
                   <td className="px-4 py-3"><div className="font-semibold text-stone-800">{supplier?.name || 'Supplier'}</div><div className="text-xs text-stone-500">{supplier?.mobile || ''}</div></td>
                   <td className="px-4 py-3 font-semibold">{amount(bill.totalAmount)}</td><td className="px-4 py-3 text-emerald-700">{amount(bill.paidAmount - bill.refundedAmount)}</td>
                   <td className="px-4 py-3 font-semibold text-rose-700">{amount(bill.outstandingAmount)}</td>
-                  <td className="px-4 py-3">{bill.status === 'CANCELLED' ? <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-bold text-stone-600">Cancelled</span> : <StatusBadge status={bill.paymentStatus} />}</td>
+                  <td className="px-4 py-3">{bill.status === 'CANCELLED' ? <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[10.5px] font-bold text-stone-600">Cancelled</span> : <StatusBadge status={bill.paymentStatus} />}</td>
                   <td className="px-4 py-3 text-xs text-stone-500">{bill.dueDate ? new Date(bill.dueDate).toLocaleDateString('en-IN') : '—'}</td>
                   <td className="px-4 py-3"><div className="flex justify-end gap-1">
                     <button type="button" title="View bill" onClick={() => setSelectedBillId(bill._id)} className="rounded-lg p-2 text-stone-500 hover:bg-stone-100"><FileText className="h-4 w-4" /></button>
@@ -1052,7 +1052,7 @@ export default function PurchasesPage() {
 
         {tab === 'suppliers' && <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-stone-50 text-[11px] uppercase tracking-wide text-stone-500"><tr><th className="px-4 py-3">Supplier</th><th className="px-4 py-3">Opening balance</th><th className="px-4 py-3">Purchases</th><th className="px-4 py-3">Payments</th><th className="px-4 py-3">Returns</th><th className="px-4 py-3">Current balance</th><th className="px-4 py-3">Next due</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
+            <thead className="bg-stone-50 text-[10.5px] uppercase tracking-wide text-stone-500"><tr><th className="px-4 py-3">Supplier</th><th className="px-4 py-3">Opening balance</th><th className="px-4 py-3">Purchases</th><th className="px-4 py-3">Payments</th><th className="px-4 py-3">Returns</th><th className="px-4 py-3">Current balance</th><th className="px-4 py-3">Next due</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
             <tbody className="divide-y divide-stone-100">
               {suppliersQuery.isLoading && <tr><td colSpan={8} className="px-4 py-10 text-center text-stone-500">Loading suppliers…</td></tr>}
               {!suppliersQuery.isLoading && !filteredSuppliers.length && <tr><td colSpan={8} className="px-4 py-10 text-center text-stone-500">{suppliers.length ? 'No supplier matches this search.' : 'No suppliers yet. Add a supplier to start recording purchases.'}</td></tr>}
@@ -1068,14 +1068,14 @@ export default function PurchasesPage() {
 
         {tab === 'returns' && <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] text-left text-sm">
-            <thead className="bg-stone-50 text-[11px] uppercase tracking-wide text-stone-500"><tr><th className="px-4 py-3">Return date</th><th className="px-4 py-3">Supplier / bill</th><th className="px-4 py-3">Items</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Refund status</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
+            <thead className="bg-stone-50 text-[10.5px] uppercase tracking-wide text-stone-500"><tr><th className="px-4 py-3">Return date</th><th className="px-4 py-3">Supplier / bill</th><th className="px-4 py-3">Items</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Refund status</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr></thead>
             <tbody className="divide-y divide-stone-100">
               {returnsQuery.isLoading && <tr><td colSpan={7} className="px-4 py-10 text-center text-stone-500">Loading purchase returns…</td></tr>}
               {!returnsQuery.isLoading && !returns.length && <tr><td colSpan={7} className="px-4 py-10 text-center text-stone-500">No purchase returns have been recorded.</td></tr>}
               {returns.map((entry: any) => <tr key={entry._id}>
                 <td className="px-4 py-3">{new Date(entry.returnDate).toLocaleDateString('en-IN')}</td>
                 <td className="px-4 py-3"><strong>{entry.supplierId?.name || 'Supplier'}</strong><div className="text-xs text-stone-500">{entry.purchaseBillId?.invoiceNumber || 'Bill'}</div></td>
-                <td className="px-4 py-3">{entry.items?.map((item: { productName: string; quantity: number; unit: string; stockNote?: string }, index: number) => <div key={`${entry._id}-${index}`}><span>{item.productName} ({item.quantity} {item.unit})</span>{item.stockNote && <div className="text-[11px] text-amber-700">{item.stockNote}</div>}</div>)}</td>
+                <td className="px-4 py-3">{entry.items?.map((item: { productName: string; quantity: number; unit: string; stockNote?: string }, index: number) => <div key={`${entry._id}-${index}`}><span>{item.productName} ({item.quantity} {item.unit})</span>{item.stockNote && <div className="text-[10.5px] text-amber-700">{item.stockNote}</div>}</div>)}</td>
                 <td className="px-4 py-3 font-semibold">{amount(entry.returnAmount)}</td><td className="px-4 py-3">{entry.refundStatus}</td>
                 <td className="px-4 py-3">{entry.status === 'ACTIVE' ? <span className="text-emerald-700">Active</span> : <span className="text-stone-500">Cancelled</span>}</td>
                 <td className="px-4 py-3 text-right">{entry.status === 'ACTIVE' && <button type="button" onClick={() => { setCancelReturnId(entry._id); setCancelReturnReason(''); }} className="rounded-lg px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">Reverse</button>}</td>

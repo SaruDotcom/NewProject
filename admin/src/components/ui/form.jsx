@@ -75,7 +75,7 @@ const FormDescription = React.forwardRef(({ className, ...props }, ref) => {
   return _jsx("p", {
     ref: ref,
     id: formDescriptionId,
-    className: cn("text-[0.8rem] text-muted-foreground", className),
+    className: cn("text-[0.76rem] text-muted-foreground", className),
     ...props,
   });
 });
@@ -90,7 +90,7 @@ const FormMessage = React.forwardRef(
     return _jsx("p", {
       ref: ref,
       id: formMessageId,
-      className: cn("text-[0.8rem] font-medium text-destructive", className),
+      className: cn("text-[0.76rem] font-medium text-destructive", className),
       ...props,
       children: body,
     });

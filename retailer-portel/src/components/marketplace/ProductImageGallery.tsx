@@ -223,7 +223,7 @@ export function ProductImageGallery({
           )}
 
           {/* Hover hint badge (Desktop only) */}
-          <div className="absolute top-3 right-3 hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/85 backdrop-blur-xs text-[11px] font-medium text-muted-foreground border border-border/70 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-10">
+          <div className="absolute top-3 right-3 hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/85 backdrop-blur-xs text-[10.5px] font-medium text-muted-foreground border border-border/70 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-10">
             <svg className="size-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
             </svg>
@@ -232,7 +232,7 @@ export function ProductImageGallery({
 
           {/* Image count badge */}
           {hasMultipleImages && (
-            <div className="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-black/60 text-white text-[11px] font-semibold backdrop-blur-xs pointer-events-none z-10">
+            <div className="absolute bottom-3 left-3 px-2 py-0.5 rounded-md bg-black/60 text-white text-[10.5px] font-semibold backdrop-blur-xs pointer-events-none z-10">
               {activeIndex + 1} / {total}
             </div>
           )}

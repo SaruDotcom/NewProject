@@ -114,7 +114,7 @@ export const SuperAdminHelpModal: React.FC<SuperAdminHelpModalProps> = ({ isOpen
                   </div>
                 )}
                 <div>
-                  <label className="block font-bold text-[#1C1917] text-[11px] mb-1">Callback phone number *</label>
+                  <label className="block font-bold text-[#1C1917] text-[10.5px] mb-1">Callback phone number <span className="required-marker" aria-hidden="true">*</span></label>
                   <input
                     type="tel"
                     required
@@ -125,7 +125,7 @@ export const SuperAdminHelpModal: React.FC<SuperAdminHelpModalProps> = ({ isOpen
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#1C1917] text-[11px] mb-1">Issue / Request Subject</label>
+                  <label className="block font-bold text-[#1C1917] text-[10.5px] mb-1">Issue / Request Subject</label>
                   <input
                     type="text"
                     placeholder="e.g. KYC approval / subscription inquiry / inventory issue"
@@ -136,7 +136,7 @@ export const SuperAdminHelpModal: React.FC<SuperAdminHelpModalProps> = ({ isOpen
                 </div>
 
                 <div>
-                  <label className="block font-bold text-[#1C1917] text-[11px] mb-1">Detailed Message for Super Admin *</label>
+                  <label className="block font-bold text-[#1C1917] text-[10.5px] mb-1">Detailed Message for Super Admin <span className="required-marker" aria-hidden="true">*</span></label>
                   <textarea
                     required
                     rows={2}

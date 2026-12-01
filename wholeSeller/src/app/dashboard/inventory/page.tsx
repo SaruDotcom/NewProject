@@ -202,9 +202,9 @@ export default function InventoryPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 bg-white rounded-2xl border border-tradeflow-gray-200 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Stock Remaining</span>
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400">Total Stock Remaining</span>
             <div className="text-2xl font-extrabold text-tradeflow-navy">{totalStockUnits.toLocaleString()} units</div>
-            <div className="text-[11px] font-semibold text-gray-500">Valued at {formatCurrency(totalStockCostValue)} (Cost)</div>
+            <div className="text-[10.5px] font-semibold text-gray-500">Valued at {formatCurrency(totalStockCostValue)} (Cost)</div>
           </div>
           <div className="w-11 h-11 rounded-xl bg-tradeflow-green-50 text-status-success flex items-center justify-center font-bold">
             <Boxes className="w-5 h-5" />
@@ -213,9 +213,9 @@ export default function InventoryPage() {
 
         <div className="p-5 bg-white rounded-2xl border border-tradeflow-gray-200 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Lifetime Revenue</span>
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400">Total Lifetime Revenue</span>
             <div className="text-2xl font-extrabold text-tradeflow-navy">{formatCurrency(overallStats.totalRevenue)}</div>
-            <div className="text-[11px] font-semibold text-gray-500">
+            <div className="text-[10.5px] font-semibold text-gray-500">
               From {overallStats.totalUnitsSold.toLocaleString()} units sold
             </div>
           </div>
@@ -226,9 +226,9 @@ export default function InventoryPage() {
 
         <div className="p-5 bg-white rounded-2xl border border-tradeflow-gray-200 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Total Lifetime Profit</span>
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400">Total Lifetime Profit</span>
             <div className="text-2xl font-extrabold text-status-success">{formatCurrency(overallStats.totalProfit)}</div>
-            <div className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
+            <div className="text-[10.5px] font-semibold text-emerald-600 flex items-center gap-1">
               <TrendingUp className="w-3.5 h-3.5" />
               <span>Net profit from completed sales</span>
             </div>
@@ -240,9 +240,9 @@ export default function InventoryPage() {
 
         <div className="p-5 bg-white rounded-2xl border border-tradeflow-gray-200 shadow-xs flex items-center justify-between">
           <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">Orders Fulfilled</span>
+            <span className="text-[10.5px] font-bold uppercase tracking-wider text-gray-400">Orders Fulfilled</span>
             <div className="text-2xl font-extrabold text-tradeflow-navy">{overallStats.totalOrdersFulfilled.toLocaleString()}</div>
-            <div className="text-[11px] font-semibold text-gray-500">Confirmed / Shipped / Delivered</div>
+            <div className="text-[10.5px] font-semibold text-gray-500">Confirmed / Shipped / Delivered</div>
           </div>
           <div className="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
             <ShoppingBag className="w-5 h-5" />
@@ -258,7 +258,7 @@ export default function InventoryPage() {
               <AlertTriangle className="w-5 h-5 text-amber-500" />
               <span>Needs Restocking Alert List ({needsRestockingList.length} Items Below Threshold)</span>
             </div>
-            <span className="text-[11px] font-bold text-gray-600 bg-white px-2.5 py-0.5 rounded-full border border-amber-200">
+            <span className="text-[10.5px] font-bold text-gray-600 bg-white px-2.5 py-0.5 rounded-full border border-amber-200">
               Low stock threshold: ≤ 50 units
             </span>
           </div>
@@ -287,7 +287,7 @@ export default function InventoryPage() {
                     setAdjustReason('Restocked / Factory Arrival');
                   }}
                   disabled={!isBusinessActivated}
-                  className="px-3 py-1.5 bg-tradeflow-green text-tradeflow-navy text-[11px] font-bold rounded-lg hover:bg-tradeflow-green-hover transition-colors shrink-0 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="px-3 py-1.5 bg-tradeflow-green text-tradeflow-navy text-[10.5px] font-bold rounded-lg hover:bg-tradeflow-green-hover transition-colors shrink-0 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Restock +
                 </button>
@@ -369,7 +369,7 @@ export default function InventoryPage() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-tradeflow-navy">Wholesaler Products Stock Table</h2>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-[10.5px] text-gray-500">
               Full financial & movement details per product from real orders. Click product name or &quot;View Details&quot; to open drill-down page.
             </p>
           </div>
@@ -382,7 +382,7 @@ export default function InventoryPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-tradeflow-gray-200 text-gray-400 font-bold uppercase tracking-wider text-[11px] bg-tradeflow-gray-50/60">
+              <tr className="border-b border-tradeflow-gray-200 text-gray-400 font-bold uppercase tracking-wider text-[10.5px] bg-tradeflow-gray-50/60">
                 <th className="py-3.5 px-4 min-w-[240px]">Product / SKU</th>
                 <th className="py-3.5 px-4 min-w-[130px]">Category</th>
                 <th className="py-3.5 px-4 text-right min-w-[120px]">Cost Price</th>
@@ -501,7 +501,7 @@ export default function InventoryPage() {
                                 <PieChart className="w-4 h-4 text-green-700" />
                                 Financial & Movement Breakdown for &quot;{p.title}&quot;
                               </span>
-                              <span className="text-[11px] font-mono text-gray-400">SKU: {p.sku}</span>
+                              <span className="text-[10.5px] font-mono text-gray-400">SKU: {p.sku}</span>
                             </div>
 
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
@@ -602,7 +602,7 @@ export default function InventoryPage() {
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Adjustment Reason *</label>
+                <label className="block font-bold text-gray-700 mb-1">Adjustment Reason <span className="required-marker" aria-hidden="true">*</span></label>
                 <select
                   value={adjustReason}
                   onChange={(e) => setAdjustReason(e.target.value)}

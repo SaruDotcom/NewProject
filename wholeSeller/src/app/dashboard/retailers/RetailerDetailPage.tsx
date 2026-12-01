@@ -453,7 +453,7 @@ export default function RetailerDetailPage() {
         </div>
       </section>
 
-      <div className="flex items-center gap-2 text-[11px] text-stone-400">
+      <div className="flex items-center gap-2 text-[10.5px] text-stone-400">
         <CalendarDays className="size-3.5" />
         Retailer details are scoped to your active business relationship.
       </div>

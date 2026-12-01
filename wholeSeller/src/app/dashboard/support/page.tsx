@@ -303,7 +303,7 @@ export default function SupportPage() {
             </label>
             <label className="block space-y-1 text-xs font-bold text-gray-700">
               Related order ID{" "}
-              <span className="font-normal text-gray-400">(optional)</span>
+              <span className="font-normal text-gray-400"></span>
               <input
                 value={relatedOrderId}
                 onChange={(event) => setRelatedOrderId(event.target.value)}
@@ -346,7 +346,7 @@ export default function SupportPage() {
                   </div>
                 ))}
               </div>
-              <p className="mt-1 text-[11px] text-gray-400">
+              <p className="mt-1 text-[10.5px] text-gray-400">
                 JPG, JPEG, PNG, or WEBP · max 5 MB each
               </p>
             </div>
@@ -382,7 +382,7 @@ export default function SupportPage() {
                   className={`w-full rounded-xl border p-3 text-left transition-colors ${selectedTicket?._id === ticket._id ? "border-tradeflow-green bg-tradeflow-green-50/60" : "border-tradeflow-gray-200 hover:bg-tradeflow-gray-50"}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold text-gray-500">
+                    <span className="font-mono text-[10.5px] font-bold text-gray-500">
                       {ticket.ticketNo}
                     </span>
                     <div className="flex items-center gap-2">
@@ -401,7 +401,7 @@ export default function SupportPage() {
                   <p className="mt-1 truncate text-sm font-bold text-tradeflow-navy">
                     {ticket.subject}
                   </p>
-                  <p className="mt-1 text-[11px] text-gray-500">
+                  <p className="mt-1 text-[10.5px] text-gray-500">
                     {ticket.type} · Updated{" "}
                     {new Date(ticket.updatedAt).toLocaleDateString()}
                   </p>
@@ -414,7 +414,7 @@ export default function SupportPage() {
             <div className="mt-5 border-t border-tradeflow-gray-200 pt-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-mono text-[11px] font-bold text-tradeflow-green">
+                  <p className="font-mono text-[10.5px] font-bold text-tradeflow-green">
                     {selectedTicket.ticketNo}
                   </p>
                   <h3 className="mt-1 text-base font-extrabold text-tradeflow-navy">

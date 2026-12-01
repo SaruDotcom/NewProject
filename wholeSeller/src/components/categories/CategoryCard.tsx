@@ -55,7 +55,7 @@ export function CategoryCard({
 
       {/* 2. Info Row & Clamped Description */}
       <div className="shrink-0 border-b border-[#F5F5F4] px-4 py-3 bg-white">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#78716C]">
+        <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-[#78716C]">
           <span>{subcategoryCount} {subcategoryCount === 1 ? 'subcategory' : 'subcategories'}</span>
           <span className="text-gray-300">·</span>
           <span>{productCount} {productCount === 1 ? 'product' : 'products'}</span>

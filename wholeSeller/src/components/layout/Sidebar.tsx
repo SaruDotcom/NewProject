@@ -119,11 +119,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
                 {subscription?.planName || 'Subscription'}
               </div>
               {subscription && (
-                <div className="text-[11px] text-tradeflow-gray-200 font-medium">
+                <div className="text-[10.5px] text-tradeflow-gray-200 font-medium">
                   ₹{subscription.amount.toLocaleString('en-IN')} / {subscription.billingPeriod === 'YEARLY' ? 'year' : 'month'}
                 </div>
               )}
-              <div className="text-[11px] text-tradeflow-gray-200 font-medium">
+              <div className="text-[10.5px] text-tradeflow-gray-200 font-medium">
                 Status: {subscription?.status || profile.subscriptionStatus || 'Not subscribed'}
               </div>
             </div>

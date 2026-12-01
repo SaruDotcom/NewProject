@@ -14,6 +14,7 @@ import {
   type ApiWholesaler,
 } from "@/api/api";
 import { retailerQueryKeys } from "@/lib/query-client";
+import { normalizeColorName, uniqueColorNames } from "@/lib/color";
 import {
   getReferralAttributionFromUrl,
   getStoredReferralAttribution,
@@ -482,17 +483,17 @@ export function mapProduct(item: ApiProduct, index = 0, categoryMap?: Map<string
   if (item.sizes) product.sizes = item.sizes;
   const variants = Array.isArray(item.colorVariants)
     ? item.colorVariants.map((variant) => ({
-        color: String(variant.color || variant.name || "").trim(),
+        color: normalizeColorName(variant.color || variant.name),
         ...(variant.sku ? { sku: String(variant.sku).trim() } : {}),
         images: Array.isArray(variant.images)
           ? [...new Set(variant.images.map(cleanImageUrl).filter(Boolean))]
           : [],
       })).filter((variant) => variant.color)
     : [];
-  const colors = Array.isArray(item.colors) ? item.colors : [];
+  const colors = Array.isArray(item.colors) ? uniqueColorNames(item.colors) : [];
   const variantColors = variants.map((variant) => variant.color);
   if (colors.length || variantColors.length) {
-    product.colors = [...new Set([...colors, ...variantColors])];
+    product.colors = uniqueColorNames([...colors, ...variantColors]);
   }
   if (variants.length) {
     product.colorVariants = variants;
@@ -1500,7 +1501,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const quantity = Math.max(minQty, typeof q === 'number' && Number.isInteger(q) ? q : minQty);
     const token = getAuthToken();
 
-    const applyCartUpdateAndToast = () => {
+    const applyCartUpdateAndToast = (persistForGuest: boolean) => {
       const currentCart = cartRef.current;
       const existing = currentCart.find(
         (item) => item.productId === id && String(item.color || '') === String(color || '')
@@ -1516,7 +1517,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         nextCart = [...currentCart, { productId: id, quantity, ...(color ? { color } : {}) }];
       }
       cartRef.current = nextCart;
-      saveLocalCart(nextCart);
+      if (persistForGuest) saveLocalCart(nextCart);
       const updatedTotalCount = nextCart.reduce((sum, item) => sum + item.quantity, 0);
       setCart(nextCart);
       setAddedToCartProduct({ product, quantity, ...(color ? { color } : {}) });
@@ -1532,19 +1533,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       try {
         await api.addToCart(id, quantity, color);
         invalidateUserData("cart");
-        applyCartUpdateAndToast();
+        applyCartUpdateAndToast(false);
       } catch (err: any) {
         if (err?.status === 401) {
           clearAuthToken();
           setCurrentUser(null);
-          applyCartUpdateAndToast();
+          applyCartUpdateAndToast(true);
         } else {
           const msg = err?.message || err?.data?.message || "Failed to add to cart";
           toast.error(msg);
         }
       }
     } else {
-      applyCartUpdateAndToast();
+      applyCartUpdateAndToast(true);
       if (token) {
         toast.info("This item is saved in this browser. Checkout requires an active connection with its wholesaler.");
       }
@@ -1557,9 +1558,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const nextQty = Math.max(minQty, Number.isInteger(q) ? q : minQty);
     const nextCart = cartRef.current.map((item) => (item.productId === id ? { ...item, quantity: nextQty } : item));
     cartRef.current = nextCart;
-    saveLocalCart(nextCart);
-    setCart(nextCart);
     const token = getAuthToken();
+    const canSyncWithAccount = Boolean(token && product && relationships[product.wholesalerId] === "Connected");
+    if (!canSyncWithAccount) saveLocalCart(nextCart);
+    setCart(nextCart);
     if (token) {
       try {
         await api.updateCartItem(id, nextQty);
@@ -1568,19 +1570,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (err?.status === 401) {
           clearAuthToken();
           setCurrentUser(null);
+          saveLocalCart(nextCart);
         } else {
           toast.error(err?.message || "Failed to update cart");
         }
       }
     }
-  }, [invalidateUserData, products]);
+  }, [invalidateUserData, products, relationships]);
 
   const removeCart = useCallback(async (id: string) => {
     const nextCart = cartRef.current.filter((item) => item.productId !== id);
     cartRef.current = nextCart;
-    saveLocalCart(nextCart);
-    setCart(nextCart);
     const token = getAuthToken();
+    const product = products.find((item) => item.id === id);
+    const canSyncWithAccount = Boolean(token && product && relationships[product.wholesalerId] === "Connected");
+    if (!canSyncWithAccount) saveLocalCart(nextCart);
+    setCart(nextCart);
     if (token) {
       try {
         await api.removeCartItem(id);
@@ -1589,12 +1594,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (err?.status === 401) {
           clearAuthToken();
           setCurrentUser(null);
+          saveLocalCart(nextCart);
         } else {
           toast.error(err?.message || "Failed to remove item");
         }
       }
     }
-  }, [invalidateUserData]);
+  }, [invalidateUserData, products, relationships]);
 
   const toggleWishlist = useCallback(async (id: string) => {
     const isWished = wishlist.includes(id);

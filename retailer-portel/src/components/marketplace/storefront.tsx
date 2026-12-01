@@ -18,6 +18,12 @@ import { ProductImage } from "./ProductImage";
 import { ColorSwatches } from "./ColorSwatches";
 import { ProductImageGallery } from "./ProductImageGallery";
 import { WholesalerBannerCarousel } from "./WholesalerBannerCarousel";
+import {
+  formatColorAttributeValue,
+  hasColorAttribute,
+  isColorAttribute,
+  uniqueColorNames,
+} from "@/lib/color";
 
 function Filters({
   categories,
@@ -655,6 +661,18 @@ export function ProductDetailPage({ productId }: { productId: string }) {
   const orderValue = product.price * quantity;
   const sizeChartRows = product.sizeChart?.measurements || [];
   const sizeChartColumns = [...new Set(sizeChartRows.flatMap((row) => Object.keys(row.measurements || {})))];
+  const colorNames = uniqueColorNames([
+    product.colors || [],
+    ...Object.entries(product.specs || {})
+      .filter(([key]) => isColorAttribute(key))
+      .map(([, value]) => value),
+    ...Object.entries(product.categoryAttributes || {})
+      .filter(([key]) => isColorAttribute(key))
+      .map(([, value]) => value),
+    ...(product.additionalOptions || [])
+      .filter((option) => isColorAttribute(option.name))
+      .map((option) => option.value),
+  ]);
   
   if (relationships[product.wholesalerId] !== "Connected")
     return (
@@ -770,14 +788,14 @@ export function ProductDetailPage({ productId }: { productId: string }) {
                 </Badge>
               )}
             </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">
+            <p className="mt-1 text-[10.5px] text-muted-foreground">
               Wholesale trade price inclusive of applicable taxes. Issued by {w.businessName || w.name}.
             </p>
 
             {/* Wholesale Pricing Tiers - Compact horizontal strip */}
             {product.pricingTiers && product.pricingTiers.length > 0 && (
               <div className="mt-3 pt-3 border-t border-border/60">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+                <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
                   Wholesale Volume Tiers:
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -804,7 +822,7 @@ export function ProductDetailPage({ productId }: { productId: string }) {
                   {selectedColor ? (
                     <span className="text-emerald-700 dark:text-emerald-400 font-extrabold normal-case text-sm">{selectedColor}</span>
                   ) : (
-                    <span className="text-[11px] font-normal text-muted-foreground normal-case">(Choose a color)</span>
+                    <span className="text-[10.5px] font-normal text-muted-foreground normal-case">(Choose a color)</span>
                   )}
                 </p>
               </div>
@@ -889,14 +907,14 @@ export function ProductDetailPage({ productId }: { productId: string }) {
                     ))}
                   </div>
                 </div>
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-1 text-[10.5px] text-muted-foreground">
                   MOQ: <strong className="text-ink">{product.moq}</strong> × {product.unit || 'units'}
                 </p>
               </div>
 
               {/* Order Value Display */}
               <div className="text-right">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Total Order Value</p>
+                <p className="text-[10.5px] font-bold uppercase tracking-wider text-muted-foreground">Total Order Value</p>
                 <strong className="text-2xl font-black text-emerald-700 dark:text-emerald-400">
                   {money(orderValue)}
                 </strong>
@@ -982,34 +1000,38 @@ export function ProductDetailPage({ productId }: { productId: string }) {
           <h2 className="section-title">Product information</h2>
           <p className="mt-4 leading-7 text-muted-foreground">{product.description}</p>
           <div className="mt-6 divide-y border bg-card rounded-xl overflow-hidden">
-            {Object.entries(product.specs).map(([k, v]) => (
-              <div key={k} className="grid grid-cols-2 gap-4 p-4 text-sm hover:bg-muted/30">
-                <span className="text-muted-foreground">{k}</span>
-                <b>{v}</b>
-              </div>
-            ))}
+            {Object.entries(product.specs || {})
+              .filter(([k]) => !isColorAttribute(k))
+              .map(([k, v]) => (
+                <div key={k} className="grid grid-cols-2 gap-4 p-4 text-sm hover:bg-muted/30">
+                  <span className="text-muted-foreground">{k}</span>
+                  <b>{hasColorAttribute(k) ? formatColorAttributeValue(v) : v}</b>
+                </div>
+              ))}
             {product.sizes && product.sizes.length > 0 && (
               <div className="grid grid-cols-2 gap-4 p-4 text-sm hover:bg-muted/30">
                 <span className="text-muted-foreground">Sizes</span>
                 <b>{product.sizes.join(", ")}</b>
               </div>
             )}
-            {product.colors && product.colors.length > 0 && (
+            {colorNames.length > 0 && (
               <div className="grid grid-cols-2 gap-4 p-4 text-sm hover:bg-muted/30">
                 <span className="text-muted-foreground">Colors</span>
-                <b>{product.colors.join(", ")}</b>
+                <b>{colorNames.join(", ")}</b>
               </div>
             )}
-            {product.categoryAttributes && Object.entries(product.categoryAttributes).map(([k, v]) => (
-              <div key={k} className="grid grid-cols-2 gap-4 p-4 text-sm hover:bg-muted/30">
-                <span className="text-muted-foreground capitalize">{k.replace(/([A-Z])/g, ' $1')}</span>
-                <b>{String(v)}</b>
-              </div>
-            ))}
-            {product.additionalOptions && product.additionalOptions.map((opt, idx) => (
+            {product.categoryAttributes && Object.entries(product.categoryAttributes)
+              .filter(([k]) => !isColorAttribute(k))
+              .map(([k, v]) => (
+                <div key={k} className="grid grid-cols-2 gap-4 p-4 text-sm hover:bg-muted/30">
+                  <span className="text-muted-foreground capitalize">{k.replace(/([A-Z])/g, ' $1')}</span>
+                  <b>{hasColorAttribute(k) ? formatColorAttributeValue(v) : String(v)}</b>
+                </div>
+              ))}
+            {product.additionalOptions && product.additionalOptions.filter((option) => !isColorAttribute(option.name)).map((opt, idx) => (
               <div key={idx} className="grid grid-cols-2 gap-4 p-4 text-sm hover:bg-muted/30">
                 <span className="text-muted-foreground">{opt.name}</span>
-                <b>{opt.value}</b>
+                <b>{hasColorAttribute(opt.name) ? formatColorAttributeValue(opt.value) : opt.value}</b>
               </div>
             ))}
           </div>
@@ -1194,7 +1216,7 @@ export function WholesalersPage() {
   return (
     <main className="shell py-10 sm:py-16">
       <div className="mb-8 border-b pb-6">
-        <span className="inline-flex rounded-full bg-primary/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+        <span className="inline-flex rounded-full bg-primary/10 px-3.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-primary">
           APPROVED PARTNERS
         </span>
         <h1 className="mt-2 text-3xl font-extrabold text-ink sm:text-4xl">My Wholesalers</h1>
@@ -1777,7 +1799,7 @@ export function WholesalerCatalogPage({ wholesalerId }: { wholesalerId: string }
               <div className="mb-8 border-b border-border/60 pb-5">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <span className="inline-flex rounded-full bg-primary/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-primary">
+                    <span className="inline-flex rounded-full bg-primary/10 px-3.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-primary">
                       CATEGORY
                     </span>
                     <h2 className="mt-1.5 text-2xl sm:text-3xl font-black text-ink">{catName}</h2>

@@ -269,7 +269,7 @@ describe('Orders, Inventory Reservation & Payments Test Suite', () => {
     expect(options.body.data.bankDetails).toMatchObject({
       accountHolderName: 'Omni Supplies',
       bankName: 'Example Bank',
-      accountNumber: '••••••••9012',
+      accountNumber: '123456789012',
       ifscCode: 'EXAM0001234',
     });
 
@@ -389,7 +389,7 @@ describe('Orders, Inventory Reservation & Payments Test Suite', () => {
     expect(retailerOptions.body.data.bankDetailsStatus).toBe('VERIFIED');
     expect(retailerOptions.body.data.bankDetails).toEqual({
       ...originalBankDetails,
-      accountNumber: '••••••••7788',
+      accountNumber: originalBankDetails.accountNumber,
     });
 
     const saved = await request(app)
@@ -492,7 +492,7 @@ describe('Orders, Inventory Reservation & Payments Test Suite', () => {
       .set('Authorization', `Bearer ${retailerToken}`);
     expect(options.body.data.paymentMethods).toContain('UPI');
     expect(options.body.data.paymentMethods).toEqual(expect.arrayContaining(['BANK_TRANSFER', 'NET_BANKING', 'CHEQUE']));
-    expect(options.body.data.bankDetails.accountNumber).toBe('••••••••9012');
+    expect(options.body.data.bankDetails.accountNumber).toBe(bankDetails.accountNumber);
 
     const changedSave = await request(app)
       .patch('/api/v1/wholesaler/payment-settings')
@@ -663,7 +663,7 @@ describe('Orders, Inventory Reservation & Payments Test Suite', () => {
       .set('Authorization', `Bearer ${retailerToken}`);
     expect(options.body.data.bankDetailsStatus).toBe('VERIFIED');
     expect(options.body.data.paymentMethods).toContain('BANK_TRANSFER');
-    expect(options.body.data.bankDetails.accountNumber).toBe('••••••••9013');
+    expect(options.body.data.bankDetails.accountNumber).toBe('123456789013');
   });
 
   test('payment settings reject malformed bank fields and UPI IDs', async () => {

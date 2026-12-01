@@ -46,42 +46,42 @@ describe('Wholesaler business activation', () => {
     expect(upsertPlan).toHaveBeenCalledWith(
       { key: 'WHOLESALER_MONTHLY' },
       expect.objectContaining({
-        $set: expect.objectContaining({ name: 'Basic Monthly', price: 299, billingPeriod: 'MONTHLY' }),
+        $setOnInsert: expect.objectContaining({ name: 'Basic Monthly', price: 299, billingPeriod: 'MONTHLY' }),
       }),
       expect.any(Object),
     );
     expect(upsertPlan).toHaveBeenCalledWith(
       { key: 'WHOLESALER_ANNUAL' },
       expect.objectContaining({
-        $set: expect.objectContaining({ name: 'Basic Yearly', price: 1499, billingPeriod: 'YEARLY' }),
+        $setOnInsert: expect.objectContaining({ name: 'Basic Yearly', price: 1499, billingPeriod: 'YEARLY' }),
       }),
       expect.any(Object),
     );
     expect(upsertPlan).toHaveBeenCalledWith(
       { key: 'WHOLESALER_MEDIUM_MONTHLY' },
       expect.objectContaining({
-        $set: expect.objectContaining({ name: 'Medium Monthly', price: 399, billingPeriod: 'MONTHLY' }),
+        $setOnInsert: expect.objectContaining({ name: 'Medium Monthly', price: 399, billingPeriod: 'MONTHLY' }),
       }),
       expect.any(Object),
     );
     expect(upsertPlan).toHaveBeenCalledWith(
       { key: 'WHOLESALER_MEDIUM_YEARLY' },
       expect.objectContaining({
-        $set: expect.objectContaining({ name: 'Medium Yearly', price: 2499, billingPeriod: 'YEARLY' }),
+        $setOnInsert: expect.objectContaining({ name: 'Medium Yearly', price: 2499, billingPeriod: 'YEARLY' }),
       }),
       expect.any(Object),
     );
     expect(upsertPlan).toHaveBeenCalledWith(
       { key: 'WHOLESALER_499' },
       expect.objectContaining({
-        $set: expect.objectContaining({ name: 'Pro Monthly', price: 499, billingPeriod: 'MONTHLY' }),
+        $setOnInsert: expect.objectContaining({ name: 'Pro Monthly', price: 499, billingPeriod: 'MONTHLY' }),
       }),
       expect.any(Object),
     );
     expect(upsertPlan).toHaveBeenCalledWith(
       { key: 'WHOLESALER_PRO_YEARLY' },
       expect.objectContaining({
-        $set: expect.objectContaining({ name: 'Pro Yearly', price: 4499, billingPeriod: 'YEARLY' }),
+        $setOnInsert: expect.objectContaining({ name: 'Pro Yearly', price: 4499, billingPeriod: 'YEARLY' }),
       }),
       expect.any(Object),
     );

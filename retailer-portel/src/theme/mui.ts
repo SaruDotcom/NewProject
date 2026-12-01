@@ -11,6 +11,7 @@ export const muiTheme = createTheme({
   },
   shape: { borderRadius: 7 },
   typography: {
+    fontSize: 13.3,
     fontFamily: '"Inter", sans-serif',
     button: { textTransform: "none", fontWeight: 700 },
   },

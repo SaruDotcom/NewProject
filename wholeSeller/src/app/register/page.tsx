@@ -284,19 +284,16 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
   }
 
   return (
-    <div className={`${embedded ? 'bg-white text-tradeflow-navy' : 'min-h-screen bg-tradeflow-gray-50 text-tradeflow-navy'} flex flex-col justify-center py-6 px-4 sm:px-6 lg:px-8`}>
+    <div className={`${embedded ? 'bg-white text-tradeflow-navy' : 'min-h-screen bg-tradeflow-gray-50 text-tradeflow-navy'} flex flex-col justify-center py-4 px-4 sm:px-6 lg:px-8`}>
       <div className="sm:mx-auto sm:w-full sm:max-w-2xl text-center">
         <ThokStoreBrand className="justify-center" />
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-tradeflow-navy">
-          Create your {BRAND_NAME} account
+        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-tradeflow-navy sm:text-3xl">
+          Registration
         </h1>
-        <p className="mt-1 text-xs text-gray-600">
-          Set up your wholesale business and start managing your retailer network
-        </p>
       </div>
 
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-2xl">
-        <div className="bg-white py-8 px-8 shadow-xl rounded-3xl border border-tradeflow-gray-200">
+      <div className="mt-4 sm:mx-auto sm:w-full sm:max-w-2xl">
+        <div className="bg-white px-6 py-6 shadow-xl rounded-3xl border border-tradeflow-gray-200 sm:p-8">
           {refCode && refValid && (
             <div className="mb-5 rounded-xl border border-tradeflow-green/30 bg-tradeflow-green/10 p-3 text-xs text-tradeflow-navy flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-tradeflow-green shrink-0" />
@@ -345,16 +342,16 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5 text-xs">
+          <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             {/* Section 1: Basic Contact Information */}
             <div>
               <h2 className="text-xs font-extrabold text-gray-500 uppercase tracking-wider pb-2 border-b border-tradeflow-gray-200 mb-4">
-                1. Basic Contact Information
+                Contact Information
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Official Email Address *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Email <span className="required-marker" aria-hidden="true">*</span></label>
                   <div className="relative">
                     <Mail className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
                     <input
@@ -365,17 +362,17 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
                       maxLength={80}
                       value={email}
                       onChange={(e) => setEmail(e.target.value.trim().toLowerCase())}
-                      placeholder="Enter your official email"
+                      placeholder="Enter email"
                       className={`w-full pl-10 pr-3.5 py-2.5 bg-tradeflow-gray-50 border rounded-xl focus:border-tradeflow-green focus:ring-1 focus:ring-tradeflow-green ${
                         errors.email ? 'border-red-500' : 'border-tradeflow-gray-200'
                       }`}
                     />
                   </div>
-                  {errors.email && <span className="text-[11px] text-red-600 mt-1 block font-semibold">{errors.email}</span>}
+                  {errors.email && <span className="text-[10.5px] text-red-600 mt-1 block font-semibold">{errors.email}</span>}
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Mobile Number (10 Digits) *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Mobile No. <span className="required-marker" aria-hidden="true">*</span></label>
                   <div className="relative">
                     <Phone className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
                     <input
@@ -386,13 +383,13 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
                       maxLength={10}
                       value={phone}
                       onChange={(e) => setPhone(onlyDigits(e.target.value, 10))}
-                      placeholder="Enter 10 digit mobile number"
+                      placeholder="Enter mobile number"
                       className={`w-full pl-10 pr-3.5 py-2.5 bg-tradeflow-gray-50 border rounded-xl font-mono focus:border-tradeflow-green focus:ring-1 focus:ring-tradeflow-green ${
                         errors.phone ? 'border-red-500' : 'border-tradeflow-gray-200'
                       }`}
                     />
                   </div>
-                  {errors.phone && <span className="text-[11px] text-red-600 mt-1 block font-semibold">{errors.phone}</span>}
+                  {errors.phone && <span className="text-[10.5px] text-red-600 mt-1 block font-semibold">{errors.phone}</span>}
                 </div>
               </div>
               <div className="mt-4 rounded-xl border border-dashed border-tradeflow-gray-300 bg-tradeflow-gray-50 p-4">
@@ -405,10 +402,10 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <label htmlFor="business-logo" className="block font-bold text-gray-700">Business Logo (Optional)</label>
-                    <p className="mt-1 text-[11px] text-gray-500">JPG, JPEG, PNG, or WebP · up to 5 MB</p>
-                    {businessLogo && <p className="mt-1 truncate text-[11px] font-semibold text-tradeflow-navy">{businessLogo.name}</p>}
-                    {errors.businessLogo && <p className="mt-1 text-[11px] font-semibold text-red-600">{errors.businessLogo}</p>}
+                    <label htmlFor="business-logo" className="block font-bold text-gray-700">Business Logo</label>
+                    <p className="mt-1 text-[10.5px] text-gray-500">JPG, JPEG, PNG, or WebP · up to 5 MB</p>
+                    {businessLogo && <p className="mt-1 truncate text-[10.5px] font-semibold text-tradeflow-navy">{businessLogo.name}</p>}
+                    {errors.businessLogo && <p className="mt-1 text-[10.5px] font-semibold text-red-600">{errors.businessLogo}</p>}
                   </div>
                   <div className="flex shrink-0 gap-2">
                     <label htmlFor="business-logo" className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-tradeflow-gray-200 bg-white px-3 py-2 text-xs font-bold text-tradeflow-navy hover:bg-tradeflow-gray-50">
@@ -441,28 +438,28 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
             {/* Section 2: Business & Owner Profile */}
             <div>
               <h2 className="text-xs font-extrabold text-gray-500 uppercase tracking-wider pb-2 border-b border-tradeflow-gray-200 mb-4">
-                2. Business & Owner Profile
+                Business Information
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Business / Shop Name *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Business Name <span className="required-marker" aria-hidden="true">*</span></label>
                   <input
                     type="text"
                     required
                     maxLength={80}
                     value={businessName}
                     onChange={(e) => setBusinessName(limitedText(e.target.value, 80))}
-                    placeholder="Enter your business or shop name"
+                    placeholder="Enter business name"
                     className={`w-full px-3.5 py-2.5 bg-tradeflow-gray-50 border rounded-xl focus:border-tradeflow-green focus:ring-1 focus:ring-tradeflow-green ${
                       errors.businessName ? 'border-red-500' : 'border-tradeflow-gray-200'
                     }`}
                   />
-                  {errors.businessName && <span className="text-[11px] text-red-600 mt-1 block font-semibold">{errors.businessName}</span>}
+                  {errors.businessName && <span className="text-[10.5px] text-red-600 mt-1 block font-semibold">{errors.businessName}</span>}
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Registration Type (optional)</label>
+                  <label className="block font-bold text-gray-700 mb-1">Registration Type</label>
                   <select
                     value={businessType}
                     onChange={(e) => setBusinessType(e.target.value)}
@@ -479,7 +476,7 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Registration Number (optional)</label>
+                  <label className="block font-bold text-gray-700 mb-1">Registration Number</label>
                   <input
                     type="text"
                     maxLength={100}
@@ -491,19 +488,19 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Owner Full Name *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Name <span className="required-marker" aria-hidden="true">*</span></label>
                   <input
                     type="text"
                     required
                     maxLength={60}
                     value={ownerName}
                     onChange={(e) => setOwnerName(onlyLettersSpaces(e.target.value, 60))}
-                    placeholder="Enter owner full name"
+                    placeholder="Enter name"
                     className={`w-full px-3.5 py-2.5 bg-tradeflow-gray-50 border rounded-xl focus:border-tradeflow-green focus:ring-1 focus:ring-tradeflow-green ${
                       errors.ownerName ? 'border-red-500' : 'border-tradeflow-gray-200'
                     }`}
                   />
-                  {errors.ownerName && <span className="text-[11px] text-red-600 mt-1 block font-semibold">{errors.ownerName}</span>}
+                  {errors.ownerName && <span className="text-[10.5px] text-red-600 mt-1 block font-semibold">{errors.ownerName}</span>}
                 </div>
               </div>
             </div>
@@ -511,12 +508,12 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
             {/* Section 3: Password & Confirm Password */}
             <div>
               <h2 className="text-xs font-extrabold text-gray-500 uppercase tracking-wider pb-2 border-b border-tradeflow-gray-200 mb-4">
-                3. Account Password
+                Account Security
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Password (Min 6 chars, Letter + Number) *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Password (Min 6 chars, Letter + Number) <span className="required-marker" aria-hidden="true">*</span></label>
                   <div className="relative">
                     <Lock className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
                     <input
@@ -541,11 +538,11 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
-                  {errors.password && <span className="text-[11px] text-red-600 mt-1 block font-semibold">{errors.password}</span>}
+                  {errors.password && <span className="text-[10.5px] text-red-600 mt-1 block font-semibold">{errors.password}</span>}
                 </div>
 
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Confirm Password *</label>
+                  <label className="block font-bold text-gray-700 mb-1">Confirm Password <span className="required-marker" aria-hidden="true">*</span></label>
                   <div className="relative">
                     <Lock className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
                     <input
@@ -570,7 +567,7 @@ export function RegisterForm({ onGoToLogin, inviteToken: inviteTokenProp, embedd
                       {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                   </div>
-                  {errors.confirmPassword && <span className="text-[11px] text-red-600 mt-1 block font-semibold">{errors.confirmPassword}</span>}
+                  {errors.confirmPassword && <span className="text-[10.5px] text-red-600 mt-1 block font-semibold">{errors.confirmPassword}</span>}
                 </div>
               </div>
             </div>

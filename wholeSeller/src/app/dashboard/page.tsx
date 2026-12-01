@@ -300,7 +300,7 @@ export default function OverviewPage() {
                 <YAxis stroke="var(--color-tradeflow-gray-500)" fontSize={11} tickFormatter={(val) => `₹${val / 1000}k`} tickLine={false} />
                 <Tooltip
                   formatter={(value: any) => [`₹${Number(value).toLocaleString('en-IN')}`, 'Gross Sales']}
-                  contentStyle={{ backgroundColor: 'var(--color-tradeflow-white)', borderRadius: '12px', border: '1px solid var(--color-tradeflow-gray-200)', fontSize: '12px', fontWeight: 'bold' }}
+                  contentStyle={{ backgroundColor: 'var(--color-tradeflow-white)', borderRadius: '12px', border: '1px solid var(--color-tradeflow-gray-200)', fontSize: '11.4px', fontWeight: 'bold' }}
                 />
                 <Area type="monotone" dataKey="revenue" stroke="var(--color-tradeflow-green)" strokeWidth={3} fillOpacity={1} fill="url(#colorRevenueOverview)" />
               </AreaChart>
@@ -326,7 +326,7 @@ export default function OverviewPage() {
               </div>
               <div>
                 <h3 className="text-xs font-extrabold text-tradeflow-navy">Reach More Retailers</h3>
-                <p className="text-[11px] text-gray-500">Expand market presence with verified retail buyers nationwide.</p>
+                <p className="text-[10.5px] text-gray-500">Expand market presence with verified retail buyers nationwide.</p>
               </div>
             </div>
 
@@ -337,7 +337,7 @@ export default function OverviewPage() {
               </div>
               <div>
                 <h3 className="text-xs font-extrabold text-tradeflow-navy">Auto Inventory Tracking</h3>
-                <p className="text-[11px] text-gray-500">Automatic stock reduction & low-stock restocking warnings.</p>
+                <p className="text-[10.5px] text-gray-500">Automatic stock reduction & low-stock restocking warnings.</p>
               </div>
             </div>
 
@@ -348,7 +348,7 @@ export default function OverviewPage() {
               </div>
               <div>
                 <h3 className="text-xs font-extrabold text-tradeflow-navy">Direct Order Management</h3>
-                <p className="text-[11px] text-gray-500">Instant order confirmation, dispatch tracking & status workflow.</p>
+                <p className="text-[10.5px] text-gray-500">Instant order confirmation, dispatch tracking & status workflow.</p>
               </div>
             </div>
 
@@ -359,7 +359,7 @@ export default function OverviewPage() {
               </div>
               <div>
                 <h3 className="text-xs font-extrabold text-tradeflow-navy">Secure & Private Data</h3>
-                <p className="text-[11px] text-gray-500">2FA protection, GSTIN compliance & encrypted wholesaler records.</p>
+                <p className="text-[10.5px] text-gray-500">2FA protection, GSTIN compliance & encrypted wholesaler records.</p>
               </div>
             </div>
           </div>
@@ -403,7 +403,7 @@ export default function OverviewPage() {
                   </div>
                 </div>
 
-                <div className="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                <div className="text-[10.5px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                   {prod.category}
                 </div>
                 <h3 className="text-xs font-bold text-tradeflow-navy line-clamp-2 leading-snug">
@@ -418,7 +418,7 @@ export default function OverviewPage() {
                 </div>
                 <Link
                   to="/dashboard/products"
-                  className="px-2.5 py-1 bg-white border border-tradeflow-gray-200 text-[11px] font-bold text-tradeflow-navy rounded-lg hover:bg-tradeflow-green hover:text-tradeflow-navy transition-colors"
+                  className="px-2.5 py-1 bg-white border border-tradeflow-gray-200 text-[10.5px] font-bold text-tradeflow-navy rounded-lg hover:bg-tradeflow-green hover:text-tradeflow-navy transition-colors"
                 >
                   Manage
                 </Link>
@@ -486,7 +486,7 @@ export default function OverviewPage() {
                       {order.status === 'PENDING' && (
                         <button
                           onClick={() => updateOrderStatus(order.id, 'CONFIRMED')}
-                          className="px-2.5 py-1 bg-tradeflow-green text-tradeflow-navy text-[11px] font-bold rounded-lg hover:bg-tradeflow-green-hover transition-colors"
+                          className="px-2.5 py-1 bg-tradeflow-green text-tradeflow-navy text-[10.5px] font-bold rounded-lg hover:bg-tradeflow-green-hover transition-colors"
                         >
                           Confirm
                         </button>
@@ -494,7 +494,7 @@ export default function OverviewPage() {
                       {order.status === 'CONFIRMED' && (
                         <button
                           onClick={() => updateOrderStatus(order.id, 'PROCESSING')}
-                          className="px-2.5 py-1 bg-purple-600 text-white text-[11px] font-bold rounded-lg hover:bg-purple-700 transition-colors"
+                          className="px-2.5 py-1 bg-purple-600 text-white text-[10.5px] font-bold rounded-lg hover:bg-purple-700 transition-colors"
                         >
                           Process
                         </button>
@@ -502,7 +502,7 @@ export default function OverviewPage() {
                       {order.status === 'PROCESSING' && (
                         <a
                           href="/dashboard/orders"
-                          className="px-2.5 py-1 bg-blue-600 text-white text-[11px] font-bold rounded-lg hover:bg-blue-700 transition-colors inline-block"
+                          className="px-2.5 py-1 bg-blue-600 text-white text-[10.5px] font-bold rounded-lg hover:bg-blue-700 transition-colors inline-block"
                         >
                           Ship
                         </a>
@@ -510,13 +510,13 @@ export default function OverviewPage() {
                       {(order.status === 'SHIPPED' || order.status === 'DISPATCHED') && (
                         <button
                           onClick={() => updateOrderStatus(order.id, 'DELIVERED')}
-                          className="px-2.5 py-1 bg-emerald-600 text-white text-[11px] font-bold rounded-lg hover:bg-emerald-700 transition-colors"
+                          className="px-2.5 py-1 bg-emerald-600 text-white text-[10.5px] font-bold rounded-lg hover:bg-emerald-700 transition-colors"
                         >
                           Deliver
                         </button>
                       )}
                       {order.status === 'DELIVERED' && (
-                        <span className="text-[11px] text-status-success font-semibold flex items-center justify-end gap-1">
+                        <span className="text-[10.5px] text-status-success font-semibold flex items-center justify-end gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Delivered</span>
                         </span>
@@ -548,7 +548,7 @@ export default function OverviewPage() {
             <div className="flex items-center justify-between">
               <div>
                 <div className="font-bold text-xs text-tradeflow-navy">Instant Auto-Connection Active</div>
-                <p className="text-[11px] text-gray-500 mt-0.5">
+                <p className="text-[10.5px] text-gray-500 mt-0.5">
                   Retailers who register or sign in via your direct shareable link are linked automatically with zero approval delay.
                 </p>
               </div>
@@ -562,7 +562,7 @@ export default function OverviewPage() {
                   if (!isBusinessActivated) event.preventDefault();
                 }}
                 aria-disabled={!isBusinessActivated}
-                className={`px-3 py-1 bg-tradeflow-green text-tradeflow-navy text-[11px] font-bold rounded-lg hover:bg-tradeflow-green-hover transition-colors flex items-center gap-1 ${isBusinessActivated ? '' : 'cursor-not-allowed opacity-50'}`}
+                className={`px-3 py-1 bg-tradeflow-green text-tradeflow-navy text-[10.5px] font-bold rounded-lg hover:bg-tradeflow-green-hover transition-colors flex items-center gap-1 ${isBusinessActivated ? '' : 'cursor-not-allowed opacity-50'}`}
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Share Invite Link</span>
@@ -571,7 +571,7 @@ export default function OverviewPage() {
           </div>
 
           {/* Quick Wholesale Tip */}
-          <div className="p-3.5 rounded-xl bg-tradeflow-green-50 border border-status-success/20 text-[11px] text-status-success font-medium flex items-center gap-2">
+          <div className="p-3.5 rounded-xl bg-tradeflow-green-50 border border-status-success/20 text-[10.5px] text-status-success font-medium flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 shrink-0" />
             <span>Retailers connected via your link get immediate access to your wholesale catalog & pricing.</span>
           </div>

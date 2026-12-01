@@ -422,7 +422,7 @@ export function LandingPage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-heading font-bold text-base text-[#12304A]">{supplier.businessName}</span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#E9F7F0] text-[#20A66A]">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-[#E9F7F0] text-[#20A66A]">
                           <ShieldCheck className="size-3" />
                           Verified supplier
                         </span>
@@ -437,7 +437,7 @@ export function LandingPage() {
                   {supplier.categories && supplier.categories.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 self-start sm:self-center">
                       {supplier.categories.slice(0, 3).map((cat) => (
-                        <span key={cat} className="px-2 py-0.5 bg-[#F4F7F8] border border-[#D8E1E5] text-[11px] font-semibold text-[#647782] rounded-md">
+                        <span key={cat} className="px-2 py-0.5 bg-[#F4F7F8] border border-[#D8E1E5] text-[10.5px] font-semibold text-[#647782] rounded-md">
                           {cat}
                         </span>
                       ))}
@@ -524,7 +524,7 @@ export function LandingPage() {
                 {/* HTML & CSS Phone & Store Mockup */}
                 <div className="relative z-10 w-full max-w-[290px] bg-white rounded-3xl shadow-2xl border-4 border-white/20 overflow-hidden text-[#12304A]">
                   {/* Mock phone status bar */}
-                  <div className="bg-[#12304A] text-white px-4 py-2 flex items-center justify-between text-[11px] font-medium">
+                  <div className="bg-[#12304A] text-white px-4 py-2 flex items-center justify-between text-[10.5px] font-medium">
                     <span>9:41 AM</span>
                     <div className="flex items-center gap-1 text-[10px]">
                       <span>5G</span>
@@ -540,7 +540,7 @@ export function LandingPage() {
                       <div className="text-[10px] text-[#38BDF8] font-bold uppercase">Wholesale Store</div>
                       <div className="text-sm font-bold truncate max-w-[170px]">{supplier?.businessName || "Verified Supplier"}</div>
                     </div>
-                    <div className="size-7 rounded-full bg-[#20A66A] text-white text-[11px] font-bold flex items-center justify-center">
+                    <div className="size-7 rounded-full bg-[#20A66A] text-white text-[10.5px] font-bold flex items-center justify-center">
                       🛒 3
                     </div>
                   </div>
@@ -553,7 +553,7 @@ export function LandingPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-xs font-bold text-[#12304A] truncate">Fortune Sunlite Oil 1L</div>
-                        <div className="text-[11px] text-[#20A66A] font-extrabold">₹118 <span className="text-[9px] text-[#647782] line-through">₹145</span></div>
+                        <div className="text-[10.5px] text-[#20A66A] font-extrabold">₹118 <span className="text-[9px] text-[#647782] line-through">₹145</span></div>
                       </div>
                       <span className="text-[10px] bg-[#E9F7F0] text-[#20A66A] font-bold px-1.5 py-0.5 rounded-sm">MOQ: 12</span>
                     </div>
@@ -564,7 +564,7 @@ export function LandingPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="text-xs font-bold text-[#12304A] truncate">Aashirvaad Atta 10kg</div>
-                        <div className="text-[11px] text-[#20A66A] font-extrabold">₹390 <span className="text-[9px] text-[#647782] line-through">₹460</span></div>
+                        <div className="text-[10.5px] text-[#20A66A] font-extrabold">₹390 <span className="text-[9px] text-[#647782] line-through">₹460</span></div>
                       </div>
                       <span className="text-[10px] bg-[#E9F7F0] text-[#20A66A] font-bold px-1.5 py-0.5 rounded-sm">MOQ: 5</span>
                     </div>
@@ -572,7 +572,7 @@ export function LandingPage() {
                     {/* Quick checkout bar */}
                     <div className="mt-1 p-2 bg-[#12304A] text-white rounded-xl flex items-center justify-between text-xs font-bold">
                       <span>Total: ₹3,366</span>
-                      <span className="text-[#38BDF8] flex items-center gap-1 text-[11px]">Bill Ready →</span>
+                      <span className="text-[#38BDF8] flex items-center gap-1 text-[10.5px]">Bill Ready →</span>
                     </div>
                   </div>
                 </div>
@@ -865,7 +865,7 @@ export function LandingPage() {
                   <PhoneCall className="size-5" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-red-600">The Old Way</span>
+                  <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-red-600">The Old Way</span>
                   <h3 className="font-heading font-bold text-lg text-[#12304A]">Calling and writing paper orders</h3>
                 </div>
               </div>
@@ -893,7 +893,7 @@ export function LandingPage() {
             {/* The New Way */}
             <div className="p-6 sm:p-8 bg-white rounded-3xl border-2 border-[#20A66A] shadow-md flex flex-col relative">
               <div className="absolute top-4 right-4">
-                <span className="px-2.5 py-1 bg-[#E9F7F0] text-[#20A66A] text-[11px] font-extrabold rounded-full">
+                <span className="px-2.5 py-1 bg-[#E9F7F0] text-[#20A66A] text-[10.5px] font-extrabold rounded-full">
                   Recommended
                 </span>
               </div>
@@ -902,7 +902,7 @@ export function LandingPage() {
                   <Laptop className="size-5" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#20A66A]">thokStore Way</span>
+                  <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#20A66A]">thokStore Way</span>
                   <h3 className="font-heading font-bold text-lg text-[#12304A]">Instant online wholesale ordering</h3>
                 </div>
               </div>
@@ -1078,7 +1078,7 @@ export function LandingPage() {
             {modalMode === "welcome" && supplier && (
               <div className="flex flex-col gap-6">
                 <div>
-                  <span className="px-2.5 py-1 bg-[#E9F7F0] text-[#20A66A] text-[11px] font-extrabold rounded-full">
+                  <span className="px-2.5 py-1 bg-[#E9F7F0] text-[#20A66A] text-[10.5px] font-extrabold rounded-full">
                     Exclusive Wholesaler Invitation
                   </span>
                   <h2 id="modal-title" className="font-heading text-2xl font-extrabold text-[#12304A] mt-2">
@@ -1142,7 +1142,7 @@ export function LandingPage() {
               <div className="flex flex-col gap-5">
                 <div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase text-[#20A66A]">Step 2 of 2</span>
+                    <span className="text-[10.5px] font-extrabold uppercase text-[#20A66A]">Step 2 of 2</span>
                     <button
                       type="button"
                       onClick={() => setModalMode("welcome")}
@@ -1185,8 +1185,8 @@ export function LandingPage() {
                 <form onSubmit={handleRegisterSubmit} className="flex flex-col gap-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-[#12304A] mb-1">
-                        Owner Full Name *
+                      <label className="block text-[10.5px] font-bold text-[#12304A] mb-1">
+                        Owner Full Name <span className="required-marker" aria-hidden="true">*</span>
                       </label>
                       <input
                         type="text"
@@ -1200,8 +1200,8 @@ export function LandingPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#12304A] mb-1">
-                      Shop / Business Name *
+                    <label className="block text-[10.5px] font-bold text-[#12304A] mb-1">
+                      Shop / Business Name <span className="required-marker" aria-hidden="true">*</span>
                     </label>
                     <input
                       type="text"
@@ -1215,8 +1215,8 @@ export function LandingPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-[#12304A] mb-1">
-                        Mobile Number (10 Digits) *
+                      <label className="block text-[10.5px] font-bold text-[#12304A] mb-1">
+                        Mobile Number (10 Digits) <span className="required-marker" aria-hidden="true">*</span>
                       </label>
                       <input
                         type="tel"
@@ -1229,8 +1229,8 @@ export function LandingPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold text-[#12304A] mb-1">
-                        Email Address *
+                      <label className="block text-[10.5px] font-bold text-[#12304A] mb-1">
+                        Email Address <span className="required-marker" aria-hidden="true">*</span>
                       </label>
                       <input
                         type="email"
@@ -1244,8 +1244,8 @@ export function LandingPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#12304A] mb-1">
-                      Password (min 6 characters) *
+                    <label className="block text-[10.5px] font-bold text-[#12304A] mb-1">
+                      Password (min 6 characters) <span className="required-marker" aria-hidden="true">*</span>
                     </label>
                     <input
                       type="password"
@@ -1292,8 +1292,8 @@ export function LandingPage() {
 
                 <form onSubmit={handleLoginSubmit} className="flex flex-col gap-3.5">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#12304A] mb-1">
-                      Email or Retailer Login ID *
+                    <label className="block text-[10.5px] font-bold text-[#12304A] mb-1">
+                      Email or Retailer Login ID <span className="required-marker" aria-hidden="true">*</span>
                     </label>
                     <input
                       type="text"
@@ -1306,8 +1306,8 @@ export function LandingPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#12304A] mb-1">
-                      Password *
+                    <label className="block text-[10.5px] font-bold text-[#12304A] mb-1">
+                      Password <span className="required-marker" aria-hidden="true">*</span>
                     </label>
                     <input
                       type="password"

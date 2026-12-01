@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import {
-  Activity,
   AlertCircle,
   ArrowLeft,
   Building2,
-  Calendar,
-  CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -24,10 +21,8 @@ import {
   Phone,
   RotateCcw,
   RotateCw,
-  Shield,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Tag,
   User,
   UserCheck,
@@ -36,8 +31,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { toast } from "sonner";
-import { PageHeader, StatusBadge } from "@/components/admin-ui";
-import { useAdminBreadcrumb } from "@/components/admin-shell";
+import { StatusBadge } from "@/components/admin-ui";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -98,18 +92,13 @@ const documentLabel = (value) => {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 };
 
-const maskNumber = (value) => {
-  const digits = String(value || "").replace(/\D/g, "");
-  return digits ? `•••• •••• ${digits.slice(-4)}` : "Not provided";
-};
-
 function InfoField({ label, value, href, isMono = false, badge = false }) {
   const content = textOrFallback(value);
   const isFallback = content === "Not provided";
 
   return (
     <div className="min-w-0 space-y-1">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <p className="text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
         {label}
       </p>
       {badge && !isFallback ? (
@@ -230,9 +219,6 @@ export function KycDetailPage() {
 
   const businessName =
     application?.businessName || profile?.businessName || wholesaler?.name || "Wholesaler";
-
-  // Provide dynamic breadcrumb title to AdminShell topbar
-  useAdminBreadcrumb(businessName);
 
   const documents = useMemo(
     () => (Array.isArray(application?.documents) ? application.documents : []),
@@ -378,7 +364,7 @@ export function KycDetailPage() {
           onClick={() => navigate({ to: "/kyc" })}
           className="gap-1.5"
         >
-          <ArrowLeft className="size-4" /> Back to KYC Review
+          <ArrowLeft className="size-4" /> Back
         </Button>
         <div
           role="alert"
@@ -449,12 +435,6 @@ export function KycDetailPage() {
     })),
   ].sort((left, right) => new Date(left.changedAt) - new Date(right.changedAt));
 
-  const aadhaarNumber =
-    application.aadhaarNumber ||
-    application.aadhaar ||
-    profile.aadhaarNumber ||
-    profile.aadhaar;
-
   const initials =
     businessName
       .split(/\s+/)
@@ -466,22 +446,17 @@ export function KycDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header Pattern */}
-      <PageHeader
-        title={businessName}
-        description="Wholesaler profile, tax identity, uploaded compliance dossiers, and audit timeline."
-        action={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate({ to: "/kyc" })}
-            className="gap-1.5 shadow-2xs hover:border-primary/40"
-          >
-            <ArrowLeft className="size-4" />
-            <span>Back to KYC Review</span>
-          </Button>
-        }
-      />
+      <div className="flex justify-end">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => navigate({ to: "/kyc" })}
+          className="gap-1.5 shadow-2xs hover:border-primary/40"
+        >
+          <ArrowLeft className="size-4" />
+          <span>Back</span>
+        </Button>
+      </div>
 
       {/* Header Card */}
       <section className="admin-card rounded-xl border border-border/80 bg-card p-5 sm:p-6 shadow-xs">
@@ -499,27 +474,9 @@ export function KycDetailPage() {
                 </h2>
                 <StatusBadge status={application.status} />
                 {isApproved && (
-                  <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1 text-[11px] font-semibold">
+                  <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 gap-1 text-[10.5px] font-semibold">
                     <ShieldCheck className="size-3" /> Active Wholesaler
                   </Badge>
-                )}
-              </div>
-
-              {/* Meta Chips */}
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground pt-0.5">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-muted/50 px-2.5 py-1 text-xs font-medium">
-                  <CalendarDays className="size-3.5 text-muted-foreground/80" />
-                  Registered {formatDate(wholesaler.createdAt || profile.createdAt || application.createdAt)}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-muted/50 px-2.5 py-1 text-xs font-medium">
-                  <Sparkles className="size-3.5 text-muted-foreground/80" />
-                  Source: {textOrFallback(profile.registrationSource)}
-                </span>
-                {application.pan && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-muted/50 px-2.5 py-1 font-mono text-xs font-semibold">
-                    <Shield className="size-3.5 text-muted-foreground/80" />
-                    PAN: {application.pan}
-                  </span>
                 )}
               </div>
             </div>
@@ -588,10 +545,6 @@ export function KycDetailPage() {
         {/* Card 1: Business Details */}
         <DetailCard title="Business details" icon={Building2} tone="emerald">
           <InfoField
-            label="Business name"
-            value={application.businessName || profile.businessName}
-          />
-          <InfoField
             label="Registration type"
             value={application.businessType || profile.businessType}
           />
@@ -619,16 +572,6 @@ export function KycDetailPage() {
             label="GSTIN"
             value={application.gstin || profile.gstin}
             badge
-          />
-          <InfoField
-            label="Has GST"
-            value={
-              (application.hasGst ?? profile.hasGst)
-                ? "Yes (Registered)"
-                : application.hasGst === false || profile.hasGst === false
-                ? "No (Unregistered)"
-                : "Not provided"
-            }
           />
         </DetailCard>
 
@@ -665,43 +608,29 @@ export function KycDetailPage() {
         {/* Card 3: Identity & Legal IDs */}
         <DetailCard title="Identity & Legal IDs" icon={ShieldCheck} tone="amber">
           <InfoField
-            label="PAN number"
-            value={application.pan || profile.pan}
-            badge
-          />
-          <InfoField
-            label="Aadhaar number"
-            value={maskNumber(aadhaarNumber)}
-            isMono
-          />
-          <InfoField
-            label="Application status"
-            value={statusLabels[application.status] || application.status}
-          />
-          <InfoField
             label="Review date"
             value={application.reviewedAt ? formatDate(application.reviewedAt) : "Pending Review"}
           />
         </DetailCard>
 
-        {/* Card 4: Bank and Pickup Details */}
-        <DetailCard title="Bank and pickup details" icon={Landmark} tone="violet">
+        {/* Card 4: Bank Details */}
+        <DetailCard title="Bank details" icon={Landmark} tone="violet">
           <InfoField
             label="Account holder"
-            value={bank.accountHolderName || profileBank.accountHolderName || "Not provided (optional)"}
+            value={bank.accountHolderName || profileBank.accountHolderName || "Not provided"}
           />
           <InfoField
             label="Account number"
-            value={bank.accountNumber || profileBank.accountNumber || "Not provided (optional)"}
+            value={bank.accountNumber || profileBank.accountNumber || "Not provided"}
             isMono={Boolean(bank.accountNumber || profileBank.accountNumber)}
           />
           <InfoField
             label="Bank name"
-            value={bank.bankName || profileBank.bankName || "Not provided (optional)"}
+            value={bank.bankName || profileBank.bankName || "Not provided"}
           />
           <InfoField
             label="IFSC Code"
-            value={bank.ifscCode || profileBank.ifscCode || "Not provided (optional)"}
+            value={bank.ifscCode || profileBank.ifscCode || "Not provided"}
             badge={Boolean(bank.ifscCode || profileBank.ifscCode)}
           />
           <InfoField
@@ -824,7 +753,7 @@ export function KycDetailPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-border/50 text-[11px] text-muted-foreground">
+                    <div className="flex items-center justify-between pt-2 border-t border-border/50 text-[10.5px] text-muted-foreground">
                       <div className="flex items-center gap-1.5">
                         <span>{formatDate(document.createdAt)}</span>
                         <span>•</span>
@@ -869,29 +798,7 @@ export function KycDetailPage() {
         )}
       </section>
 
-      {/* Activity & History Grid */}
-      <div className="grid gap-5 xl:grid-cols-2">
-        {/* Card 5: Account Activity */}
-        <DetailCard title="Account activity" icon={Activity} tone="sky">
-          <InfoField
-            label="Linked retailers"
-            value={application.stats?.linkedRetailersCount ?? 0}
-          />
-          <InfoField
-            label="Active products"
-            value={application.stats?.productsCount ?? 0}
-          />
-          <InfoField
-            label="Total orders placed"
-            value={application.stats?.ordersCount ?? 0}
-          />
-          <InfoField
-            label="Registration source"
-            value={profile.registrationSource}
-          />
-        </DetailCard>
-
-        {/* Card 6: KYC Review History */}
+      <div className="grid gap-5">
         <section className="admin-card overflow-hidden rounded-xl border border-border/80 shadow-xs">
           <div className="flex items-center gap-2.5 border-b border-border/70 bg-card/60 px-5 py-3.5">
             <div className="flex size-7.5 items-center justify-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-amber-400">
@@ -981,12 +888,7 @@ export function KycDetailPage() {
           <form onSubmit={submitAction} className="space-y-4 pt-2">
             {/* Wholesaler Summary Card */}
             <div className="rounded-lg border border-border/80 bg-muted/40 p-3 text-xs space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-foreground">{businessName}</span>
-                <Badge variant="outline" className="text-[10px] uppercase font-mono">
-                  {application.pan || "No PAN"}
-                </Badge>
-              </div>
+              <span className="font-semibold text-foreground">{businessName}</span>
               <p className="text-muted-foreground truncate">
                 {wholesaler.email || "No email available"}
               </p>
@@ -1005,7 +907,7 @@ export function KycDetailPage() {
                       key={preset}
                       type="button"
                       onClick={() => setReason(preset)}
-                      className="rounded-md border border-border/80 bg-background px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-foreground text-left"
+                      className="rounded-md border border-border/80 bg-background px-2 py-1 text-[10.5px] text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-foreground text-left"
                     >
                       + {preset}
                     </button>
@@ -1017,7 +919,7 @@ export function KycDetailPage() {
             {/* Notice to Wholesaler */}
             <div className="space-y-1.5">
               <label htmlFor="resubmit-textarea" className="text-xs font-semibold text-foreground">
-                Notice to Wholesaler <span className="text-destructive">*</span>
+                Notice to Wholesaler <span className="required-marker" aria-hidden="true">*</span>
               </label>
               <Textarea
                 id="resubmit-textarea"
@@ -1034,7 +936,7 @@ export function KycDetailPage() {
                 disabled={actionLoading}
                 className="text-sm resize-none focus-visible:ring-primary"
               />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[10.5px] text-muted-foreground">
                 This notice will be sent to the wholesaler and displayed on their KYC review portal.
               </p>
             </div>

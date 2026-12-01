@@ -332,7 +332,7 @@ export default function SubscriptionPage() {
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-extrabold uppercase tracking-wide text-tradeflow-green">Billing & Membership</span>
-            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${paymentConfigured ? 'bg-tradeflow-green/10 text-tradeflow-green' : 'bg-amber-100 text-amber-800'}`}>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${paymentConfigured ? 'bg-tradeflow-green/10 text-tradeflow-green' : 'bg-amber-100 text-amber-800'}`}>
               {paymentConfigured ? <ShieldCheck className="h-3 w-3" /> : <AlertCircle className="h-3 w-3" />}
               {paymentConfigured ? 'Razorpay Configured' : 'Razorpay Not Configured'}
             </span>
@@ -512,7 +512,7 @@ export default function SubscriptionPage() {
                       <p className="mt-1 text-sm leading-5 text-gray-500">{plan.description}</p>
                     </div>
                     {plan.recommended && (
-                      <span className="shrink-0 rounded-full bg-tradeflow-green/10 px-2.5 py-1 text-[11px] font-bold text-tradeflow-green">
+                      <span className="shrink-0 rounded-full bg-tradeflow-green/10 px-2.5 py-1 text-[10.5px] font-bold text-tradeflow-green">
                         Recommended
                       </span>
                     )}
@@ -626,7 +626,7 @@ export default function SubscriptionPage() {
               <div className="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Selected Plan</span>
+                    <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-800">Selected Plan</span>
                     <h4 className="text-lg font-black text-tradeflow-navy">{selectedPlanForReview.name}</h4>
                   </div>
                   <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-emerald-700 shadow-xs border border-emerald-200">
@@ -670,13 +670,13 @@ export default function SubscriptionPage() {
                   <ShieldCheck className="h-4 w-4 text-emerald-600" />
                   <span>Supported Payment Methods via Razorpay</span>
                 </div>
-                <p className="text-[11px] text-gray-600">
+                <p className="text-[10.5px] text-gray-600">
                   • <strong>UPI:</strong> Google Pay, PhonePe, Paytm, BHIM, Any UPI App
                 </p>
-                <p className="text-[11px] text-gray-600">
+                <p className="text-[10.5px] text-gray-600">
                   • <strong>Cards:</strong> Visa, MasterCard, RuPay, Maestro (Debit & Credit Cards)
                 </p>
-                <p className="text-[11px] text-gray-600">
+                <p className="text-[10.5px] text-gray-600">
                   • <strong>Net Banking:</strong> HDFC, ICICI, SBI, Axis, Kotak & 50+ other Indian banks
                 </p>
               </div>
@@ -725,7 +725,7 @@ export default function SubscriptionPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-gray-200 bg-gray-50/80 text-[11px] font-extrabold uppercase tracking-wider text-gray-500">
+                <thead className="border-b border-gray-200 bg-gray-50/80 text-[10.5px] font-extrabold uppercase tracking-wider text-gray-500">
                   <tr>
                     <th className="px-5 py-3.5">Date & Time</th>
                     <th className="px-5 py-3.5">Plan Name</th>
@@ -771,7 +771,7 @@ export default function SubscriptionPage() {
                             {formatPaymentMethod(p.paymentMethod)}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 whitespace-nowrap space-y-0.5 font-mono text-[11px]">
+                        <td className="px-5 py-3.5 whitespace-nowrap space-y-0.5 font-mono text-[10.5px]">
                           <div className="flex items-center gap-1.5">
                             <span className="text-gray-400 font-sans">Order:</span>
                             <span className="text-gray-700">{p.razorpayOrderId}</span>
@@ -800,7 +800,7 @@ export default function SubscriptionPage() {
                           )}
                         </td>
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${statusClass}`}>
+                          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${statusClass}`}>
                             {p.status === 'PAID' && <CheckCircle2 className="h-3 w-3" />}
                             {p.status === 'PENDING' && <Clock className="h-3 w-3" />}
                             {p.status === 'FAILED' && <XCircle className="h-3 w-3" />}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Ban, CheckCircle2, ChevronLeft, ChevronRight, Eye, Plus, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, Ban, CheckCircle2, ChevronLeft, ChevronRight, Eye, Search } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Button } from "@/components/ui/button";
@@ -190,13 +190,6 @@ export function WholesalerManagementPage() {
         });
     };
 
-    const openCreate = () => {
-        setFormMode("create");
-        setEditing({ id: "new" });
-        setEditForm(blankForm);
-        setFormErrors({});
-    };
-
     const closeForm = () => {
         if (actionLoading) return;
         setEditing(null);
@@ -265,7 +258,6 @@ export function WholesalerManagementPage() {
             <PageHeader
                 title="Wholesalers"
                 description="Manage wholesaler accounts, subscriptions and verification."
-                action={<Button onClick={openCreate}><Plus /> Add Wholesaler</Button>}
             />
             <section className="admin-card overflow-hidden">
                 <div className="flex flex-col gap-3 border-b p-4 lg:flex-row lg:items-center">

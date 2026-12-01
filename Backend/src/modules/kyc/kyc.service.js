@@ -25,11 +25,6 @@ const logger = require('../../config/logger');
 const { hasValidBankDetails } = require('../../services/bank-details.service');
 const WholesalerReferralProgramService = require('../referrals/wholesaler-referral-program.service');
 
-const maskAccountNumber = (accountNumber) => {
-  const value = String(accountNumber || '');
-  return value ? `•••• ${value.slice(-4)}` : '';
-};
-
 class KycService {
   /**
    * Wholesaler submits or updates KYC application
@@ -386,17 +381,6 @@ class KycService {
       ordersCount: ordersCount || 0,
     };
     responseData.auditLogs = auditLogs || [];
-    if (responseData.bankDetails) {
-      responseData.bankDetails.accountNumber = maskAccountNumber(
-        responseData.bankDetails.accountNumber
-      );
-    }
-    if (responseData.profile.bankDetails) {
-      responseData.profile.bankDetails.accountNumber = maskAccountNumber(
-        responseData.profile.bankDetails.accountNumber
-      );
-    }
-
     if (responseData.wholesalerId && typeof responseData.wholesalerId === 'object') {
       delete responseData.wholesalerId.passwordHash;
       delete responseData.wholesalerId.resetPasswordTokenHash;
