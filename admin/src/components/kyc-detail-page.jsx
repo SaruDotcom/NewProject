@@ -479,6 +479,10 @@ export function KycDetailPage() {
                   </Badge>
                 )}
               </div>
+              <p className="text-xs text-muted-foreground">
+                Registered {formatDate(wholesaler.createdAt)}
+                {application.reviewedAt && ` · Reviewed ${formatDate(application.reviewedAt)}`}
+              </p>
             </div>
           </div>
 
@@ -573,6 +577,11 @@ export function KycDetailPage() {
             value={application.gstin || profile.gstin}
             badge
           />
+          <InfoField
+            label="PAN number"
+            value={application.pan || profile.pan}
+            badge
+          />
         </DetailCard>
 
         {/* Card 2: Owner and Contact */}
@@ -599,21 +608,9 @@ export function KycDetailPage() {
             label="Last login"
             value={formatDateTime(wholesaler.lastLoginAt)}
           />
-          <InfoField
-            label="User registered"
-            value={formatDate(wholesaler.createdAt)}
-          />
         </DetailCard>
 
-        {/* Card 3: Identity & Legal IDs */}
-        <DetailCard title="Identity & Legal IDs" icon={ShieldCheck} tone="amber">
-          <InfoField
-            label="Review date"
-            value={application.reviewedAt ? formatDate(application.reviewedAt) : "Pending Review"}
-          />
-        </DetailCard>
-
-        {/* Card 4: Bank Details */}
+        {/* Bank Details */}
         <DetailCard title="Bank details" icon={Landmark} tone="violet">
           <InfoField
             label="Account holder"
@@ -621,7 +618,11 @@ export function KycDetailPage() {
           />
           <InfoField
             label="Account number"
-            value={bank.accountNumber || profileBank.accountNumber || "Not provided"}
+            value={
+              bank.accountNumber || profileBank.accountNumber
+                ? `••••${String(bank.accountNumber || profileBank.accountNumber).slice(-4)}`
+                : "Not provided"
+            }
             isMono={Boolean(bank.accountNumber || profileBank.accountNumber)}
           />
           <InfoField
