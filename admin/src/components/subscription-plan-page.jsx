@@ -375,6 +375,19 @@ export default function SubscriptionPlanPage() {
       {error && <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
 
       <section className="space-y-3">
+        <div><h2 className="text-lg font-semibold">Subscription analytics</h2><p className="text-sm text-muted-foreground">Calculated from current subscription records and configured billing periods.</p></div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <SummaryCard title="Active subscribers" value={analytics.totalActiveSubscribers} icon={Users} />
+          <SummaryCard title="Monthly active" value={analytics.monthlyActiveSubscriptions} icon={Users} />
+          <SummaryCard title="Yearly active" value={analytics.yearlyActiveSubscriptions} icon={Users} />
+          <SummaryCard title="Monthly revenue" value={money(analytics.totalMonthlyRevenue)} note="Active monthly subscriptions" icon={Users} />
+          <SummaryCard title="Yearly revenue" value={money(analytics.totalYearlyRevenue)} note="Active yearly subscriptions" icon={Users} />
+          <SummaryCard title="Expired" value={analytics.expiredSubscriptions} icon={Users} />
+          <SummaryCard title="Cancelled" value={analytics.cancelledSubscriptions} icon={Users} />
+        </div>
+      </section>
+
+      <section className="space-y-3">
         <div className="flex items-center justify-between"><div><h2 className="text-lg font-semibold">Subscription plans</h2><p className="text-sm text-muted-foreground">Current database pricing and included benefits.</p></div><span className="text-xs text-muted-foreground">{plans.length} plans</span></div>
         {groups.length ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((group, index) => {
@@ -412,19 +425,6 @@ export default function SubscriptionPlanPage() {
             );
           })}
         </div> : <Card><CardContent className="p-6 text-sm text-muted-foreground">No subscription plans are configured.</CardContent></Card>}
-      </section>
-
-      <section className="space-y-3">
-        <div><h2 className="text-lg font-semibold">Subscription analytics</h2><p className="text-sm text-muted-foreground">Calculated from current subscription records and configured billing periods.</p></div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <SummaryCard title="Active subscribers" value={analytics.totalActiveSubscribers} icon={Users} />
-          <SummaryCard title="Monthly active" value={analytics.monthlyActiveSubscriptions} icon={Users} />
-          <SummaryCard title="Yearly active" value={analytics.yearlyActiveSubscriptions} icon={Users} />
-          <SummaryCard title="Monthly revenue" value={money(analytics.totalMonthlyRevenue)} note="Active monthly subscriptions" icon={Users} />
-          <SummaryCard title="Yearly revenue" value={money(analytics.totalYearlyRevenue)} note="Active yearly subscriptions" icon={Users} />
-          <SummaryCard title="Expired" value={analytics.expiredSubscriptions} icon={Users} />
-          <SummaryCard title="Cancelled" value={analytics.cancelledSubscriptions} icon={Users} />
-        </div>
       </section>
 
       <section className="space-y-3">
