@@ -57,7 +57,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     let active = true;
-    apiGet("/admin/subscription-plans")
+    apiGet("/admin/subscription-plan")
       .then((result) => {
         if (active) setSubscriptionPlans(Array.isArray(result.plans) ? result.plans : []);
       })
