@@ -36,6 +36,7 @@ export interface Product {
   pricingTiers: WholesaleTier[];
   description: string;
   sizes?: string[];
+  sizeStocks?: Array<{ size: string; stock: number }>;
   colors?: string[];
   colorVariants?: Array<{ color: string; sku?: string; images: string[] }>;
   hsnCode?: string;
@@ -107,6 +108,8 @@ export interface OrderItem {
   quantity: number;
   subtotal: number;
   imageUrl?: string;
+  color?: string;
+  size?: string;
 }
 
 export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED' | 'DISPATCHED';
@@ -180,6 +183,8 @@ export interface OrderDetailsItem {
   productName?: string;
   name?: string;
   sku?: string;
+  color?: string;
+  size?: string;
   imageUrl?: string;
   quantity: number;
   pricePerUnit?: number;

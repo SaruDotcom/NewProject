@@ -97,6 +97,7 @@ export type Product = {
   images?: string[];
   pricingTiers?: Array<{ id: string; minQty: number; pricePerUnit: number }>;
   sizes?: string[];
+  sizeStocks?: Array<{ size: string; stock: number }>;
   colors?: string[];
   colorVariants?: Array<{ color: string; sku?: string; images: string[] }>;
   sizeChart?: {
@@ -201,6 +202,8 @@ export type OrderItem = {
   taxableValue?: number;
   discountAmount?: number;
   hsnCode?: string;
+  color?: string;
+  size?: string;
   cgst?: number | null;
   sgst?: number | null;
   igst?: number | null;
@@ -278,7 +281,7 @@ export type RetailerProfile = {
 };
 
 export type NotificationItem = { id: string; title: string; body: string; time: string; unread: boolean };
-export type CartLine = { productId: string; quantity: number; color?: string };
+export type CartLine = { productId: string; quantity: number; color?: string; size?: string; cartItemId?: string };
 
 export type UserSession = {
   id: string;
@@ -319,14 +322,14 @@ export type Store = {
   notifications: NotificationItem[];
   recentlyViewed: string[];
   dashboard: Record<string, unknown> | null;
-  addedToCartProduct: { product: Product; quantity: number; color?: string } | null;
+  addedToCartProduct: { product: Product; quantity: number; color?: string; size?: string } | null;
   clearAddedToCartProduct: () => void;
   login: (email: string, password?: string, targetWholesalerId?: string) => Promise<void>;
   logout: () => Promise<void>;
   connectWholesaler: (wholesalerId: string, showToast?: boolean) => Promise<void>;
-  addToCart: (id: string, q?: number, color?: string) => Promise<void>;
-  setQuantity: (id: string, q: number) => void;
-  removeCart: (id: string) => void;
+  addToCart: (id: string, q?: number, color?: string, size?: string) => Promise<boolean>;
+  setQuantity: (id: string, q: number, color?: string, size?: string, cartItemId?: string) => void;
+  removeCart: (id: string, color?: string, size?: string, cartItemId?: string) => void;
   toggleWishlist: (id: string) => void;
   saveProfile: (profile: RetailerProfile) => Promise<void>;
   placeOrder: (paymentMethod?: string, couponCode?: string, expectedQuoteHash?: string, wholesalerId?: string, idempotencyKey?: string) => Promise<boolean>;
@@ -481,6 +484,11 @@ export function mapProduct(item: ApiProduct, index = 0, categoryMap?: Map<string
   if (allImages.length > 0) product.images = allImages;
   if (item.pricingTiers) product.pricingTiers = item.pricingTiers;
   if (item.sizes) product.sizes = item.sizes;
+  if (Array.isArray(item.sizeStocks)) {
+    product.sizeStocks = item.sizeStocks
+      .map((entry) => ({ size: String(entry.size || ''), stock: Number(entry.stock || 0) }))
+      .filter((entry) => entry.size);
+  }
   const variants = Array.isArray(item.colorVariants)
     ? item.colorVariants.map((variant) => ({
         color: normalizeColorName(variant.color || variant.name),
@@ -688,6 +696,8 @@ export function mapOrder(item: ApiOrder): Order {
       productId: pId,
       name,
       sku: line.sku || prodObj?.sku || "",
+      color: line.color || "",
+      size: line.size || "",
       imageUrl,
       quantity,
       pricePerUnit,
@@ -1027,7 +1037,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               continue;
             }
             try {
-              await api.addToCart(line.productId, line.quantity, line.color);
+              await api.addToCart(line.productId, line.quantity, line.color, line.size);
             } catch (error) {
               unsyncedGuestCart.push(line);
               console.warn("Could not sync a guest cart item; preserving it for checkout.", error);
@@ -1146,8 +1156,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const isInActiveCatalog = (line: CartLine) =>
           !loadProducts || catalogProductIds.has(line.productId);
         if (cartRes) {
-          const cartItems = ((cartRes as { data?: { items?: Array<{ productId: string | { _id?: string; id?: string }; quantity: number; color?: string }> } }).data?.items || []) as Array<{ productId: string | { _id?: string; id?: string }; quantity: number; color?: string }>;
+          const cartItems = ((cartRes as { data?: { items?: Array<{ _id?: string; productId: string | { _id?: string; id?: string }; quantity: number; color?: string; size?: string }> } }).data?.items || []) as Array<{ _id?: string; productId: string | { _id?: string; id?: string }; quantity: number; color?: string; size?: string }>;
           const mappedCart = cartItems.map((item) => ({
+            ...(item._id ? { cartItemId: item._id } : {}),
             productId: String(
               typeof item.productId === "object"
                 ? item.productId?._id || item.productId?.id || ""
@@ -1155,10 +1166,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             ),
             quantity: Number(item.quantity || 0),
             ...(item.color ? { color: item.color } : {}),
+            ...(item.size ? { size: item.size } : {}),
           })).filter(isInActiveCatalog);
           for (const line of unsyncedGuestCart.filter(isInActiveCatalog)) {
             const existing = mappedCart.find(
-              (item) => item.productId === line.productId && String(item.color || "") === String(line.color || ""),
+              (item) => item.productId === line.productId
+                && String(item.color || "") === String(line.color || "")
+                && String(item.size || "") === String(line.size || ""),
             );
             if (existing) existing.quantity += line.quantity;
             else mappedCart.push(line);
@@ -1171,7 +1185,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           for (const line of guestCart) {
             if (!isInActiveCatalog(line)) continue;
             const existing = preservedCart.find(
-              (item) => item.productId === line.productId && String(item.color || "") === String(line.color || ""),
+              (item) => item.productId === line.productId
+                && String(item.color || "") === String(line.color || "")
+                && String(item.size || "") === String(line.size || ""),
             );
             if (!existing) preservedCart.push(line);
             else existing.quantity = Math.max(existing.quantity, line.quantity);
@@ -1482,47 +1498,79 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [invalidateUserData, syncSession]);
 
-  const [addedToCartProduct, setAddedToCartProduct] = useState<{ product: Product; quantity: number; color?: string } | null>(null);
+  const [addedToCartProduct, setAddedToCartProduct] = useState<{ product: Product; quantity: number; color?: string; size?: string } | null>(null);
 
   const clearAddedToCartProduct = useCallback(() => {
     setAddedToCartProduct(null);
   }, []);
 
-  const addToCart = useCallback(async (id: string, q?: number, color?: string) => {
+  const addToCart = useCallback(async (id: string, q?: number, color?: string, size?: string) => {
     const product = products.find((item) => item.id === id);
-    if (!product) return;
+    if (!product) return false;
 
+    if (product.sizes?.length && !size) {
+      toast.error('Please choose a size before adding this product to cart');
+      return false;
+    }
+    if (size && !product.sizes?.some((option) => option.toLowerCase() === size.toLowerCase())) {
+      toast.error('The selected size is not available for this product');
+      return false;
+    }
+    if (product.colors?.length && !color) {
+      toast.error('Please choose a color before adding this product to cart');
+      return false;
+    }
     if (product.stock <= 0) {
       toast.error(`${product.name} is currently out of stock`);
-      return;
+      return false;
     }
 
     const minQty = Math.max(1, Math.ceil(product.moq || 1));
     const quantity = Math.max(minQty, typeof q === 'number' && Number.isInteger(q) ? q : minQty);
+    const productCartQuantity = cartRef.current
+      .filter((item) => item.productId === id)
+      .reduce((total, item) => total + item.quantity, 0);
+    if (productCartQuantity + quantity > product.stock) {
+      toast.error(`Only ${Math.max(0, product.stock - productCartQuantity)} units remain`);
+      return false;
+    }
+    const availableSizeStock = size
+      ? product.sizeStocks?.find((entry) => entry.size.toLowerCase() === size.toLowerCase())?.stock
+      : undefined;
+    const sizeCartQuantity = size
+      ? cartRef.current.filter((item) => item.productId === id && item.size?.toLowerCase() === size.toLowerCase())
+        .reduce((total, item) => total + item.quantity, 0)
+      : 0;
+    if (availableSizeStock !== undefined && sizeCartQuantity + quantity > availableSizeStock) {
+      toast.error(`Only ${Math.max(0, availableSizeStock - sizeCartQuantity)} units remain in size ${size}`);
+      return false;
+    }
     const token = getAuthToken();
 
-    const applyCartUpdateAndToast = (persistForGuest: boolean) => {
+    const applyCartUpdateAndToast = (persistForGuest: boolean, cartItemId?: string) => {
       const currentCart = cartRef.current;
       const existing = currentCart.find(
-        (item) => item.productId === id && String(item.color || '') === String(color || '')
+        (item) => item.productId === id
+          && String(item.color || '') === String(color || '')
+          && String(item.size || '') === String(size || '')
       );
       let nextCart: CartLine[];
       if (existing) {
         nextCart = currentCart.map((item) =>
-          item.productId === id && String(item.color || '') === String(color || '')
-            ? { ...item, quantity: item.quantity + quantity }
+          item.productId === id && String(item.color || '') === String(color || '') && String(item.size || '') === String(size || '')
+            ? { ...item, ...(cartItemId ? { cartItemId } : {}), quantity: item.quantity + quantity }
             : item
         );
       } else {
-        nextCart = [...currentCart, { productId: id, quantity, ...(color ? { color } : {}) }];
+        nextCart = [...currentCart, { productId: id, quantity, ...(color ? { color } : {}), ...(size ? { size } : {}), ...(cartItemId ? { cartItemId } : {}) }];
       }
       cartRef.current = nextCart;
       if (persistForGuest) saveLocalCart(nextCart);
       const updatedTotalCount = nextCart.reduce((sum, item) => sum + item.quantity, 0);
       setCart(nextCart);
-      setAddedToCartProduct({ product, quantity, ...(color ? { color } : {}) });
+      setAddedToCartProduct({ product, quantity, ...(color ? { color } : {}), ...(size ? { size } : {}) });
       toast.success(
-        `${product.name}${color ? ` (${color})` : ''} added to cart! Cart (${updatedTotalCount})`,
+        `${product.name}${[size, color].filter(Boolean).length ? ` (${[size, color].filter(Boolean).join(', ')})` : ''} added to cart! Cart (${updatedTotalCount})`,
         {
           description: `Total items in cart: ${updatedTotalCount}`,
         }
@@ -1531,17 +1579,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     if (token && relationships[product.wholesalerId] === "Connected") {
       try {
-        await api.addToCart(id, quantity, color);
+        const response = await api.addToCart(id, quantity, color, size);
+        const matchingLine = response.data?.items?.find((item: any) => (
+          String(item.productId?._id || item.productId) === id
+          && String(item.color || '') === String(color || '')
+          && String(item.size || '') === String(size || '')
+        ));
         invalidateUserData("cart");
-        applyCartUpdateAndToast(false);
+        applyCartUpdateAndToast(false, matchingLine?._id);
+        return true;
       } catch (err: any) {
         if (err?.status === 401) {
           clearAuthToken();
           setCurrentUser(null);
           applyCartUpdateAndToast(true);
+          return true;
         } else {
           const msg = err?.message || err?.data?.message || "Failed to add to cart";
           toast.error(msg);
+          return false;
         }
       }
     } else {
@@ -1549,14 +1605,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (token) {
         toast.info("This item is saved in this browser. Checkout requires an active connection with its wholesaler.");
       }
+      return true;
     }
   }, [invalidateUserData, products, relationships]);
 
-  const setQuantity = useCallback(async (id: string, q: number) => {
+  const setQuantity = useCallback(async (id: string, q: number, color?: string, size?: string, cartItemId?: string) => {
     const product = products.find((item) => item.id === id);
     const minQty = Math.max(1, Math.ceil(product?.moq || 1));
     const nextQty = Math.max(minQty, Number.isInteger(q) ? q : minQty);
-    const nextCart = cartRef.current.map((item) => (item.productId === id ? { ...item, quantity: nextQty } : item));
+    const matchesLine = (item: CartLine) => item.productId === id
+      && String(item.color || '') === String(color || '')
+      && String(item.size || '') === String(size || '');
+    if (product) {
+      const otherProductQuantity = cartRef.current
+        .filter((item) => item.productId === id && !matchesLine(item))
+        .reduce((total, item) => total + item.quantity, 0);
+      if (otherProductQuantity + nextQty > product.stock) {
+        toast.error(`Only ${Math.max(0, product.stock - otherProductQuantity)} units remain`);
+        return;
+      }
+      const selectedSizeStock = size
+        ? product.sizeStocks?.find((entry) => entry.size.toLowerCase() === size.toLowerCase())?.stock
+        : undefined;
+      const otherSizeQuantity = size
+        ? cartRef.current
+          .filter((item) => item.productId === id && item.size?.toLowerCase() === size.toLowerCase() && !matchesLine(item))
+          .reduce((total, item) => total + item.quantity, 0)
+        : 0;
+      if (selectedSizeStock !== undefined && otherSizeQuantity + nextQty > selectedSizeStock) {
+        toast.error(`Only ${Math.max(0, selectedSizeStock - otherSizeQuantity)} units remain in size ${size}`);
+        return;
+      }
+    }
+    const nextCart = cartRef.current.map((item) => (matchesLine(item) ? { ...item, quantity: nextQty } : item));
     cartRef.current = nextCart;
     const token = getAuthToken();
     const canSyncWithAccount = Boolean(token && product && relationships[product.wholesalerId] === "Connected");
@@ -1564,7 +1645,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCart(nextCart);
     if (token) {
       try {
-        await api.updateCartItem(id, nextQty);
+        await api.updateCartItem(cartItemId || id, nextQty);
         invalidateUserData("cart");
       } catch (err: any) {
         if (err?.status === 401) {
@@ -1578,8 +1659,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [invalidateUserData, products, relationships]);
 
-  const removeCart = useCallback(async (id: string) => {
-    const nextCart = cartRef.current.filter((item) => item.productId !== id);
+  const removeCart = useCallback(async (id: string, color?: string, size?: string, cartItemId?: string) => {
+    const matchesLine = (item: CartLine) => item.productId === id
+      && String(item.color || '') === String(color || '')
+      && String(item.size || '') === String(size || '');
+    const nextCart = cartRef.current.filter((item) => !matchesLine(item));
     cartRef.current = nextCart;
     const token = getAuthToken();
     const product = products.find((item) => item.id === id);
@@ -1588,7 +1672,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setCart(nextCart);
     if (token) {
       try {
-        await api.removeCartItem(id);
+        await api.removeCartItem(cartItemId || id);
         invalidateUserData("cart");
       } catch (err: any) {
         if (err?.status === 401) {
@@ -1676,7 +1760,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       setIsLoading(true);
       await api.checkout({
-        items: cart.map((line) => ({ productId: line.productId, quantity: line.quantity })),
+        items: cart.map((line) => ({
+          productId: line.productId,
+          quantity: line.quantity,
+          ...(line.color ? { color: line.color } : {}),
+          ...(line.size ? { size: line.size } : {}),
+        })),
         ...(wholesalerId ? { wholesalerId } : {}),
         shippingAddress,
         paymentMethod,

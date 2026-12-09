@@ -76,6 +76,7 @@ const allowedProductFields = [
   'weight',
   'dimensions',
   'sizes',
+  'sizeStocks',
   'colors',
   'colorVariants',
   'additionalOptions',
@@ -634,7 +635,7 @@ class RetailerService {
     return cart;
   }
 
-  static async addToCart(retailerId, { productId, quantity, color = '' }) {
+  static async addToCart(retailerId, { productId, quantity, color = '', size = '' }) {
     assertObjectId(productId, 'Product ID');
     const wholesalerUser = await this.getActiveWholesalerOrThrow(retailerId);
     const qty = parseInt(quantity, 10);
@@ -654,19 +655,49 @@ class RetailerService {
       throw new NotFoundError('Product not found or unavailable in your connected wholesaler store');
     }
 
+    const selectedSize = String(size || '').trim();
+    const selectedColor = String(color || '').trim();
+    const productSizes = Array.isArray(product.sizes) ? product.sizes : [];
+    if (productSizes.length && !selectedSize) {
+      throw new BadRequestError('Choose a size for this product.', 'SIZE_REQUIRED');
+    }
+    if (selectedSize && !productSizes.some((option) => String(option).toLowerCase() === selectedSize.toLowerCase())) {
+      throw new BadRequestError('The selected size is not available for this product.', 'INVALID_SIZE');
+    }
+    if (Array.isArray(product.colors) && product.colors.length && !selectedColor) {
+      throw new BadRequestError('Choose a color for this product.', 'COLOR_REQUIRED');
+    }
+
     const moq = product.moq || product.minOrderQty || 1;
     const inventory = await Inventory.findOne({ productId: product._id, wholesalerId: wholesalerUser._id });
     const available = inventory ? inventory.available : product.stock;
+    const cart = await RetailerRepository.getOrCreateCart(retailerId, wholesalerUser._id);
+    cart.wholesalerId = wholesalerUser._id;
+    const quantityAlreadyInCart = cart.items
+      .filter((item) => String(item.productId) === String(productId))
+      .reduce((sum, item) => sum + Number(item.quantity || 0), 0);
 
     if (qty < moq) {
       throw new BadRequestError(`Minimum order quantity for '${product.name}' is ${moq} units. Requested: ${qty}.`, 'MOQ_NOT_MET');
     }
 
-    if (available < qty) {
+    if (available < quantityAlreadyInCart + qty) {
       throw new BadRequestError(
-        `Insufficient stock available for '${product.name}'. Available: ${available || 0}, Requested: ${qty}`,
+        `Insufficient stock available for '${product.name}'. Available: ${available || 0}, Requested: ${quantityAlreadyInCart + qty}`,
         'INSUFFICIENT_STOCK'
       );
+    }
+    if (selectedSize && Array.isArray(product.sizeStocks) && product.sizeStocks.length) {
+      const sizeStock = product.sizeStocks.find((entry) => String(entry.size).toLowerCase() === selectedSize.toLowerCase());
+      const sizeAlreadyInCart = cart.items
+        .filter((item) => String(item.productId) === String(productId) && String(item.size || '').toLowerCase() === selectedSize.toLowerCase())
+        .reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+      if (!sizeStock || sizeStock.stock < sizeAlreadyInCart + qty) {
+        throw new BadRequestError(
+          `Insufficient stock available for size '${selectedSize}'. Available: ${sizeStock?.stock || 0}, Requested: ${sizeAlreadyInCart + qty}`,
+          'INSUFFICIENT_SIZE_STOCK'
+        );
+      }
     }
 
     // Check tier pricing
@@ -685,11 +716,8 @@ class RetailerService {
     const gstAmount = Math.round((subtotal * (gstRate / 100)) * 100) / 100;
     const total = subtotal + gstAmount;
 
-    const cart = await RetailerRepository.getOrCreateCart(retailerId, wholesalerUser._id);
-    cart.wholesalerId = wholesalerUser._id;
-
     const selectedVariant = Array.isArray(product.colorVariants)
-      ? product.colorVariants.find((v) => v.color?.toLowerCase() === String(color).toLowerCase())
+      ? product.colorVariants.find((v) => v.color?.toLowerCase() === selectedColor.toLowerCase())
       : null;
     const itemSku = selectedVariant?.sku || product.sku;
     const itemImageUrl = (selectedVariant?.images && (typeof selectedVariant.images[0] === 'string' ? selectedVariant.images[0] : selectedVariant.images[0]?.url))
@@ -698,17 +726,13 @@ class RetailerService {
       || '';
 
     const existingIndex = cart.items.findIndex(
-      (item) => String(item.productId) === String(productId) && String(item.color || '') === String(color || '')
+      (item) => String(item.productId) === String(productId)
+        && String(item.color || '').toLowerCase() === selectedColor.toLowerCase()
+        && String(item.size || '').toLowerCase() === selectedSize.toLowerCase()
     );
 
     if (existingIndex > -1) {
       const newQty = cart.items[existingIndex].quantity + qty;
-      if (available < newQty) {
-        throw new BadRequestError(
-          `Insufficient stock available for '${product.name}'. Available: ${available || 0}, Requested: ${newQty}`,
-          'INSUFFICIENT_STOCK'
-        );
-      }
       cart.items[existingIndex].quantity = newQty;
       cart.items[existingIndex].pricePerUnit = pricePerUnit;
       cart.items[existingIndex].subtotal = pricePerUnit * newQty;
@@ -719,7 +743,8 @@ class RetailerService {
         productId: product._id,
         name: product.name || product.title,
         sku: itemSku,
-        color: color || '',
+        color: selectedColor,
+        size: selectedSize,
         imageUrl: itemImageUrl,
         quantity: qty,
         pricePerUnit,
@@ -766,11 +791,37 @@ class RetailerService {
       }
       const inventory = await Inventory.findOne({ productId: product._id, wholesalerId: wholesalerUser._id });
       const available = inventory ? inventory.available : product.stock;
-      if (available < qty) {
+      const otherProductQuantity = cart.items
+        .filter((cartItem) => String(cartItem.productId) === String(product._id) && String(cartItem._id) !== String(item._id))
+        .reduce((sum, cartItem) => sum + Number(cartItem.quantity || 0), 0);
+      if (available < otherProductQuantity + qty) {
         throw new BadRequestError(
-          `Insufficient stock available for '${product.name}'. Available: ${available || 0}, Requested: ${qty}`,
+          `Insufficient stock available for '${product.name}'. Available: ${available || 0}, Requested: ${otherProductQuantity + qty}`,
           'INSUFFICIENT_STOCK'
         );
+      }
+      if (product.sizes?.length && !item.size) {
+        throw new BadRequestError('Choose a size for this product.', 'SIZE_REQUIRED');
+      }
+      if (item.size && !product.sizes?.some((option) => String(option).toLowerCase() === String(item.size).toLowerCase())) {
+        throw new BadRequestError('The selected size is not available for this product.', 'INVALID_SIZE');
+      }
+      if (product.colors?.length && !item.color) {
+        throw new BadRequestError('Choose a color for this product.', 'COLOR_REQUIRED');
+      }
+      if (item.size && Array.isArray(product.sizeStocks) && product.sizeStocks.length) {
+        const stockEntry = product.sizeStocks.find((entry) => String(entry.size).toLowerCase() === String(item.size).toLowerCase());
+        const otherSizeQuantity = cart.items
+          .filter((cartItem) => String(cartItem.productId) === String(product._id)
+            && String(cartItem._id) !== String(item._id)
+            && String(cartItem.size || '').toLowerCase() === String(item.size).toLowerCase())
+          .reduce((sum, cartItem) => sum + Number(cartItem.quantity || 0), 0);
+        if (!stockEntry || stockEntry.stock < otherSizeQuantity + qty) {
+          throw new BadRequestError(
+            `Insufficient stock available for size '${item.size}'. Available: ${stockEntry?.stock || 0}, Requested: ${otherSizeQuantity + qty}`,
+            'INSUFFICIENT_SIZE_STOCK'
+          );
+        }
       }
 
       let pricePerUnit = product.wholesalePrice || product.sellingPrice || 0;
@@ -839,6 +890,8 @@ class RetailerService {
       items = cart.items.map((i) => ({
         productId: i.productId._id || i.productId,
         quantity: i.quantity,
+        color: i.color || '',
+        size: i.size || '',
       }));
     }
 
@@ -852,7 +905,7 @@ class RetailerService {
         'WHOLESALER_MISMATCH'
       );
     }
-    const cartProductIds = items.map((item) => item.productId || item.id);
+    const cartProductIds = [...new Set(items.map((item) => String(item.productId || item.id)))];
     const validProductsCount = await Product.countDocuments({
       _id: { $in: cartProductIds },
       wholesalerId: wholesalerUser._id,
@@ -1113,18 +1166,33 @@ class RetailerService {
     const returnNumber = generateReference('RET');
     let totalRefundAmount = 0;
 
-    const existingReturn = await Return.findOne({
+    const existingReturns = await Return.find({
       orderId,
       retailerId,
       status: { $nin: ['CANCELLED', 'REJECTED'] },
       'items.productId': { $in: items.map((item) => item.productId) },
-    });
+    }).select('items');
+    const existingReturn = existingReturns.some((returnDoc) => returnDoc.items.some((returnItem) =>
+      items.some((requestedItem) =>
+        String(returnItem.productId) === String(requestedItem.productId)
+        && (!requestedItem.size || String(returnItem.size || '').toLowerCase() === String(requestedItem.size).toLowerCase())
+        && (!requestedItem.color || String(returnItem.color || '').toLowerCase() === String(requestedItem.color).toLowerCase())
+      )
+    ));
     if (existingReturn) {
       throw new ConflictError('A return request already exists for one or more selected items', 'DUPLICATE_RETURN');
     }
 
     const returnItems = items.map((i) => {
-      const orderItem = order.items.find((oi) => String(oi.productId) === String(i.productId));
+      const matchingOrderItems = order.items.filter((oi) =>
+        String(oi.productId) === String(i.productId)
+        && (!i.size || String(oi.size || '').toLowerCase() === String(i.size).toLowerCase())
+        && (!i.color || String(oi.color || '').toLowerCase() === String(i.color).toLowerCase())
+      );
+      if (matchingOrderItems.length > 1) {
+        throw new BadRequestError('Select the size and color of the item you want to return.', 'RETURN_VARIANT_REQUIRED');
+      }
+      const orderItem = matchingOrderItems[0];
       if (!orderItem) {
         throw new BadRequestError('Return item does not belong to this order', 'INVALID_RETURN_ITEM');
       }
@@ -1137,6 +1205,8 @@ class RetailerService {
         productId: i.productId,
         name: orderItem?.name || 'Product',
         sku: orderItem?.sku || '',
+        color: orderItem.color || '',
+        size: orderItem.size || '',
         quantity: i.quantity,
         reason: i.reason || reason,
         pricePerUnit: price,

@@ -507,7 +507,7 @@ export function AddToCartModal() {
 
   if (!addedToCartProduct) return null;
 
-  const { product, quantity } = addedToCartProduct;
+  const { product, quantity, color, size } = addedToCartProduct;
 
   const totalItemsCount = typeof cartCount === "number" ? cartCount : cart.reduce((acc, item) => acc + item.quantity, 0);
   const cartTotalPrice = cart.reduce((acc, item) => {
@@ -543,6 +543,11 @@ export function AddToCartModal() {
           <div className="flex-1 min-w-0">
             <h4 className="font-bold text-sm text-ink truncate">{product.name}</h4>
             <p className="text-xs text-muted-foreground mt-0.5">{product.brand} · {product.category}</p>
+            {(size || color) && (
+              <p className="text-[11px] font-semibold text-muted-foreground mt-0.5">
+                {[size && `Size: ${size}`, color && `Color: ${color}`].filter(Boolean).join(" · ")}
+              </p>
+            )}
             <div className="mt-1 flex items-center gap-2 text-xs">
               <span className="font-extrabold text-primary">{money(product.price)}</span>
               <span className="text-muted-foreground">x {quantity} units</span>

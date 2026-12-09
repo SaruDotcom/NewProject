@@ -505,7 +505,7 @@ describe('Dynamic Category Attributes & Ownership RBAC Test Suite', () => {
     }
   });
 
-  test('Clearing GST details also clears the product tax configuration', async () => {
+  test('Decimal GST rates are accepted and clearing GST details clears tax configuration', async () => {
     const createResponse = await request(app)
       .post('/api/v1/wholesaler/products')
       .set('Authorization', 'Bearer ' + wholesalerToken)
@@ -518,14 +518,25 @@ describe('Dynamic Category Attributes & Ownership RBAC Test Suite', () => {
         moq: 1,
         stock: 5,
         hsnCode: '8517',
-        cgst: 9,
-        sgst: 9,
-        igst: 18,
+        cgst: 0.75,
+        sgst: 0.75,
+        igst: 1.5,
         categoryAttributes: { model: 'Phone-01' },
       });
 
     expect(createResponse.status).toBe(201);
     const productId = createResponse.body.data.product._id;
+    const createdProduct = await Product.findById(productId);
+    expect(createdProduct.cgst).toBe(0.75);
+    expect(createdProduct.sgst).toBe(0.75);
+    expect(createdProduct.igst).toBe(1.5);
+
+    const decimalRateUpdate = await request(app)
+      .put(`/api/v1/wholesaler/products/${productId}`)
+      .set('Authorization', 'Bearer ' + wholesalerToken)
+      .send({ igst: 1.5 });
+
+    expect(decimalRateUpdate.status).toBe(200);
 
     const updateResponse = await request(app)
       .put(`/api/v1/wholesaler/products/${productId}`)

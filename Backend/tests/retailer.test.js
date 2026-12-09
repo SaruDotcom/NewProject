@@ -346,6 +346,50 @@ describe('Retailer Portal Complete Layered Test Suite', () => {
       expect(res.body.data.subtotal).toBe(1000); // 100 * 10
     });
 
+    it('should keep each size and color as a separate cart variant and enforce per-size stock', async () => {
+      await Product.updateOne(
+        { _id: product._id },
+        {
+          $set: {
+            sizes: ['S', 'M'],
+            sizeStocks: [{ size: 'S', stock: 5 }, { size: 'M', stock: 5 }],
+            colors: ['Red', 'Blue'],
+          },
+        }
+      );
+
+      const missingSize = await request(app)
+        .post('/api/v1/retailer/cart')
+        .set('Authorization', `Bearer ${retailerToken}`)
+        .send({ productId: product._id.toString(), quantity: 5, color: 'Red' });
+      expect(missingSize.status).toBe(400);
+      expect(missingSize.body.code).toBe('SIZE_REQUIRED');
+
+      const firstVariant = await request(app)
+        .post('/api/v1/retailer/cart')
+        .set('Authorization', `Bearer ${retailerToken}`)
+        .send({ productId: product._id.toString(), quantity: 5, color: 'Red', size: 'S' });
+      const secondVariant = await request(app)
+        .post('/api/v1/retailer/cart')
+        .set('Authorization', `Bearer ${retailerToken}`)
+        .send({ productId: product._id.toString(), quantity: 5, color: 'Red', size: 'M' });
+
+      expect(firstVariant.status).toBe(200);
+      expect(secondVariant.status).toBe(200);
+      expect(secondVariant.body.data.items).toHaveLength(2);
+      expect(secondVariant.body.data.items.map((item) => [item.color, item.size])).toEqual([
+        ['Red', 'S'],
+        ['Red', 'M'],
+      ]);
+
+      const unavailableSize = await request(app)
+        .post('/api/v1/retailer/cart')
+        .set('Authorization', `Bearer ${retailerToken}`)
+        .send({ productId: product._id.toString(), quantity: 5, color: 'Blue', size: 'S' });
+      expect(unavailableSize.status).toBe(400);
+      expect(unavailableSize.body.code).toBe('INSUFFICIENT_SIZE_STOCK');
+    });
+
     it('should update cart item quantity and clear cart', async () => {
       // Add first
       const addRes = await request(app)

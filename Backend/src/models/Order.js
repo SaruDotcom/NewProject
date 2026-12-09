@@ -11,6 +11,8 @@ const orderItemSchema = new mongoose.Schema(
     name: { type: String, required: true },
     description: { type: String, default: '' },
     sku: { type: String, required: true },
+    color: { type: String, default: '' },
+    size: { type: String, default: '' },
     unit: { type: String, default: '' },
     imageUrl: { type: String, default: '' },
     quantity: { type: Number, required: true, min: 1 },

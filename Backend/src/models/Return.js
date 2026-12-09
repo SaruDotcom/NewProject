@@ -9,6 +9,8 @@ const returnItemSchema = new mongoose.Schema(
     },
     name: { type: String, required: true },
     sku: { type: String, required: true },
+    color: { type: String, default: '' },
+    size: { type: String, default: '' },
     quantity: { type: Number, required: true, min: 1 },
     reason: { type: String, required: true },
     pricePerUnit: { type: Number, required: true },

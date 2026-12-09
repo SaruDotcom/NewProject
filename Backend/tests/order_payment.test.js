@@ -14,6 +14,7 @@ const {
   Payment,
   Notification,
   Wallet,
+  Return,
   Earning,
   Coupon,
   InventoryTransaction,
@@ -21,6 +22,7 @@ const {
 const { ROLES, USER_STATUS, KYC_STATUS, RELATIONSHIP_STATUS, ORDER_STATUS, PAYMENT_STATUS } = require('../src/config/constants');
 const env = require('../src/config/env');
 const CloudinaryService = require('../src/services/cloudinary.service');
+const OrderService = require('../src/modules/orders/orders.service');
 
 setupTestDB();
 
@@ -160,6 +162,118 @@ describe('Orders, Inventory Reservation & Payments Test Suite', () => {
     const inv = await Inventory.findOne({ productId: product._id });
     expect(inv.available).toBe(90);
     expect(inv.reserved).toBe(10);
+  });
+
+  test('size and color are retained through order creation and size stock is restored on cancellation', async () => {
+    await Product.updateOne(
+      { _id: product._id },
+      {
+        $set: {
+          sizes: ['S', 'M'],
+          sizeStocks: [{ size: 'S', stock: 20 }, { size: 'M', stock: 30 }],
+          colors: ['Red'],
+          colorVariants: [{ color: 'Red', sku: 'TRK-RED', images: ['https://example.test/red.jpg'] }],
+        },
+      }
+    );
+
+    const missingSize = await request(app)
+      .post('/api/v1/retailer/checkout/quote')
+      .set('Authorization', `Bearer ${retailerToken}`)
+      .send({
+        items: [{ productId: product._id, quantity: 10, color: 'Red' }],
+        shippingAddress: { addressLine1: '10 Main Road', city: 'Bengaluru', state: 'Karnataka', pincode: '560001' },
+      });
+    expect(missingSize.status).toBe(400);
+    expect(missingSize.body.code).toBe('SIZE_REQUIRED');
+
+    const insufficientSizeStock = await request(app)
+      .post('/api/v1/retailer/checkout/quote')
+      .set('Authorization', `Bearer ${retailerToken}`)
+      .send({
+        items: [{ productId: product._id, quantity: 21, color: 'Red', size: 'S' }],
+        shippingAddress: { addressLine1: '10 Main Road', city: 'Bengaluru', state: 'Karnataka', pincode: '560001' },
+      });
+    expect(insufficientSizeStock.status).toBe(400);
+    expect(insufficientSizeStock.body.code).toBe('INSUFFICIENT_SIZE_STOCK');
+
+    const placed = await request(app)
+      .post('/api/v1/retailer/checkout')
+      .set('Authorization', `Bearer ${retailerToken}`)
+      .send({
+        paymentMethod: 'UPI',
+        items: [
+          { productId: product._id, quantity: 10, color: 'Red', size: 'S' },
+          { productId: product._id, quantity: 10, color: 'Red', size: 'M' },
+        ],
+        shippingAddress: { addressLine1: '10 Main Road', city: 'Bengaluru', state: 'Karnataka', pincode: '560001' },
+      });
+
+    expect(placed.status).toBe(201);
+    const order = placed.body.data.order;
+    expect(order.items).toHaveLength(2);
+    expect(order.items[0]).toMatchObject({ color: 'Red', size: 'S', sku: 'TRK-RED' });
+    expect(order.items[1]).toMatchObject({ color: 'Red', size: 'M', sku: 'TRK-RED' });
+    let updatedProduct = await Product.findById(product._id);
+    expect(updatedProduct.sizeStocks.find((entry) => entry.size === 'S').stock).toBe(10);
+    expect(updatedProduct.sizeStocks.find((entry) => entry.size === 'M').stock).toBe(20);
+
+    await OrderService.updateOrderStatus(order._id, { status: 'CANCELLED', cancellationReason: 'Test cancellation' }, wholesalerUser);
+    updatedProduct = await Product.findById(product._id);
+    expect(updatedProduct.sizeStocks.find((entry) => entry.size === 'S').stock).toBe(20);
+    expect(updatedProduct.sizeStocks.find((entry) => entry.size === 'M').stock).toBe(30);
+  });
+
+  test('an approved variant return restores only the returned size stock', async () => {
+    await Product.updateOne(
+      { _id: product._id },
+      {
+        $set: {
+          sizes: ['S', 'M'],
+          sizeStocks: [{ size: 'S', stock: 20 }, { size: 'M', stock: 30 }],
+          colors: ['Red'],
+          colorVariants: [{ color: 'Red', sku: 'TRK-RED', images: [] }],
+        },
+      }
+    );
+    const placed = await request(app)
+      .post('/api/v1/retailer/checkout')
+      .set('Authorization', `Bearer ${retailerToken}`)
+      .send({
+        paymentMethod: 'UPI',
+        items: [{ productId: product._id, quantity: 10, color: 'Red', size: 'S' }],
+        shippingAddress: { addressLine1: '10 Main Road', city: 'Bengaluru', state: 'Karnataka', pincode: '560001' },
+      });
+    expect(placed.status).toBe(201);
+    const order = placed.body.data.order;
+
+    await OrderService.updateOrderStatus(order._id, { status: 'DELIVERED' }, wholesalerUser);
+    const returnDoc = await Return.create({
+      returnNumber: 'RET-VARIANT-001',
+      orderId: order._id,
+      retailerId: retailerUser._id,
+      wholesalerId: wholesalerUser._id,
+      items: [{
+        productId: product._id,
+        name: product.name,
+        sku: 'TRK-RED',
+        color: 'Red',
+        size: 'S',
+        quantity: 5,
+        reason: 'Damaged product',
+        pricePerUnit: 200,
+      }],
+      totalRefundAmount: 1000,
+      reason: 'Damaged product',
+    });
+
+    await OrderService.updateReturnStatus(returnDoc._id, 'APPROVED', '', wholesalerUser);
+
+    const updatedProduct = await Product.findById(product._id);
+    const updatedInventory = await Inventory.findOne({ productId: product._id });
+    expect(updatedProduct.sizeStocks.find((entry) => entry.size === 'S').stock).toBe(15);
+    expect(updatedProduct.sizeStocks.find((entry) => entry.size === 'M').stock).toBe(30);
+    expect(updatedInventory.available).toBe(95);
   });
 
   test('tax-inclusive prices are not taxed twice and GST is split by supply state', async () => {

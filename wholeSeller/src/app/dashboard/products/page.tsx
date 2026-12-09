@@ -163,25 +163,45 @@ async function detectImageColor(file: File): Promise<string | null> {
 
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const pixels = context.getImageData(8, 8, 16, 16).data;
-  const buckets = new Map<string, { count: number; red: number; green: number; blue: number }>();
-  for (let index = 0; index < pixels.length; index += 4) {
-    if (pixels[index + 3] < 128) continue;
-    const red = pixels[index];
-    const green = pixels[index + 1];
-    const blue = pixels[index + 2];
-    const key = [red, green, blue].map((value) => Math.round(value / 32)).join(',');
-    const bucket = buckets.get(key) || { count: 0, red: 0, green: 0, blue: 0 };
-    bucket.count += 1;
-    bucket.red += red;
-    bucket.green += green;
-    bucket.blue += blue;
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+  const samples: Array<{ red: number; green: number; blue: number; saturation: number; weight: number }> = [];
+  for (let y = 4; y < 28; y += 1) {
+    for (let x = 4; x < 28; x += 1) {
+      const index = (y * canvas.width + x) * 4;
+      if (pixels[index + 3] < 128) continue;
+      const red = pixels[index];
+      const green = pixels[index + 1];
+      const blue = pixels[index + 2];
+      const maximum = Math.max(red, green, blue);
+      const minimum = Math.min(red, green, blue);
+      const distanceFromCenter = Math.hypot(x - 16, y - 16) / 17;
+      samples.push({
+        red,
+        green,
+        blue,
+        saturation: maximum === 0 ? 0 : (maximum - minimum) / maximum,
+        weight: 1 - distanceFromCenter * 0.45,
+      });
+    }
+  }
+  if (!samples.length) return null;
+
+  const saturatedSamples = samples.filter((sample) => sample.saturation > 0.18);
+  const foregroundSamples = saturatedSamples.length > samples.length * 0.08 ? saturatedSamples : samples;
+  const buckets = new Map<string, { weight: number; red: number; green: number; blue: number }>();
+  for (const sample of foregroundSamples) {
+    const key = [sample.red, sample.green, sample.blue].map((value) => Math.round(value / 32)).join(',');
+    const bucket = buckets.get(key) || { weight: 0, red: 0, green: 0, blue: 0 };
+    bucket.weight += sample.weight;
+    bucket.red += sample.red * sample.weight;
+    bucket.green += sample.green * sample.weight;
+    bucket.blue += sample.blue * sample.weight;
     buckets.set(key, bucket);
   }
-  const dominant = [...buckets.values()].sort((left, right) => right.count - left.count)[0];
+  const dominant = [...buckets.values()].sort((left, right) => right.weight - left.weight)[0];
   if (!dominant) return null;
 
-  const detected = [dominant.red / dominant.count, dominant.green / dominant.count, dominant.blue / dominant.count];
+  const detected = [dominant.red / dominant.weight, dominant.green / dominant.weight, dominant.blue / dominant.weight];
   return COLOR_PALETTE.reduce((closest, color) => {
     const hex = color.hex.slice(1);
     const rgb = [0, 2, 4].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
@@ -266,7 +286,6 @@ export default function ProductsPage() {
     isBusinessActivated,
   } = useWholesaler();
   const canCreateProducts = isBusinessActivated;
-  const hasRegisteredGst = Boolean(profile.isGstRegistered && profile.gstin?.trim());
   const location = useLocation();
   const navigate = useNavigate();
   
@@ -300,11 +319,13 @@ export default function ProductsPage() {
   const [unit, setUnit] = useState('piece');
   const [imageUrl, setImageUrl] = useState('');
   const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [imageDetectedColors, setImageDetectedColors] = useState<Array<string | null>>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [description, setDescription] = useState('');
 
   // Size Tags & Color Tags State
   const [sizes, setSizes] = useState<string[]>([]);
+  const [sizeStocks, setSizeStocks] = useState<Array<{ size: string; stock: number | '' }>>([]);
   const [sizeInput, setSizeInput] = useState('');
 
   const [colors, setColors] = useState<string[]>([]);
@@ -314,16 +335,6 @@ export default function ProductsPage() {
   const [sgst, setSgst] = useState<number | ''>('');
   const [igst, setIgst] = useState<number | ''>('');
   const [priceIncludesTax, setPriceIncludesTax] = useState(false);
-
-  useEffect(() => {
-    if (!hasRegisteredGst) {
-      setHsnCode('');
-      setCgst('');
-      setSgst('');
-      setIgst('');
-      setPriceIncludesTax(false);
-    }
-  }, [hasRegisteredGst]);
 
   // Dynamic Tag Input Helper State
   const [dynamicTagInputs, setDynamicTagInputs] = useState<Record<string, string>>({});
@@ -375,6 +386,30 @@ export default function ProductsPage() {
   ), [categories, level2CategoryId]);
   const selectedFormSubcategory = categories.find((category) => String(category.id) === String(level3CategoryId || level2CategoryId || subcategoryId));
   const currentAttributeSchema = getCategoryAttributeSchema(categoryName, selectedFormSubcategory?.name);
+  const updateSelectedSizes = (nextSizes: string[]) => {
+    const hadSizeStock = sizeStocks.some((entry) => entry.stock !== '');
+    const nextSizeStocks: Array<{ size: string; stock: number | '' }> = nextSizes.map((size) => (
+      sizeStocks.find((entry) => entry.size === size) || { size, stock: '' }
+    ));
+    setSizes(nextSizes);
+    setCategoryAttributes((previous) => ({ ...previous, size: nextSizes }));
+    setSizeStocks(nextSizeStocks);
+    if (hadSizeStock && nextSizeStocks.every((entry) => entry.stock !== '')) {
+      setStock(nextSizeStocks.reduce((total, entry) => total + Number(entry.stock), 0));
+    } else if (hadSizeStock && nextSizeStocks.length === 0) {
+      setStock(sizeStocks.reduce((total, entry) => total + Number(entry.stock || 0), 0));
+    }
+  };
+  const sizeStockConfigured = sizeStocks.some((entry) => entry.stock !== '');
+  const sizeStockTotal = sizeStocks.reduce((total, entry) => total + Number(entry.stock || 0), 0);
+
+  const handleSizeStockChange = (size: string, value: number | '') => {
+    const nextSizeStocks = sizeStocks.map((entry) => entry.size === size ? { ...entry, stock: value } : entry);
+    setSizeStocks(nextSizeStocks);
+    if (nextSizeStocks.every((entry) => entry.stock !== '')) {
+      setStock(nextSizeStocks.reduce((total, entry) => total + Number(entry.stock), 0));
+    }
+  };
 
   const retainAttributesForSchema = (schema: CategoryAttributeDef[]) => {
     const validKeys = new Set(schema.map((field) => field.key));
@@ -389,13 +424,13 @@ export default function ProductsPage() {
       return retained;
     });
     if (!validKeys.has('size')) {
+      if (sizeStockConfigured) setStock(sizeStockTotal);
       setSizes([]);
+      setSizeStocks([]);
     } else if (sizeOptions) {
-      setSizes((previous) => previous.filter((size) => sizeOptions.includes(size)));
-    }
-    if (!validKeys.has('color')) {
-      setColors([]);
-      setColorVariants([]);
+      const nextSizes = sizes.filter((size) => sizeOptions.includes(size));
+      setSizes(nextSizes);
+      setSizeStocks((current) => nextSizes.map((size) => current.find((entry) => entry.size === size) || { size, stock: '' }));
     }
   };
 
@@ -409,8 +444,7 @@ export default function ProductsPage() {
     if (!newCategory) {
       setCategoryAttributes({});
       setSizes([]);
-      setColors([]);
-      setColorVariants([]);
+      setSizeStocks([]);
       return;
     }
 
@@ -456,8 +490,10 @@ export default function ProductsPage() {
     setUnit('piece');
     setImageUrl('');
     setImageFiles([]);
+    setImageDetectedColors([]);
     setDescription('');
     setSizes([]);
+    setSizeStocks([]);
     setColors([]);
     setColorVariants([]);
     setHsnCode('');
@@ -526,8 +562,10 @@ export default function ProductsPage() {
     setUnit(product.unit || 'piece');
     setImageUrl(product.imageUrl);
     setImageFiles([]);
+    setImageDetectedColors([]);
     setDescription(product.description || '');
     setSizes(product.sizes || []);
+    setSizeStocks((product.sizeStocks || []).map((entry) => ({ size: entry.size, stock: entry.stock })));
     setColors(product.colors || []);
     setColorVariants((product.colorVariants?.length ? product.colorVariants : (product.colors || []).map((color) => ({ color, sku: '', images: [] })))
       .map((variant) => ({ ...variant, sku: variant.sku || '', images: (variant.images || []).map((image: any) => typeof image === 'string' ? image : image.url), files: [] })));
@@ -544,21 +582,19 @@ export default function ProductsPage() {
   const handleAddSizeTag = () => {
     if (sizeInput.trim() && !sizes.includes(sizeInput.trim())) {
       const nextSizes = [...sizes, sizeInput.trim()];
-      setSizes(nextSizes);
-      setCategoryAttributes({ ...categoryAttributes, size: nextSizes });
+      updateSelectedSizes(nextSizes);
       setSizeInput('');
     }
   };
 
   const handleRemoveSizeTag = (sizeToRemove: string) => {
     const nextSizes = sizes.filter(s => s !== sizeToRemove);
-    setSizes(nextSizes);
-    setCategoryAttributes({ ...categoryAttributes, size: nextSizes });
+    updateSelectedSizes(nextSizes);
   };
 
   const syncColorVariants = (nextColors: string[]) => {
-    setColorVariants((previous) => nextColors.map((color, index) => {
-      const existing = previous.find((variant) => variant.color === color) || previous[index];
+    setColorVariants((previous) => nextColors.map((color) => {
+      const existing = previous.find((variant) => getColorHex(variant.color).toLowerCase() === getColorHex(color).toLowerCase());
       return existing ? { ...existing, color } : { color, sku: '', images: [], files: [] };
     }));
   };
@@ -573,6 +609,47 @@ export default function ProductsPage() {
     setColors(nextColors);
     setCategoryAttributes((previous) => ({ ...previous, color: nextColors }));
     updateColorVariant(index, { color });
+  };
+
+  const handleProductImageSelection = async (selectedFiles: File[]) => {
+    const validFiles = selectedFiles.filter((file) => {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        setFormError(`Image ${file.name} must be JPG, PNG or WEBP and no larger than 5 MB.`);
+        return false;
+      }
+      return true;
+    }).slice(0, 5);
+    if (!validFiles.length) return;
+
+    setImageFiles(validFiles);
+    setImageUrl('');
+    const detections = await Promise.all(validFiles.map(async (file) => {
+      try {
+        return await detectImageColor(file);
+      } catch {
+        return null;
+      }
+    }));
+    setImageDetectedColors(detections);
+
+    const detectedColors = [...new Set(detections.filter((color): color is string => Boolean(color)))];
+    if (!detectedColors.length) {
+      setFormError('Could not detect a product color from these images. You can add colors manually.');
+      return;
+    }
+
+    const nextColors = [...colors];
+    detectedColors.forEach((color) => {
+      if (!nextColors.some((existing) => getColorHex(existing).toLowerCase() === color.toLowerCase())) {
+        nextColors.push(color);
+      }
+    });
+    setColors(nextColors);
+    syncColorVariants(nextColors);
+    const failedDetectionCount = detections.filter((color) => !color).length;
+    setFormError(failedDetectionCount
+      ? `Detected colors were added, but detection failed for ${failedDetectionCount} image(s). You can add those colors manually.`
+      : null);
   };
 
   const handleIgstChange = (value: number | '') => {
@@ -675,7 +752,7 @@ export default function ProductsPage() {
     const numSellingPrice = Number(sellingPrice) || 0;
     const numCostPrice = Number(costPrice) || 0;
     const numMrp = mrp !== '' ? Number(mrp) : undefined;
-    const numStock = Number(stock) || 0;
+    const numStock = sizeStockConfigured ? sizeStockTotal : Number(stock) || 0;
     const numMinOrder = Number(minOrderQty);
     if (!Number.isInteger(numMinOrder) || numMinOrder < 1) {
       setFormError('Minimum order quantity must be a whole number of at least 1.');
@@ -685,6 +762,13 @@ export default function ProductsPage() {
       setFormError('Enter the product order unit, such as piece or set (12 pieces).');
       return;
     }
+    if (sizeStockConfigured && sizeStocks.some((entry) => entry.stock === '')) {
+      setFormError('Enter stock for every selected size, or leave all size stock fields blank to use overall stock.');
+      return;
+    }
+    const productSizeStocks = sizeStockConfigured
+      ? sizeStocks.map((entry) => ({ size: entry.size, stock: Number(entry.stock) }))
+      : [];
     if (cgst !== '' && sgst !== '' && Number(cgst) !== Number(sgst)) {
       setFormError('CGST must equal SGST.');
       return;
@@ -703,14 +787,15 @@ export default function ProductsPage() {
     try {
       let finalImages: string[] = editingProduct?.images?.length ? [...editingProduct.images] : (imageUrl ? [imageUrl] : []);
       let finalImageUrl = finalImages[0] || imageUrl;
+      let uploadedMainImageUrls: string[] = [];
 
       if (imageFiles.length > 0) {
         setIsUploading(true);
         try {
           const res = await api.uploadProductImages(imageFiles);
           if (res.data && res.data.length > 0) {
-            const uploadedUrls = (res.data || []).map((image: any) => typeof image === 'string' ? image : image.url).filter(Boolean);
-            finalImages = [...new Set([...finalImages, ...uploadedUrls])];
+            uploadedMainImageUrls = (res.data || []).map((image: any) => typeof image === 'string' ? image : image.url).filter(Boolean);
+            finalImages = [...new Set([...finalImages, ...uploadedMainImageUrls])];
             finalImageUrl = finalImages[0] || imageUrl;
           }
         } catch (err: any) {
@@ -724,29 +809,25 @@ export default function ProductsPage() {
       const uploadedColorVariants = await Promise.all(colorVariants.map(async (variant) => {
         const uploaded = variant.files.length > 0 ? await api.uploadProductImages(variant.files) : { data: [] };
         const rawUploaded: string[] = ((uploaded as any).data || []).map((img: any) => typeof img === 'string' ? img : img.url).filter(Boolean);
+        const detectedImages = uploadedMainImageUrls.filter((_, imageIndex) => {
+          const detectedColor = imageDetectedColors[imageIndex];
+          return typeof detectedColor === 'string'
+            && getColorHex(detectedColor).toLowerCase() === getColorHex(variant.color).toLowerCase();
+        });
         return {
           color: variant.color,
           sku: variant.sku.trim(),
-          images: [...new Set([...variant.images, ...rawUploaded])],
+          images: [...new Set([...variant.images, ...detectedImages, ...rawUploaded])],
         };
       }));
-      const taxDetails = hasRegisteredGst
-        ? {
-            hsnCode: hsnCode.trim(),
-            cgst: cgst === '' ? null : Number(cgst),
-            sgst: sgst === '' ? null : Number(sgst),
-            igst: igst === '' ? null : Number(igst),
-            priceIncludesTax,
-            taxConfigured: Boolean(hsnCode.trim() || cgst !== '' || sgst !== '' || igst !== ''),
-          }
-        : {
-            hsnCode: '',
-            cgst: null,
-            sgst: null,
-            igst: null,
-            priceIncludesTax: false,
-            taxConfigured: false,
-          };
+      const taxDetails = {
+        hsnCode: hsnCode.trim(),
+        cgst: cgst === '' ? null : Number(cgst),
+        sgst: sgst === '' ? null : Number(sgst),
+        igst: igst === '' ? null : Number(igst),
+        priceIncludesTax,
+        taxConfigured: Boolean(hsnCode.trim() || cgst !== '' || sgst !== '' || igst !== ''),
+      };
 
       if (editingProduct) {
         await updateProduct(editingProduct.id, {
@@ -761,14 +842,15 @@ export default function ProductsPage() {
           sellingPrice: numSellingPrice,
           basePrice: numSellingPrice,
           stock: numStock,
+          sizeStocks: productSizeStocks,
           minOrderQty: numMinOrder,
           unit: unit.trim(),
           imageUrl: finalImageUrl,
           images: finalImages.length ? finalImages : undefined,
           description,
           sizes,
-          colors,
-          colorVariants: uploadedColorVariants,
+          colors: colors.map(getColorName),
+          colorVariants: uploadedColorVariants.map((variant) => ({ ...variant, color: getColorName(variant.color) })),
           ...taxDetails,
           additionalOptions: validOptions,
           pricingTiers,
@@ -788,14 +870,15 @@ export default function ProductsPage() {
           sellingPrice: numSellingPrice,
           basePrice: numSellingPrice,
           stock: numStock,
+          sizeStocks: productSizeStocks,
           minOrderQty: numMinOrder,
           unit: unit.trim(),
           imageUrl: finalImageUrl,
           images: finalImages.length ? finalImages : undefined,
           description,
           sizes,
-          colors,
-          colorVariants: uploadedColorVariants,
+          colors: colors.map(getColorName),
+          colorVariants: uploadedColorVariants.map((variant) => ({ ...variant, color: getColorName(variant.color) })),
           ...taxDetails,
           additionalOptions: validOptions,
           pricingTiers,
@@ -1300,19 +1383,7 @@ export default function ProductsPage() {
                       onDrop={(e) => {
                         e.preventDefault();
                         if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-                          const files = Array.from(e.dataTransfer.files);
-                          const validFiles = files.filter(f => {
-                            console.log(`Checking file ${f.name}: size = ${f.size} bytes, limit = ${5 * 1024 * 1024} bytes`);
-                            if (f.size > 5 * 1024 * 1024) {
-                              setFormError(`File ${f.name} exceeds the 5MB limit.`);
-                              return false;
-                            }
-                            return true;
-                          });
-                          if (validFiles.length > 0) {
-                            setImageFiles(validFiles.slice(0, 5));
-                            setImageUrl('');
-                          }
+                          void handleProductImageSelection(Array.from(e.dataTransfer.files));
                         }
                       }}
                       onClick={() => document.getElementById('product-image-upload')?.click()}
@@ -1324,21 +1395,8 @@ export default function ProductsPage() {
                         multiple
                         className="hidden"
                         onChange={(e) => {
-                          if (e.target.files) {
-                            const files = Array.from(e.target.files);
-                            const validFiles = files.filter(f => {
-                              console.log(`Checking file ${f.name}: size = ${f.size} bytes, limit = ${5 * 1024 * 1024} bytes`);
-                              if (f.size > 5 * 1024 * 1024) {
-                                setFormError(`File ${f.name} exceeds the 5MB limit.`);
-                                return false;
-                              }
-                              return true;
-                            });
-                            if (validFiles.length > 0) {
-                              setImageFiles(validFiles.slice(0, 5));
-                              setImageUrl('');
-                            }
-                          }
+                          if (e.target.files) void handleProductImageSelection(Array.from(e.target.files));
+                          e.target.value = '';
                         }}
                       />
                       {imageFiles.length > 0 ? (
@@ -1390,7 +1448,7 @@ export default function ProductsPage() {
 
                             {field.key === 'color' && (
                               <ColorPicker
-                                colors={Array.isArray(val) ? val : colors}
+                                colors={Array.isArray(val) && val.length > 0 ? val : colors}
                                 onChange={(updatedColors) => {
                                   setColors(updatedColors);
                                   setCategoryAttributes({ ...categoryAttributes, color: updatedColors });
@@ -1457,7 +1515,7 @@ export default function ProductsPage() {
                                           if (!existingArr.includes(inputVal)) {
                                             const updatedArr = [...existingArr, inputVal];
                                             setCategoryAttributes({ ...categoryAttributes, [field.key]: updatedArr });
-                                            if (field.key === 'size') setSizes(updatedArr);
+                                            if (field.key === 'size') updateSelectedSizes(updatedArr);
                                             if (field.key === 'color') { setColors(updatedArr); syncColorVariants(updatedArr); }
                                           }
                                           setDynamicTagInputs({ ...dynamicTagInputs, [field.key]: '' });
@@ -1475,7 +1533,7 @@ export default function ProductsPage() {
                                           if (!existingArr.includes(e.target.value)) {
                                             const updatedArr = [...existingArr, e.target.value];
                                             setCategoryAttributes({ ...categoryAttributes, [field.key]: updatedArr });
-                                            if (field.key === 'size') setSizes(updatedArr);
+                                            if (field.key === 'size') updateSelectedSizes(updatedArr);
                                             if (field.key === 'color') { setColors(updatedArr); syncColorVariants(updatedArr); }
                                           }
                                           e.target.value = '';
@@ -1504,7 +1562,7 @@ export default function ProductsPage() {
                                             ...categoryAttributes,
                                             [field.key]: updatedArr,
                                           });
-                                          if (field.key === 'size') setSizes(updatedArr);
+                                          if (field.key === 'size') updateSelectedSizes(updatedArr);
                                           if (field.key === 'color') { setColors(updatedArr); syncColorVariants(updatedArr); }
                                         }}
                                         className="text-gray-400 hover:text-red-700"
@@ -1524,7 +1582,47 @@ export default function ProductsPage() {
                 );
               })()}
 
-              {categoryName && currentAttributeSchema.some((field) => field.key === 'color') && (
+              {sizes.length > 0 && (
+                <div className="space-y-2 rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3">
+                  <div>
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Stock by size</h3>
+                    <p className="mt-1 text-[10px] text-gray-500">Optional. Leave all blank to use overall stock.</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {sizes.map((size) => (
+                      <label key={size} className="flex items-center justify-between gap-2 rounded-lg border border-tradeflow-gray-200 bg-white px-2.5 py-2 text-xs font-semibold">
+                        <span className="truncate">{size}</span>
+                        <input
+                          type="number"
+                          min={0}
+                          step={1}
+                          inputMode="numeric"
+                          aria-label={`Stock for size ${size}`}
+                          placeholder="—"
+                          value={sizeStocks.find((entry) => entry.size === size)?.stock ?? ''}
+                          onChange={(event) => handleSizeStockChange(size, event.target.value === '' ? '' : Number(event.target.value))}
+                          className="w-16 rounded border border-tradeflow-gray-200 px-2 py-1 text-right font-mono"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {categoryName && !currentAttributeSchema.some((field) => field.key === 'color') && (
+                <div className="space-y-2 rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Product colors</h3>
+                  <ColorPicker
+                    colors={colors}
+                    onChange={(updatedColors) => {
+                      setColors(updatedColors);
+                      syncColorVariants(updatedColors);
+                    }}
+                  />
+                </div>
+              )}
+
+              {colorVariants.length > 0 && (
                 <div className="space-y-2 rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                     <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Color-wise images</h3>
@@ -1685,7 +1783,8 @@ export default function ProductsPage() {
                       type="number"
                       required
                       min={0}
-                      value={stock}
+                      value={sizeStockConfigured ? sizeStockTotal : stock}
+                      readOnly={sizeStockConfigured}
                       onChange={(e) => setStock(e.target.value === '' ? '' : Number(e.target.value))}
                       placeholder="Stock quantity"
                       className={`w-full px-3 py-2 border rounded-xl bg-tradeflow-gray-50 focus:outline-none ${getFieldError('stock') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-gray-200 focus:border-tradeflow-green'}`}
@@ -1739,23 +1838,19 @@ export default function ProductsPage() {
                 </div>
               </div>
 
-              {hasRegisteredGst && (
               <div className="space-y-3 rounded-2xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-4">
                 <div>
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Tax Details (GST)</h3>
-                  <p className="mt-1 text-[10px] text-gray-500">Optional. GST tax details for your registered business.</p>
+                  <p className="mt-1 text-[10px] text-gray-500">Optional HSN code and GST rates for this product.</p>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                  <input value={hsnCode} onChange={(event) => setHsnCode(event.target.value)} placeholder="HSN Code" className="rounded-xl border border-tradeflow-gray-200 bg-white px-3 py-2" />
+                  <input value={hsnCode} onChange={(event) => setHsnCode(event.target.value)} placeholder="HSN Code" aria-label="HSN Code" className="rounded-xl border border-tradeflow-gray-200 bg-white px-3 py-2" />
                   <input type="number" min={0} step="any" inputMode="decimal" value={cgst} onChange={(event) => handleSplitTaxChange('cgst', event.target.value === '' ? '' : Number(event.target.value))} placeholder="CGST %" className="rounded-xl border border-tradeflow-gray-200 bg-white px-3 py-2" />
                   <input type="number" min={0} step="any" inputMode="decimal" value={sgst} onChange={(event) => handleSplitTaxChange('sgst', event.target.value === '' ? '' : Number(event.target.value))} placeholder="SGST %" className="rounded-xl border border-tradeflow-gray-200 bg-white px-3 py-2" />
-                  <select value={igst} onChange={(event) => handleIgstChange(event.target.value === '' ? '' : Number(event.target.value))} className="rounded-xl border border-tradeflow-gray-200 bg-white px-3 py-2">
-                    <option value="">IGST %</option>{[0, 5, 12, 18, 28].map((rate) => <option key={rate} value={rate}>{rate}%</option>)}
-                  </select>
+                  <input type="number" min={0} step="any" inputMode="decimal" value={igst} onChange={(event) => handleIgstChange(event.target.value === '' ? '' : Number(event.target.value))} placeholder="IGST %" aria-label="IGST rate percentage" className="rounded-xl border border-tradeflow-gray-200 bg-white px-3 py-2" />
                   <label className="flex items-center gap-2 rounded-xl border border-tradeflow-gray-200 bg-white px-3 py-2 font-bold text-gray-700"><input type="checkbox" checked={priceIncludesTax} onChange={(event) => setPriceIncludesTax(event.target.checked)} /> Prices include tax</label>
                 </div>
               </div>
-              )}
 
               {/* Description */}
               <div>

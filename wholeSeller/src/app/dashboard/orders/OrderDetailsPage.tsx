@@ -259,7 +259,7 @@ export default function OrderDetailsPage() {
                   const itemTax = Number(item.gstAmount || 0);
                   return <tr key={item.product?.id || item._id || index} className={index % 2 === 0 ? 'bg-stone-50' : 'bg-white'}>
                     <td className="p-2">{index + 1}</td>
-                    <td className="p-2"><strong>{item.name || item.product?.name || item.productName || 'Product'}</strong><div className="mt-1 text-[9px] text-[#657181]">SKU: {item.sku || item.product?.sku || '—'}{item.hsnCode ? ` · HSN: ${item.hsnCode}` : ''}</div>{item.description && <div className="mt-1 text-[9px] text-[#657181]">{item.description}</div>}</td>
+                    <td className="p-2"><strong>{item.name || item.product?.name || item.productName || 'Product'}</strong>{(item.size || item.color) && <div className="mt-1 text-[9px] text-[#657181]">{[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`].filter(Boolean).join(' · ')}</div>}<div className="mt-1 text-[9px] text-[#657181]">SKU: {item.sku || item.product?.sku || '—'}{item.hsnCode ? ` · HSN: ${item.hsnCode}` : ''}</div>{item.description && <div className="mt-1 text-[9px] text-[#657181]">{item.description}</div>}</td>
                     <td className="p-2 text-right">{item.quantity} {item.unit || ''}</td>
                     <td className="p-2 text-right">{money(unitPrice)}</td>
                     <td className="p-2 text-right">{money(itemTax)}</td>
@@ -364,7 +364,7 @@ export default function OrderDetailsPage() {
                           <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-stone-200 bg-stone-50">
                             {imageUrl ? <img src={imageUrl} alt={item.product?.name || item.productName || 'Product'} className="h-full w-full object-cover" /> : <Package className="h-5 w-5 text-stone-400" />}
                           </div>
-                          <span className="font-bold text-stone-900">{item.product?.name || item.productName || item.name || 'Product'}</span>
+                          <span className="font-bold text-stone-900">{item.product?.name || item.productName || item.name || 'Product'}{(item.size || item.color) && <span className="mt-1 block text-[10px] text-stone-500">{[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`].filter(Boolean).join(' · ')}</span>}</span>
                         </div>
                       </td>
                       <td className="p-3 font-mono text-xs text-stone-500">{item.product?.sku || item.sku || '—'}</td>

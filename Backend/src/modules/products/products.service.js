@@ -521,6 +521,7 @@ class ProductService {
       dimensions,
       countryOfOrigin,
       sizeChart,
+      sizeStocks,
       status,
     } = productData;
 
@@ -580,6 +581,9 @@ class ProductService {
       dimensions: dimensions || {},
       countryOfOrigin: countryOfOrigin || 'India',
       sizes: sizes || [],
+      sizeStocks: Array.isArray(sizeStocks)
+        ? sizeStocks.map((entry) => ({ size: String(entry.size).trim(), stock: Number(entry.stock) }))
+        : undefined,
       colors: colors || [],
       colorVariants: normalizeColorVariants(colorVariants),
       hsnCode: productData.hsnCode || hsn || '',
@@ -769,6 +773,11 @@ class ProductService {
       } else if (typeof rawSizes === 'string') {
         set.sizes = rawSizes.split(',').map((s) => s.trim()).filter(Boolean);
       }
+    }
+    if (supplied('sizeStocks')) {
+      set.sizeStocks = Array.isArray(updateData.sizeStocks)
+        ? updateData.sizeStocks.map((entry) => ({ size: String(entry.size).trim(), stock: Number(entry.stock) }))
+        : [];
     }
 
     // Map colors flexibly (array of strings or comma-separated string)

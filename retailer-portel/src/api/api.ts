@@ -57,6 +57,7 @@ export type ApiProduct = {
   status?: string;
   pricingTiers?: Array<{ id: string; minQty: number; pricePerUnit: number }>;
   sizes?: string[];
+  sizeStocks?: Array<{ size: string; stock: number }>;
   colors?: string[];
   colorVariants?: Array<{
     color?: string;
@@ -677,10 +678,10 @@ export const api = {
 
   getCart: () => request<ApiEnvelope<any>>('/retailer/cart', { method: 'GET' }),
 
-  addToCart: (productId: string, quantity = 1, color?: string) =>
+  addToCart: (productId: string, quantity = 1, color?: string, size?: string) =>
     request<ApiEnvelope<any>>('/retailer/cart', {
       method: 'POST',
-      body: JSON.stringify({ productId, quantity, ...(color ? { color } : {}) }),
+      body: JSON.stringify({ productId, quantity, ...(color ? { color } : {}), ...(size ? { size } : {}) }),
     }),
 
   updateCartItem: (itemId: string, quantity: number) =>
@@ -699,7 +700,7 @@ export const api = {
   removeFromWishlist: (productId: string) => request<ApiEnvelope<any>>(`/retailer/wishlist/${productId}`, { method: 'DELETE' }),
 
   checkout: (payload: {
-    items?: Array<{ productId: string; quantity: number }>;
+    items?: Array<{ productId: string; quantity: number; color?: string; size?: string }>;
     wholesalerId?: string;
     shippingAddress: {
       addressLine1: string;
@@ -727,7 +728,7 @@ export const api = {
       }),
     }),
   quoteCheckout: (payload: {
-    items: Array<{ productId: string; quantity: number }>;
+    items: Array<{ productId: string; quantity: number; color?: string; size?: string }>;
     wholesalerId?: string;
     shippingAddress: {
       addressLine1: string;
@@ -840,7 +841,7 @@ export const api = {
   getReturns: (params?: Record<string, string | number | boolean | null | undefined>) =>
     request<ApiEnvelope<any[]>>(`/retailer/returns${buildQueryString(params)}`, { method: 'GET' }),
 
-  createReturn: (payload: { orderId: string; items: { productId: string; quantity: number }[]; reason: string; note?: string; images?: string[] }) =>
+  createReturn: (payload: { orderId: string; items: { productId: string; quantity: number; color?: string; size?: string }[]; reason: string; note?: string; images?: string[] }) =>
     request<ApiEnvelope<any>>('/retailer/returns', { method: 'POST', body: JSON.stringify(payload) }),
 
   getOrderById: (orderId: string) =>

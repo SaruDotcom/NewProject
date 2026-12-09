@@ -625,12 +625,16 @@ export function ProductDetailPage({ productId }: { productId: string }) {
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState<string>('');
   const [colorError, setColorError] = useState(false);
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [sizeError, setSizeError] = useState(false);
   useEffect(() => {
     if (product) setQuantity(product.moq);
   }, [product?.id, product?.moq]);
   useEffect(() => {
     setSelectedColor('');
     setColorError(false);
+    setSelectedSize('');
+    setSizeError(false);
   }, [product?.id]);
   
   const navigate = useNavigate();
@@ -691,6 +695,9 @@ export function ProductDetailPage({ productId }: { productId: string }) {
   const selectedVariant = product.colorVariants?.find(
     (variant) => variant.color.toLowerCase() === selectedColor.toLowerCase()
   );
+  const selectedSizeStock = product.sizeStocks?.find(
+    (entry) => entry.size.toLowerCase() === selectedSize.toLowerCase()
+  )?.stock;
   const galleryImages = useMemo(() => {
     if (selectedVariant && selectedVariant.images && selectedVariant.images.length > 0) {
       return selectedVariant.images;
@@ -702,22 +709,32 @@ export function ProductDetailPage({ productId }: { productId: string }) {
   const activeSku = selectedVariant?.sku || product.specs?.SKU || product.specs?.sku || '';
 
   const handleAddToCart = () => {
+    if (product.sizes?.length && !selectedSize) {
+      setSizeError(true);
+      toast.error("Please choose a size before adding to cart");
+      return;
+    }
     if (product.colors && product.colors.length > 0 && !selectedColor) {
       setColorError(true);
       toast.error("Please choose a color before adding to cart");
       return;
     }
-    addToCart(product.id, quantity, selectedColor || undefined);
+    addToCart(product.id, quantity, selectedColor || undefined, selectedSize || undefined);
   };
 
-  const handleBuyNow = () => {
+  const handleBuyNow = async () => {
+    if (product.sizes?.length && !selectedSize) {
+      setSizeError(true);
+      toast.error("Please choose a size before proceeding");
+      return;
+    }
     if (product.colors && product.colors.length > 0 && !selectedColor) {
       setColorError(true);
       toast.error("Please choose a color before proceeding");
       return;
     }
-    addToCart(product.id, quantity, selectedColor || undefined);
-    navigate({ to: "/checkout" });
+    const added = await addToCart(product.id, quantity, selectedColor || undefined, selectedSize || undefined);
+    if (added) navigate({ to: "/checkout" });
   };
 
   return (
@@ -812,6 +829,45 @@ export function ProductDetailPage({ productId }: { productId: string }) {
               </div>
             )}
           </div>
+
+          {product.sizes && product.sizes.length > 0 && (
+            <div className="rounded-xl border border-border/70 bg-card p-4 shadow-2xs">
+              <p className="text-xs font-bold uppercase tracking-wide text-ink">
+                Size <span className="font-normal normal-case text-muted-foreground">(Choose a size)</span>
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {product.sizes.map((size) => {
+                  const available = product.sizeStocks?.find((entry) => entry.size.toLowerCase() === size.toLowerCase())?.stock;
+                  const soldOut = available !== undefined ? available <= 0 : product.stock <= 0;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      disabled={soldOut}
+                      aria-pressed={selectedSize === size}
+                      onClick={() => {
+                        setSelectedSize(size);
+                        setSizeError(false);
+                      }}
+                      className={`rounded-lg border px-3 py-2 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                        selectedSize === size
+                          ? 'border-emerald-600 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-600/30'
+                          : 'border-border/80 bg-background text-foreground hover:border-emerald-500'
+                      }`}
+                    >
+                      {size}{soldOut ? ' · Out of stock' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+              {sizeError && (
+                <p className="mt-2 text-xs font-semibold text-destructive">Please select a size.</p>
+              )}
+              {selectedSize && selectedSizeStock !== undefined && (
+                <p className="mt-2 text-[10.5px] text-muted-foreground">{selectedSizeStock} available in {selectedSize}</p>
+              )}
+            </div>
+          )}
 
           {/* Color & Variant Selection */}
           {product.colors && product.colors.length > 0 && (

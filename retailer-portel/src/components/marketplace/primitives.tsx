@@ -140,6 +140,7 @@ export function ProductCard({
 
   const productImg = getProductImage();
   const description = product.description?.trim() || product.category;
+  const requiresOptions = Boolean(product.sizes?.length || product.colors?.length);
 
   const handleAddToCart = async () => {
     if (addingToCart || product.stock <= 0) return;
@@ -238,20 +239,27 @@ export function ProductCard({
           </div>
 
           <div className="mt-auto pt-2">
-            <Button
-              disabled={product.stock <= 0 || addingToCart}
-              size="sm"
-              className="h-9 w-full min-w-0 justify-start gap-2 rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
-              onClick={() => void handleAddToCart()}
-              aria-busy={addingToCart}
-            >
-              {addingToCart ? (
-                <span aria-hidden="true" className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
-              ) : (
+            {requiresOptions && product.stock > 0 ? (
+              <Link to="/products/$productId" params={{ productId: product.id }} className="flex h-9 w-full items-center gap-2 rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800">
                 <ShoppingCart className="size-3.5 shrink-0" />
-              )}
-              <span className="whitespace-nowrap">{product.stock > 0 ? "Add to Cart" : "Out of Stock"}</span>
-            </Button>
+                <span className="whitespace-nowrap">Choose options</span>
+              </Link>
+            ) : (
+              <Button
+                disabled={product.stock <= 0 || addingToCart}
+                size="sm"
+                className="h-9 w-full min-w-0 justify-start gap-2 rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
+                onClick={() => void handleAddToCart()}
+                aria-busy={addingToCart}
+              >
+                {addingToCart ? (
+                  <span aria-hidden="true" className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                ) : (
+                  <ShoppingCart className="size-3.5 shrink-0" />
+                )}
+                <span className="whitespace-nowrap">{product.stock > 0 ? "Add to Cart" : "Out of Stock"}</span>
+              </Button>
+            )}
           </div>
         </div>
       </article>
@@ -343,20 +351,27 @@ export function ProductCard({
         )}
 
         <div className="mt-auto pt-2">
-          <Button
-            disabled={product.stock <= 0 || addingToCart}
-            size="sm"
-            className="h-9 w-full min-w-0 justify-start gap-2 rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
-            onClick={() => void handleAddToCart()}
-            aria-busy={addingToCart}
-          >
-            {addingToCart ? (
-              <span aria-hidden="true" className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
-            ) : (
+          {requiresOptions && product.stock > 0 ? (
+            <Link to="/products/$productId" params={{ productId: product.id }} className="flex h-9 w-full items-center gap-2 rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800">
               <ShoppingCart className="size-3.5 shrink-0" />
-            )}
-            <span className="whitespace-nowrap">{product.stock > 0 ? "Add to Cart" : "Out of Stock"}</span>
-          </Button>
+              <span className="whitespace-nowrap">Choose options</span>
+            </Link>
+          ) : (
+            <Button
+              disabled={product.stock <= 0 || addingToCart}
+              size="sm"
+              className="h-9 w-full min-w-0 justify-start gap-2 rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white hover:bg-emerald-800"
+              onClick={() => void handleAddToCart()}
+              aria-busy={addingToCart}
+            >
+              {addingToCart ? (
+                <span aria-hidden="true" className="size-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : (
+                <ShoppingCart className="size-3.5 shrink-0" />
+              )}
+              <span className="whitespace-nowrap">{product.stock > 0 ? "Add to Cart" : "Out of Stock"}</span>
+            </Button>
+          )}
         </div>
       </div>
     </article>
@@ -503,7 +518,19 @@ export function WholesalerCard({ wholesaler, premium = false }: { wholesaler: Wh
   );
 }
 
-export function CartItem({ product, quantity }: { product: Product; quantity: number }) {
+export function CartItem({
+  product,
+  quantity,
+  color,
+  size,
+  cartItemId,
+}: {
+  product: Product;
+  quantity: number;
+  color?: string;
+  size?: string;
+  cartItemId?: string;
+}) {
   const { setQuantity, removeCart } = useStore();
   const [isRemoving, setIsRemoving] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
@@ -526,12 +553,12 @@ export function CartItem({ product, quantity }: { product: Product; quantity: nu
 
     const timer = setTimeout(() => {
       if (validatedQty !== quantity) {
-        setQuantity(product.id, validatedQty);
+        setQuantity(product.id, validatedQty, color, size, cartItemId);
       }
     }, 450);
 
     return () => clearTimeout(timer);
-  }, [localVal, product.id, minAllowed, quantity, setQuantity]);
+  }, [localVal, product.id, minAllowed, quantity, color, size, cartItemId, setQuantity]);
 
   const parsedLocal = Number(localVal);
   const displayQty = Number.isInteger(parsedLocal) ? parsedLocal : quantity;
@@ -543,7 +570,7 @@ export function CartItem({ product, quantity }: { product: Product; quantity: nu
     const current = Number.isInteger(parsedLocal) ? parsedLocal : quantity;
     const nextQty = Math.max(minAllowed, current + delta);
     setLocalVal(String(nextQty));
-    setQuantity(product.id, nextQty);
+    setQuantity(product.id, nextQty, color, size, cartItemId);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -552,23 +579,23 @@ export function CartItem({ product, quantity }: { product: Product; quantity: nu
     const parsed = Number(val);
     if (Number.isInteger(parsed) && parsed >= minAllowed) {
       // Immediate update to store for instant cart subtotal calculations
-      setQuantity(product.id, parsed);
+      setQuantity(product.id, parsed, color, size, cartItemId);
     }
   };
 
   const handleBlur = () => {
     if (!Number.isInteger(parsedLocal) || parsedLocal < minAllowed) {
       setLocalVal(String(minAllowed));
-      setQuantity(product.id, minAllowed);
+      setQuantity(product.id, minAllowed, color, size, cartItemId);
     } else {
-      setQuantity(product.id, parsedLocal);
+      setQuantity(product.id, parsedLocal, color, size, cartItemId);
     }
   };
 
   const handleRemove = () => {
     setIsRemoving(true);
     setTimeout(() => {
-      removeCart(product.id);
+      removeCart(product.id, color, size, cartItemId);
     }, 220);
   };
 
@@ -607,6 +634,11 @@ export function CartItem({ product, quantity }: { product: Product; quantity: nu
         >
           {product.name}
         </Link>
+        {(size || color) && (
+          <p className="mt-1 text-[11px] font-semibold text-muted-foreground">
+            {[size && `Size: ${size}`, color && `Color: ${color}`].filter(Boolean).join(" · ")}
+          </p>
+        )}
         <div className="mt-1 flex items-baseline gap-2 text-xs sm:text-sm">
           <span className="font-bold text-foreground">{money(product.price)}</span>
           <span className="text-muted-foreground">per unit</span>

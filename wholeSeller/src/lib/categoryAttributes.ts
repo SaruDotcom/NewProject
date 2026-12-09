@@ -14,15 +14,15 @@ export const CATEGORY_ATTRIBUTES: Record<string, CategoryAttributeDef[]> = {
       key: 'size',
       label: 'Sizes Available',
       type: 'multiselect',
-      required: true,
-      options: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'Free Size'],
-      placeholder: 'Type size and press Enter (e.g. S, M, L)',
+      required: false,
+      options: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', 'Free Size', '28', '30', '32', '34', '36', '38', '40', '42'],
+      placeholder: 'Choose sizes or add a custom size',
     },
     {
       key: 'color',
       label: 'Colors Available',
       type: 'multiselect',
-      required: true,
+      required: false,
       options: ['Red', 'Blue', 'Black', 'White', 'Green', 'Yellow', 'Pink', 'Grey', 'Navy', 'Beige', 'Multicolor'],
       placeholder: 'Type color and press Enter',
     },
@@ -320,11 +320,12 @@ export const CATEGORY_ATTRIBUTES: Record<string, CategoryAttributeDef[]> = {
 
 export const PRODUCT_TYPE_ATTRIBUTES: Record<string, CategoryAttributeDef[]> = {
   clothing: [
-    { key: 'size', label: 'Size', type: 'multiselect', required: false, options: ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size'] },
+    { key: 'size', label: 'Size', type: 'multiselect', required: false, options: ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Free Size', '28', '30', '32', '34', '36', '38', '40', '42'] },
     { key: 'fitType', label: 'Fit Type', type: 'select', required: false, options: ['Slim Fit', 'Regular Fit', 'Relaxed Fit', 'Oversized', 'Straight Fit'] },
     { key: 'color', label: 'Color', type: 'multiselect', required: false },
   ],
   saree: [
+    { key: 'size', label: 'Available Sizes / Lengths', type: 'multiselect', required: false, options: ['Free Size', 'Standard Length (5.5 m)', 'Standard Length (6 m)', 'Custom'] },
     { key: 'fabric', label: 'Fabric', type: 'text', required: false },
     { key: 'sareeLength', label: 'Saree Length', type: 'text', required: false },
     { key: 'blousePiece', label: 'Blouse Piece', type: 'select', required: false, options: ['Included', 'Not Included'] },
@@ -399,6 +400,9 @@ export const PRODUCT_TYPE_ATTRIBUTES: Record<string, CategoryAttributeDef[]> = {
     { key: 'capacity', label: 'Capacity', type: 'text', required: false },
     { key: 'usageType', label: 'Usage Type', type: 'text', required: false },
   ],
+  bedding: [
+    { key: 'size', label: 'Bedsheet Size', type: 'multiselect', required: false, options: ['Single', 'Double', 'Queen', 'King', 'Custom (Length x Width)'] },
+  ],
   jewelry: [
     { key: 'material', label: 'Material', type: 'text', required: false },
     { key: 'color', label: 'Color', type: 'multiselect', required: false },
@@ -411,10 +415,12 @@ export const PRODUCT_TYPE_ATTRIBUTES: Record<string, CategoryAttributeDef[]> = {
 
 function normalizeProductType(nameOrSlug: string | undefined): string | null {
   const str = String(nameOrSlug || '').toLowerCase().trim().replace(/[-_]+/g, ' ');
+  if (str.includes('bedsheet') || str.includes('bed sheet') || str.includes('bedding') || str.includes('bed linen')) return 'bedding';
   if (str.includes('saree') || str.includes('sari')) return 'saree';
   if (str.includes('kurti')) return 'kurti';
   if (str.includes('lehenga')) return 'lehenga';
   if (str.includes('western')) return 'western_wear';
+  if (str.includes('shirt') || str.includes('t shirt') || str.includes('tshirt') || str.includes('tee')) return 'clothing';
   if (str.includes('footwear') || str.includes('shoe') || str.includes('sandal') || str.includes('slipper')) return 'footwear';
   return null;
 }

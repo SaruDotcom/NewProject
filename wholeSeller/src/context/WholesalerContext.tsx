@@ -529,6 +529,7 @@ export const WholesalerProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             pricingTiers: p.bulkPricingTiers || p.pricingTiers || [],
             description: p.description || '',
             sizes: p.sizes || [],
+            sizeStocks: p.sizeStocks || [],
             colors: p.colors || [],
             colorVariants: Array.isArray(p.colorVariants)
               ? p.colorVariants
@@ -619,6 +620,8 @@ export const WholesalerProvider: React.FC<{ children: React.ReactNode }> = ({ ch
                     productId: typeof it.productId === 'object' ? it.productId?._id : it.productId,
                     productTitle: typeof it.productId === 'object' ? (it.productId?.name || it.productId?.title || '') : (it.name || ''),
                     sku: typeof it.productId === 'object' ? (it.productId?.sku || '') : (it.sku || ''),
+                    color: it.color || '',
+                    size: it.size || '',
                     unitPrice: unitP,
                     quantity: qty,
                     subtotal: unitP * qty,
@@ -954,6 +957,7 @@ export const WholesalerProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         pricingTiers: prod.pricingTiers,
         description: prod.description || prod.sku,
         sizes: prod.sizes,
+        sizeStocks: prod.sizeStocks,
         colors: prod.colors,
         additionalOptions: prod.additionalOptions,
         categoryAttributes: prod.categoryAttributes,
@@ -990,6 +994,7 @@ export const WholesalerProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         ...(updated.pricingTiers && { pricingTiers: updated.pricingTiers }),
         ...(updated.description !== undefined && { description: updated.description }),
         ...(updated.sizes && { sizes: updated.sizes }),
+        ...(updated.sizeStocks !== undefined && { sizeStocks: updated.sizeStocks }),
         ...(updated.colors && { colors: updated.colors }),
         ...(updated.additionalOptions && { additionalOptions: updated.additionalOptions }),
         ...(updated.categoryAttributes && { categoryAttributes: updated.categoryAttributes }),

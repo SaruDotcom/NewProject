@@ -722,6 +722,7 @@ export default function OrdersPage() {
                               <div className="min-w-0">
                                 <div className="truncate font-bold text-tradeflow-navy">{item.productTitle}</div>
                                 <div className="text-[10px] font-mono text-gray-400">SKU: {item.sku}</div>
+                                {(item.size || item.color) && <div className="text-[10px] text-gray-500">{[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`].filter(Boolean).join(' · ')}</div>}
                               </div>
                             </div>
                           </td>
@@ -825,6 +826,7 @@ export default function OrdersPage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-tradeflow-navy truncate">{item.productTitle}</p>
                         <p className="text-[10px] text-gray-400">SKU: {item.sku} • Qty: <strong className="text-tradeflow-navy">{item.quantity} pcs</strong></p>
+                        {(item.size || item.color) && <p className="text-[10px] text-gray-500">{[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`].filter(Boolean).join(' · ')}</p>}
                       </div>
                     </div>
                   );

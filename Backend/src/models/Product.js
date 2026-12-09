@@ -236,6 +236,10 @@ const productSchema = new mongoose.Schema(
       trim: true,
     },
     sizes: [{ type: String, trim: true }],
+    sizeStocks: {
+      type: [{ size: { type: String, required: true, trim: true }, stock: { type: Number, required: true, min: 0 } }],
+      default: undefined,
+    },
     colors: [{ type: String, trim: true }],
     // Optional so existing catalog records remain valid.
     colorVariants: { type: [colorVariantSchema], default: undefined },

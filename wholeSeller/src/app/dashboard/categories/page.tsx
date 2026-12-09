@@ -827,7 +827,6 @@ export default function CategoriesPage() {
                 <tr className="border-b border-[#E7E5E4] text-[#78716C] font-bold uppercase tracking-wider">
                   <th className="pb-3">Cover</th>
                   <th className="pb-3">Category Hierarchy</th>
-                  <th className="pb-3">Level</th>
                   <th className="pb-3">Description</th>
                   <th className="pb-3">Assigned Products</th>
                   <th className="pb-3 text-right">Actions</th>
@@ -871,19 +870,6 @@ export default function CategoriesPage() {
                               Path: {getCategoryDisplayPath(cat.id)}
                             </div>
                           )}
-                        </td>
-                        <td className="py-3">
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              level === 1
-                                ? 'bg-tradeflow-green-50 text-tradeflow-green border border-tradeflow-green/20'
-                                : level === 2
-                                  ? 'bg-[#FAF9F6] text-[#1C1917] border border-[#E7E5E4]'
-                                  : 'bg-[#FAF9F6] text-[#78716C]'
-                            }`}
-                          >
-                            Level {level}
-                          </span>
                         </td>
                         <td className="py-3 text-[#44403C] max-w-xs truncate">{cat.description || '—'}</td>
                         <td className="py-3">

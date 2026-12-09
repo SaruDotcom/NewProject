@@ -80,6 +80,36 @@ function normalizeShippingDetails(details) {
   return { ...details, courierName, biltyNumber, trackingNumber, shippingNotes, biltyUrl, biltyFileName };
 }
 
+function groupStockDeductions(deductions) {
+  const grouped = new Map();
+  for (const deduction of deductions) {
+    const key = String(deduction.product._id);
+    if (!grouped.has(key)) {
+      grouped.set(key, { product: deduction.product, quantity: 0, sizeQuantities: new Map() });
+    }
+    const group = grouped.get(key);
+    group.quantity += deduction.quantity;
+    if (deduction.size) {
+      const sizeKey = String(deduction.size).toLowerCase();
+      group.sizeQuantities.set(
+        sizeKey,
+        (group.sizeQuantities.get(sizeKey) || 0) + deduction.quantity
+      );
+    }
+  }
+  return Array.from(grouped.values());
+}
+
+async function adjustProductSizeStock(productId, size, quantity) {
+  if (!size) return;
+  const product = await Product.findById(productId);
+  if (!product || !Array.isArray(product.sizeStocks)) return;
+  const entry = product.sizeStocks.find((stock) => String(stock.size).toLowerCase() === String(size).toLowerCase());
+  if (!entry) return;
+  entry.stock = Math.max(0, Number(entry.stock || 0) + quantity);
+  await product.save();
+}
+
 class OrderService {
   /**
    * Retailer creates new B2B order with authoritative price calculation & inventory reservation
@@ -122,14 +152,14 @@ class OrderService {
     }
 
     // 2. Fetch authoritative product information and calculate pricing securely
-    const productIds = items.map((i) => i.productId || i.id);
+    const productIds = [...new Set(items.map((i) => String(i.productId || i.id)))];
     const products = await Product.find({
       _id: { $in: productIds },
       wholesalerId,
       isDeleted: false,
     });
 
-    if (products.length !== items.length) {
+    if (products.length !== productIds.length) {
       throw new BadRequestError(
         'One or more products were not found or do not belong to your connected wholesaler',
         'INVALID_PRODUCTS'
@@ -170,6 +200,21 @@ class OrderService {
       if (!Number.isInteger(quantity) || quantity < 1) {
         throw new BadRequestError(`Invalid quantity for product ${product.name}`);
       }
+      const selectedSize = String(item.size || '').trim();
+      const productSizes = Array.isArray(product.sizes) ? product.sizes : [];
+      if (productSizes.length && !selectedSize) {
+        throw new BadRequestError(`Choose a size for '${product.name}'.`, 'SIZE_REQUIRED');
+      }
+      if (selectedSize && !productSizes.some((option) => String(option).toLowerCase() === selectedSize.toLowerCase())) {
+        throw new BadRequestError(`The selected size is not available for '${product.name}'.`, 'INVALID_SIZE');
+      }
+      const selectedColor = String(item.color || '').trim();
+      if (Array.isArray(product.colors) && product.colors.length && !selectedColor) {
+        throw new BadRequestError(`Choose a color for '${product.name}'.`, 'COLOR_REQUIRED');
+      }
+      const selectedVariant = Array.isArray(product.colorVariants)
+        ? product.colorVariants.find((variant) => String(variant.color || '').toLowerCase() === selectedColor.toLowerCase())
+        : null;
 
       // Verify Minimum Order Quantity (MOQ)
       const moq = product.moq || product.minOrderQty || 1;
@@ -212,9 +257,14 @@ class OrderService {
         productId: product._id,
         name: product.name || product.title,
         description: product.description || '',
-        sku: product.sku,
+        sku: selectedVariant?.sku || product.sku,
+        color: selectedColor,
+        size: selectedSize,
         unit: product.unit || '',
-        imageUrl: product.imageUrl || (product.images && product.images[0]) || '',
+        imageUrl: (selectedVariant?.images?.[0] && (typeof selectedVariant.images[0] === 'string' ? selectedVariant.images[0] : selectedVariant.images[0]?.url))
+          || product.imageUrl
+          || (product.images && (typeof product.images[0] === 'string' ? product.images[0] : product.images[0]?.url))
+          || '',
         quantity,
         pricePerUnit: unitPrice,
         subtotal: itemSubtotal,
@@ -240,8 +290,10 @@ class OrderService {
       stockDeductions.push({
         product,
         quantity,
+        size: selectedSize,
       });
     }
+    const aggregatedStockDeductions = groupStockDeductions(stockDeductions);
 
     let discountAmount = 0;
     let appliedCoupon = null;
@@ -336,13 +388,24 @@ class OrderService {
       throw new BadRequestError('Order pricing changed. Please retry checkout.', 'CHECKOUT_QUOTE_CHANGED');
     }
     if (quoteOnly) {
-      for (const deduction of stockDeductions) {
+      for (const deduction of aggregatedStockDeductions) {
         const inventory = await Inventory.findOne({ productId: deduction.product._id });
         if (!inventory || inventory.available < deduction.quantity) {
           throw new BadRequestError(
             `Insufficient stock available for '${deduction.product.name}'. Available: ${inventory?.available || 0}, Requested: ${deduction.quantity}`,
             'INSUFFICIENT_STOCK'
           );
+        }
+        if (Array.isArray(deduction.product.sizeStocks) && deduction.product.sizeStocks.length) {
+          for (const [size, quantity] of deduction.sizeQuantities) {
+            const entry = deduction.product.sizeStocks.find((stock) => String(stock.size).toLowerCase() === size.toLowerCase());
+            if (!entry || entry.stock < quantity) {
+              throw new BadRequestError(
+                `Insufficient stock available for size '${size}' of '${deduction.product.name}'. Available: ${entry?.stock || 0}, Requested: ${quantity}`,
+                'INSUFFICIENT_SIZE_STOCK'
+              );
+            }
+          }
         }
       }
       return {
@@ -440,7 +503,7 @@ class OrderService {
     const orderNumber = generateReference('ORD');
     const stockReservations = [];
 
-    for (const deduction of stockDeductions) {
+    for (const deduction of aggregatedStockDeductions) {
       const inventory = await Inventory.findOne({ productId: deduction.product._id });
       if (!inventory || inventory.available < deduction.quantity) {
         throw new BadRequestError(
@@ -448,11 +511,22 @@ class OrderService {
           'INSUFFICIENT_STOCK'
         );
       }
+      if (Array.isArray(deduction.product.sizeStocks) && deduction.product.sizeStocks.length) {
+        for (const [size, quantity] of deduction.sizeQuantities) {
+          const entry = deduction.product.sizeStocks.find((stock) => String(stock.size).toLowerCase() === size.toLowerCase());
+          if (!entry || entry.stock < quantity) {
+            throw new BadRequestError(
+              `Insufficient stock available for size '${size}' of '${deduction.product.name}'. Available: ${entry?.stock || 0}, Requested: ${quantity}`,
+              'INSUFFICIENT_SIZE_STOCK'
+            );
+          }
+        }
+      }
       stockReservations.push({ ...deduction, inventory });
     }
 
     for (const reservation of stockReservations) {
-      const { product, quantity, inventory } = reservation;
+      const { product, quantity, inventory, sizeQuantities } = reservation;
       const prevAvailable = inventory.available;
       inventory.available -= quantity;
       inventory.reserved += quantity;
@@ -460,6 +534,10 @@ class OrderService {
 
       // Update product stock display
       product.stock = inventory.available;
+      for (const [size, sizeQuantity] of sizeQuantities) {
+        const entry = product.sizeStocks?.find((stock) => String(stock.size).toLowerCase() === size.toLowerCase());
+        if (entry) entry.stock -= sizeQuantity;
+      }
       await product.save();
 
       await InventoryTransaction.create({
@@ -870,7 +948,7 @@ class OrderService {
   /**
    * Update order status (with state machine transitions and financial settlements)
    */
-  static async updateOrderStatus(orderId, { status, note, cancellationReason, cancellationNote, shippingDetails }, user, req = null) {
+  static async updateOrderStatus(orderId, { status, note, cancellationReason, cancellationNote, shippingDetails, returnItems }, user, req = null) {
     const order = await Order.findById(orderId);
     if (!order) {
       throw new NotFoundError('Order not found');
@@ -1055,6 +1133,7 @@ class OrderService {
           await inventory.save();
 
           await Product.findByIdAndUpdate(item.productId, { stock: inventory.available });
+          await adjustProductSizeStock(item.productId, item.size, item.quantity);
 
           await InventoryTransaction.create({
             inventoryId: inventory._id,
@@ -1093,7 +1172,7 @@ class OrderService {
         orderId: order._id,
         description: `Earnings reversed for returned order ${order.orderNumber}`,
       });
-      for (const item of order.items) {
+      for (const item of (Array.isArray(returnItems) ? returnItems : order.items)) {
         const inventory = await Inventory.findOne({ productId: item.productId });
         if (inventory) {
           const prev = inventory.available;
@@ -1102,6 +1181,7 @@ class OrderService {
           await inventory.save();
 
           await Product.findByIdAndUpdate(item.productId, { stock: inventory.available });
+          await adjustProductSizeStock(item.productId, item.size, item.quantity);
 
           await InventoryTransaction.create({
             inventoryId: inventory._id,
@@ -1229,21 +1309,12 @@ class OrderService {
     await returnDoc.save();
 
     if (status === 'APPROVED') {
-      // Restock inventory
-      for (const item of returnDoc.items) {
-        const inventory = await Inventory.findOne({ productId: item.productId });
-        if (inventory) {
-          inventory.sold = Math.max(0, inventory.sold - item.quantity);
-          inventory.available += item.quantity;
-          await inventory.save();
-          await Product.findByIdAndUpdate(item.productId, { stock: inventory.available });
-        }
-      }
-      
-      // Update order status if necessary, e.g. partially returned or returned.
-      // We can just set order status to RETURNED if we want to follow existing logic.
       if (returnDoc.orderId && returnDoc.orderId.orderStatus !== 'RETURNED') {
-         await this.updateOrderStatus(returnDoc.orderId._id, { status: 'RETURNED', note: 'Return approved' }, user);
+        await this.updateOrderStatus(
+          returnDoc.orderId._id,
+          { status: 'RETURNED', note: 'Return approved', returnItems: returnDoc.items },
+          user
+        );
       }
     }
 

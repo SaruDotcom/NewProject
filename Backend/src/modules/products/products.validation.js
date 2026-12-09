@@ -55,6 +55,10 @@ const updateProductSchema = Joi.object({
   images: Joi.alternatives().try(stringList, Joi.array().items(Joi.object({ url: Joi.string().allow(''), publicId: Joi.string().allow('') })), Joi.string().allow('')),
   imageUrl: Joi.string().allow(''),
   sizes: Joi.alternatives().try(stringList, Joi.string().allow('')),
+  sizeStocks: Joi.array().items(Joi.object({
+    size: Joi.string().trim().min(1).required(),
+    stock: Joi.number().integer().min(0).required(),
+  })).unique('size').allow(null),
   colors: Joi.alternatives().try(stringList, Joi.string().allow('')),
   colorVariants: Joi.array().items(Joi.object({
     color: Joi.string().trim().min(1).required(),
@@ -74,7 +78,7 @@ const updateProductSchema = Joi.object({
   hsnCode: Joi.string().allow(''),
   cgst: optionalTaxRate,
   sgst: optionalTaxRate,
-  igst: Joi.number().valid(0, 5, 12, 18, 28).allow(null),
+  igst: optionalTaxRate,
   priceIncludesTax: Joi.boolean(),
   taxConfigured: Joi.boolean(),
   weight: nonNegativeNumber,

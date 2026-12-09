@@ -780,7 +780,7 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
   const [returnDialogOpen, setReturnDialogOpen] = useState(false);
   const [returnReason, setReturnReason] = useState("");
   const [returnNote, setReturnNote] = useState("");
-  const [returnItems, setReturnItems] = useState<{productId: string, quantity: number}[]>([]);
+  const [returnItems, setReturnItems] = useState<{productId: string, quantity: number, color?: string, size?: string}[]>([]);
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelNote, setCancelNote] = useState("");
@@ -887,11 +887,12 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
     }
   };
 
-  const toggleReturnItem = (productId: string, quantity: number, checked: boolean) => {
+  const toggleReturnItem = (productId: string, quantity: number, color: string | undefined, size: string | undefined, checked: boolean) => {
+    const key = `${productId}:${color || ''}:${size || ''}`;
     if (checked) {
-      setReturnItems(prev => [...prev, { productId, quantity }]);
+      setReturnItems(prev => [...prev, { productId, quantity, ...(color ? { color } : {}), ...(size ? { size } : {}) }]);
     } else {
-      setReturnItems(prev => prev.filter(item => item.productId !== productId));
+      setReturnItems(prev => prev.filter(item => `${item.productId}:${item.color || ''}:${item.size || ''}` !== key));
     }
   };
 
@@ -994,9 +995,11 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
                       const p = item.product || products.find(prod => String(prod.id) === String(item.productId));
                       const name = item.name || p?.name || "Product";
                       return (
-                        <label key={item.productId} className="flex items-center gap-3 text-sm cursor-pointer hover:bg-card p-1 rounded">
-                          <input type="checkbox" onChange={(e) => toggleReturnItem(item.productId, item.quantity, e.target.checked)} />
-                          <span>{name} (Qty: {item.quantity})</span>
+                        <label key={`${item.productId}-${item.color || ''}-${item.size || ''}`} className="flex items-center gap-3 text-sm cursor-pointer hover:bg-card p-1 rounded">
+                          <input type="checkbox" onChange={(e) => toggleReturnItem(item.productId, item.quantity, item.color, item.size, e.target.checked)} />
+                          <span>{name}{[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`].filter(Boolean).length
+                            ? ` · ${[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`].filter(Boolean).join(' · ')}`
+                            : ''} (Qty: {item.quantity})</span>
                         </label>
                       );
                     })}
@@ -1466,6 +1469,9 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
                   <div>
                     <h3 className="font-extrabold text-ink text-base">{name}</h3>
                     <p className="text-xs text-primary/80 font-bold mt-0.5">{categoryHierarchy}</p>
+                    {(item.size || item.color) && <p className="mt-1 text-xs text-muted-foreground">
+                      {[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`].filter(Boolean).join(' · ')}
+                    </p>}
                     <p className="mt-1 text-xs text-muted-foreground">
                       Quantity: <strong className="text-ink">{item.quantity} units</strong> · {money(pricePerUnit)} per unit
                     </p>
@@ -1529,7 +1535,7 @@ export function OrderDetailsPage({ orderId }: { orderId: string }) {
               <tbody className="divide-y divide-stone-200">
                 {invoiceItems.map((item, index) => <tr key={`${item.productId}-${index}`} className={index % 2 === 0 ? "bg-stone-50" : "bg-white"}>
                   <td className="p-2">{index + 1}</td>
-                  <td className="p-2"><strong>{item.name}</strong><div className="mt-1 text-[9px] text-[#657181]">SKU: {item.sku || "—"}{item.hsnCode ? ` · HSN: ${item.hsnCode}` : ""}</div>{item.description && <div className="mt-1 text-[9px] text-[#657181]">{item.description}</div>}</td>
+                  <td className="p-2"><strong>{item.name}</strong>{(item.size || item.color) && <div className="mt-1 text-[9px] text-[#657181]">{[item.size && `Size: ${item.size}`, item.color && `Color: ${item.color}`].filter(Boolean).join(" · ")}</div>}<div className="mt-1 text-[9px] text-[#657181]">SKU: {item.sku || "—"}{item.hsnCode ? ` · HSN: ${item.hsnCode}` : ""}</div>{item.description && <div className="mt-1 text-[9px] text-[#657181]">{item.description}</div>}</td>
                   <td className="p-2 text-right">{item.quantity} {item.unit || ""}</td>
                   <td className="p-2 text-right">{money(item.pricePerUnit)}</td>
                   <td className="p-2 text-right">{money(item.gstAmount || 0)}</td>
@@ -1788,7 +1794,16 @@ export function CartPage() {
                       {lines.map((line) => (
                         (() => {
                           const product = products.find((item) => item.id === line.productId);
-                          return product ? <CartItem key={line.productId} product={product} quantity={line.quantity} /> : null;
+                          return product ? (
+                            <CartItem
+                              key={`${line.productId}-${line.color || ''}-${line.size || ''}`}
+                              product={product}
+                              quantity={line.quantity}
+                              color={line.color}
+                              size={line.size}
+                              cartItemId={line.cartItemId}
+                            />
+                          ) : null;
                         })()
                       ))}
                     </div>
@@ -2107,7 +2122,12 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
   }, [total, appliedCoupon]);
 
   const checkoutItems = useMemo(
-    () => cart.map((line) => ({ productId: line.productId, quantity: line.quantity })),
+    () => cart.map((line) => ({
+      productId: line.productId,
+      quantity: line.quantity,
+      ...(line.color ? { color: line.color } : {}),
+      ...(line.size ? { size: line.size } : {}),
+    })),
     [cart]
   );
   const checkoutShippingAddress = useMemo(() => ({
@@ -2172,7 +2192,7 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
   };
   const getCheckoutIdempotencyKey = () => {
     const fingerprint = JSON.stringify({
-      cart: cart.map((line) => [line.productId, line.quantity, line.color || ""]).sort(),
+      cart: cart.map((line) => [line.productId, line.quantity, line.size || "", line.color || ""]).sort(),
       paymentMode,
       couponCode: appliedCoupon?.code || "",
       address: [retailerProfile.address, retailerProfile.city, retailerProfile.state, retailerProfile.pincode],
@@ -2921,8 +2941,12 @@ export function CheckoutPage({ initialCoupon = "" }: { initialCoupon?: string })
               const p = products.find((product) => product.id === line.productId);
               if (!p) return null;
               return (
-                <div key={line.productId} className="flex justify-between gap-4 text-xs">
-                  <span className="truncate">{p.name} × {line.quantity}</span>
+                <div key={`${line.productId}-${line.color || ''}-${line.size || ''}`} className="flex justify-between gap-4 text-xs">
+                  <span className="truncate">
+                    {p.name}{[line.size && `Size: ${line.size}`, line.color && `Color: ${line.color}`].filter(Boolean).length
+                      ? ` · ${[line.size && `Size: ${line.size}`, line.color && `Color: ${line.color}`].filter(Boolean).join(' · ')}`
+                      : ''} × {line.quantity}
+                  </span>
                   <b className="font-bold text-ink whitespace-nowrap">{money(p.price * line.quantity)}</b>
                 </div>
               );

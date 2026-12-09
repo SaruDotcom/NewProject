@@ -13,6 +13,7 @@ const addToCartSchema = Joi.object({
     'any.required': 'Quantity is required',
   }),
   color: Joi.string().trim().allow('', null).optional(),
+  size: Joi.string().trim().allow('', null).optional(),
 }).unknown(true);
 
 const updateCartItemSchema = Joi.object({
@@ -22,6 +23,7 @@ const updateCartItemSchema = Joi.object({
     'any.required': 'Quantity is required',
   }),
   color: Joi.string().trim().allow('', null).optional(),
+  size: Joi.string().trim().allow('', null).optional(),
 }).unknown(true);
 
 const addressObjectSchema = Joi.object({
@@ -57,6 +59,8 @@ const checkoutSchema = Joi.object({
       Joi.object({
         productId: Joi.string().required(),
         quantity: Joi.number().integer().min(1).required(),
+        color: Joi.string().trim().allow('', null).optional(),
+        size: Joi.string().trim().allow('', null).optional(),
       })
     )
     .optional(),
@@ -149,6 +153,8 @@ const createReturnSchema = Joi.object({
       Joi.object({
         productId: Joi.string().required(),
         quantity: Joi.number().integer().min(1).required(),
+        color: Joi.string().trim().allow('', null).optional(),
+        size: Joi.string().trim().allow('', null).optional(),
         reason: Joi.string().trim().optional(),
       })
     )
