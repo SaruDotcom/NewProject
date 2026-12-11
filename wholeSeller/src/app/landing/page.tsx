@@ -515,7 +515,7 @@ function LandingContent() {
         </div>
         <div className="mx-auto mt-8 grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-3">
           {subscriptionPlans.length ? subscriptionPlans.map((subscriptionPlan) => (
-            <article key={subscriptionPlan.id} className={`landing-reveal rounded-2xl border bg-white p-6 shadow-sm ${subscriptionPlan.recommended ? 'border-tradeflow-green ring-2 ring-tradeflow-green/20' : 'border-tradeflow-gray-200'}`}>
+            <article key={subscriptionPlan.id} className={`landing-reveal is-visible rounded-2xl border bg-white p-6 shadow-sm ${subscriptionPlan.recommended ? 'border-tradeflow-green ring-2 ring-tradeflow-green/20' : 'border-tradeflow-gray-200'}`}>
               {subscriptionPlan.recommended && <span className="inline-flex rounded-full bg-tradeflow-green/10 px-3 py-1 text-xs font-bold text-tradeflow-green">Recommended</span>}
               <span className="flex size-10 items-center justify-center rounded-full bg-tradeflow-green/10 text-tradeflow-green"><CreditCard className="size-5" /></span>
               <h3 className="mt-4 font-heading text-lg font-bold">{subscriptionPlan.name}</h3>
