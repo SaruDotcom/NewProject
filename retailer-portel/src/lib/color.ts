@@ -87,10 +87,17 @@ export function normalizeColorName(value: unknown): string {
   if (!raw) return '';
 
   const hex = normalizeHexColor(raw);
-  if (hex) return COLOR_HEX_NAMES[hex] || nearestColorName(hex);
+  if (hex) return COLOR_HEX_NAMES[hex] || hex;
 
   const named = raw.toLowerCase().replace(/^(colour|color)\s*[:=-]?\s*/i, '').trim();
   return NAMED_COLORS[named] || (raw ? raw.replace(/\b\w/g, (letter) => letter.toUpperCase()) : '');
+}
+
+export function getColorDisplayName(value: unknown): string {
+  const raw = String(value ?? '').trim();
+  const hex = normalizeHexColor(raw);
+  if (!hex) return normalizeColorName(raw);
+  return COLOR_HEX_NAMES[hex] || `${nearestColorName(hex)} (${hex.toUpperCase()})`;
 }
 
 export function uniqueColorNames(values: unknown[]): string[] {

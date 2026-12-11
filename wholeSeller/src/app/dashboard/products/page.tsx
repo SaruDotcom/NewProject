@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Plus,
@@ -124,6 +124,14 @@ const formatColorAttributeValue = (value: unknown): string => {
   return value.replace(/#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b/gi, getColorName);
 };
 
+type ProductImageSelection = {
+  id: string;
+  previewUrl: string;
+  url?: string;
+  file?: File;
+  detectedColor?: string | null;
+};
+
 const getProductColorNames = (product: Product) => {
   const values = [
     product.colors || [],
@@ -202,69 +210,66 @@ async function detectImageColor(file: File): Promise<string | null> {
   if (!dominant) return null;
 
   const detected = [dominant.red / dominant.weight, dominant.green / dominant.weight, dominant.blue / dominant.weight];
-  return COLOR_PALETTE.reduce((closest, color) => {
-    const hex = color.hex.slice(1);
-    const rgb = [0, 2, 4].map((offset) => parseInt(hex.slice(offset, offset + 2), 16));
-    const distance = rgb.reduce((total, value, index) => total + (value - detected[index]) ** 2, 0);
-    return distance < closest.distance ? { hex: color.hex, distance } : closest;
-  }, { hex: COLOR_PALETTE[0].hex, distance: Number.POSITIVE_INFINITY }).hex;
+  return `#${detected.map((value) => Math.round(value).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
 
 function ColorPicker({
   colors,
   onChange,
-  multiple = true,
 }: {
   colors: string[];
   onChange: (colors: string[]) => void;
-  multiple?: boolean;
 }) {
-  const toggleColor = (color: string) => {
-    if (!multiple) {
-      onChange([color]);
-      return;
-    }
-    onChange(colors.includes(color) ? colors.filter((item) => item !== color) : [...colors, color]);
-  };
+  const [colorDraft, setColorDraft] = useState('#10B981');
 
   return (
-    <div className="space-y-3 rounded-xl border border-tradeflow-gray-200 bg-white p-3">
-      <div className="flex flex-wrap gap-2">
-        {COLOR_PALETTE.map((color) => (
-          <button
-            key={color.hex}
-            type="button"
-            title={color.name}
-            aria-label={`Select ${color.name}`}
-            aria-pressed={colors.some((selected) => getColorHex(selected).toLowerCase() === color.hex.toLowerCase())}
-            onClick={() => toggleColor(color.hex)}
-            className={`h-8 w-8 rounded-full border shadow-sm transition ${colors.some((selected) => getColorHex(selected).toLowerCase() === color.hex.toLowerCase()) ? 'ring-2 ring-tradeflow-green ring-offset-2' : 'border-gray-300'}`}
-            style={{ backgroundColor: color.hex }}
-          />
-        ))}
-        <label className="flex h-8 cursor-pointer items-center gap-2 rounded-full border border-tradeflow-gray-200 px-2 text-[10.5px] font-bold text-gray-700">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex h-10 items-center gap-2 rounded-lg border border-tradeflow-gray-200 bg-white px-3 text-xs font-semibold text-gray-700">
           <input
-            aria-label="Choose custom RGB color"
+            aria-label="Choose custom product color"
             type="color"
-            value={getColorHex(colors[colors.length - 1] || '#800000')}
-            onChange={(event) => toggleColor(event.target.value.toUpperCase())}
-            className="h-6 w-6 cursor-pointer border-0 bg-transparent p-0"
+            value={colorDraft}
+            onChange={(event) => setColorDraft(event.target.value.toUpperCase())}
+            className="size-6 cursor-pointer border-0 bg-transparent p-0"
           />
-          Custom RGB
+          Custom color
         </label>
+        <button
+          type="button"
+          onClick={() => {
+            if (!colors.some((color) => getColorHex(color).toLowerCase() === colorDraft.toLowerCase())) {
+              onChange([...colors, colorDraft]);
+            }
+          }}
+          className="h-10 rounded-lg bg-tradeflow-green px-4 text-xs font-bold text-tradeflow-navy transition hover:bg-tradeflow-green-hover"
+        >
+          <Plus className="mr-1 inline size-3.5" />
+          Add Color
+        </button>
       </div>
       {colors.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {colors.map((color, index) => (
-            <span key={`${color}-${index}`} className="inline-flex items-center gap-2 rounded-lg border border-tradeflow-gray-200 bg-tradeflow-gray-50 px-2 py-1 text-[10.5px]">
-              <span className="h-4 w-4 rounded-full border border-black/15" style={{ backgroundColor: getColorHex(color) }} />
-              <span className="font-semibold">{getColorName(color)}</span>
-              {multiple && (
-                <button type="button" aria-label={`Remove ${getColorName(color)}`} onClick={() => onChange(colors.filter((_, colorIndex) => colorIndex !== index))} className="text-gray-500 hover:text-red-600">
-                  <X className="h-3 w-3" />
-                </button>
-              )}
-            </span>
+            <div key={`${color}-${index}`} className="inline-flex items-center gap-2 rounded-lg border border-tradeflow-gray-200 bg-white px-2.5 py-1.5 text-xs">
+              <span className="size-5 rounded-full border border-black/15" style={{ backgroundColor: getColorHex(color) }} />
+              <span className="min-w-16 font-semibold text-gray-700">{getColorName(color)}</span>
+              <input
+                type="color"
+                aria-label={`Edit ${getColorName(color)} color`}
+                value={getColorHex(color)}
+                onChange={(event) => onChange(colors.map((value, colorIndex) => colorIndex === index ? event.target.value.toUpperCase() : value))}
+                className="size-6 cursor-pointer border-0 bg-transparent p-0"
+              />
+              <button
+                type="button"
+                aria-label={`Remove ${getColorName(color)}`}
+                onClick={() => onChange(colors.filter((_, colorIndex) => colorIndex !== index))}
+                className="rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-600"
+              >
+                <X className="size-3.5" />
+              </button>
+            </div>
           ))}
         </div>
       )}
@@ -299,9 +304,12 @@ export default function ProductsPage() {
     setVisibleCount(50);
   }, [searchQuery, selectedCategory]);
 
-  // Modals
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const isProductFormOpen = showAddModal
+    || Boolean(editingProduct)
+    || location.pathname.endsWith('/products/add')
+    || /\/products\/[^/]+\/edit$/.test(location.pathname);
 
   // Form Fields State (Used for both Add & Edit)
   const [title, setTitle] = useState('');
@@ -317,11 +325,25 @@ export default function ProductsPage() {
   const [stock, setStock] = useState<number | ''>('');
   const [minOrderQty, setMinOrderQty] = useState<number | ''>('');
   const [unit, setUnit] = useState('piece');
-  const [imageUrl, setImageUrl] = useState('');
-  const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const [imageDetectedColors, setImageDetectedColors] = useState<Array<string | null>>([]);
+  const [productImages, setProductImages] = useState<ProductImageSelection[]>([]);
+  const productImagesRef = useRef(productImages);
+  productImagesRef.current = productImages;
   const [isUploading, setIsUploading] = useState(false);
   const [description, setDescription] = useState('');
+  const [productStatus, setProductStatus] = useState<'ACTIVE' | 'INACTIVE' | 'DRAFT'>('ACTIVE');
+
+  useEffect(() => () => {
+    productImagesRef.current.forEach((image) => {
+      if (image.file) URL.revokeObjectURL(image.previewUrl);
+    });
+  }, []);
+
+  const clearProductImages = () => {
+    productImagesRef.current.forEach((image) => {
+      if (image.file) URL.revokeObjectURL(image.previewUrl);
+    });
+    setProductImages([]);
+  };
 
   // Size Tags & Color Tags State
   const [sizes, setSizes] = useState<string[]>([]);
@@ -488,10 +510,9 @@ export default function ProductsPage() {
     setStock('');
     setMinOrderQty('');
     setUnit('piece');
-    setImageUrl('');
-    setImageFiles([]);
-    setImageDetectedColors([]);
+    clearProductImages();
     setDescription('');
+    setProductStatus('ACTIVE');
     setSizes([]);
     setSizeStocks([]);
     setColors([]);
@@ -504,7 +525,8 @@ export default function ProductsPage() {
     setAdditionalOptions([]);
     setPricingTiers([]);
     setShowAddModal(true);
-  }, [canCreateProducts]);
+    navigate('/dashboard/products/add');
+  }, [canCreateProducts, navigate]);
 
   useEffect(() => {
     if (location.state?.openAddProduct && canCreateProducts) {
@@ -517,6 +539,7 @@ export default function ProductsPage() {
 
   const handleOpenEditModal = (product: Product) => {
     if (!canCreateProducts) return;
+    setShowAddModal(false);
     setEditingProduct(product);
     setFormError(null);
     setFormFieldErrors([]);
@@ -560,9 +583,13 @@ export default function ProductsPage() {
     setStock(product.stock);
     setMinOrderQty(product.minOrderQty);
     setUnit(product.unit || 'piece');
-    setImageUrl(product.imageUrl);
-    setImageFiles([]);
-    setImageDetectedColors([]);
+    clearProductImages();
+    const storedImages = (product.images?.length ? product.images : [product.imageUrl]).filter(Boolean);
+    setProductImages(storedImages.map((url, index) => ({
+      id: `stored-${product.id}-${index}`,
+      url,
+      previewUrl: url,
+    })));
     setDescription(product.description || '');
     setSizes(product.sizes || []);
     setSizeStocks((product.sizeStocks || []).map((entry) => ({ size: entry.size, stock: entry.stock })));
@@ -576,6 +603,23 @@ export default function ProductsPage() {
     setPriceIncludesTax(Boolean(product.priceIncludesTax));
     setAdditionalOptions(product.additionalOptions || []);
     setPricingTiers(product.pricingTiers || []);
+    setProductStatus(product.status === 'DRAFT' || product.status === 'INACTIVE' ? product.status : 'ACTIVE');
+    navigate(`/dashboard/products/${encodeURIComponent(product.id)}/edit`);
+  };
+
+  const editProductId = location.pathname.match(/\/dashboard\/products\/([^/]+)\/edit$/)?.[1];
+  useEffect(() => {
+    if (!editProductId || editingProduct?.id === decodeURIComponent(editProductId)) return;
+    const product = products.find((candidate) => candidate.id === decodeURIComponent(editProductId));
+    if (product && canCreateProducts) handleOpenEditModal(product);
+  }, [canCreateProducts, editProductId, editingProduct?.id, products]);
+
+  const closeProductForm = () => {
+    setShowAddModal(false);
+    setEditingProduct(null);
+    setFormError(null);
+    setFormFieldErrors([]);
+    navigate('/dashboard/products');
   };
 
   // Size Tag Handlers
@@ -611,45 +655,64 @@ export default function ProductsPage() {
     updateColorVariant(index, { color });
   };
 
-  const handleProductImageSelection = async (selectedFiles: File[]) => {
+  const handleProductImageSelection = async (selectedFiles: File[], replaceIndex?: number) => {
+    const remainingSlots = replaceIndex === undefined ? 5 - productImages.length : 1;
     const validFiles = selectedFiles.filter((file) => {
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
         setFormError(`Image ${file.name} must be JPG, PNG or WEBP and no larger than 5 MB.`);
         return false;
       }
       return true;
-    }).slice(0, 5);
+    }).slice(0, remainingSlots);
+    if (selectedFiles.length > remainingSlots && replaceIndex === undefined) {
+      setFormError('You can upload up to 5 product images.');
+    }
     if (!validFiles.length) return;
 
-    setImageFiles(validFiles);
-    setImageUrl('');
-    const detections = await Promise.all(validFiles.map(async (file) => {
+    const additions = await Promise.all(validFiles.map(async (file) => {
+      let detectedColor: string | null = null;
       try {
-        return await detectImageColor(file);
+        detectedColor = await detectImageColor(file);
       } catch {
-        return null;
+        detectedColor = null;
       }
+      return {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+        detectedColor,
+      };
     }));
-    setImageDetectedColors(detections);
 
-    const detectedColors = [...new Set(detections.filter((color): color is string => Boolean(color)))];
-    if (!detectedColors.length) {
-      setFormError('Could not detect a product color from these images. You can add colors manually.');
-      return;
-    }
-
-    const nextColors = [...colors];
-    detectedColors.forEach((color) => {
-      if (!nextColors.some((existing) => getColorHex(existing).toLowerCase() === color.toLowerCase())) {
-        nextColors.push(color);
+    setProductImages((current) => {
+      if (replaceIndex !== undefined && additions[0]) {
+        const replaced = current[replaceIndex];
+        if (replaced?.file) URL.revokeObjectURL(replaced.previewUrl);
+        const next = [...current];
+        next[replaceIndex] = additions[0];
+        return next;
       }
+      const available = Math.max(0, 5 - current.length);
+      return [...current, ...additions.slice(0, available)];
     });
-    setColors(nextColors);
-    syncColorVariants(nextColors);
-    const failedDetectionCount = detections.filter((color) => !color).length;
-    setFormError(failedDetectionCount
-      ? `Detected colors were added, but detection failed for ${failedDetectionCount} image(s). You can add those colors manually.`
-      : null);
+
+    const detectedColors = [...new Set(additions.map((image) => image.detectedColor).filter((color): color is string => Boolean(color)))];
+    if (detectedColors.length) {
+      const next = [...colors];
+      detectedColors.forEach((color) => {
+        if (!next.some((existing) => getColorHex(existing).toLowerCase() === color.toLowerCase())) next.push(color);
+      });
+      setColors(next);
+      syncColorVariants(next);
+    } else {
+      setFormError('Could not detect a product color from these images. You can add colors manually.');
+    }
+  };
+
+  const removeProductImage = (index: number) => {
+    const image = productImages[index];
+    if (image?.file) URL.revokeObjectURL(image.previewUrl);
+    setProductImages((current) => current.filter((_, imageIndex) => imageIndex !== index));
   };
 
   const handleIgstChange = (value: number | '') => {
@@ -701,8 +764,10 @@ export default function ProductsPage() {
   };
 
   // Form Submit Handler
-  const handleSaveProduct = async (e: React.FormEvent) => {
+  const handleSaveProduct = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const nextStatus = submitter?.value === 'DRAFT' ? 'DRAFT' : productStatus;
     if (!canCreateProducts) {
       setFormError('Approved KYC is required to manage products.');
       return;
@@ -712,6 +777,14 @@ export default function ProductsPage() {
 
     if (!categoryName) {
       setFormError('Please select a Main Category from the dropdown.');
+      return;
+    }
+    if (!title.trim()) {
+      setFormError('Enter a product name.');
+      return;
+    }
+    if (!productImages.length) {
+      setFormError('Add at least one product image.');
       return;
     }
     if (availableLevel2Categories.length > 0 && !level2CategoryId) {
@@ -785,18 +858,15 @@ export default function ProductsPage() {
     if (currentAttributeSchema.some((field) => field.key === 'color') && colors.length > 0) finalCategoryAttrs.color = colors;
 
     try {
-      let finalImages: string[] = editingProduct?.images?.length ? [...editingProduct.images] : (imageUrl ? [imageUrl] : []);
-      let finalImageUrl = finalImages[0] || imageUrl;
+      const filesToUpload = productImages.filter((image) => image.file).map((image) => image.file as File);
       let uploadedMainImageUrls: string[] = [];
-
-      if (imageFiles.length > 0) {
+      if (filesToUpload.length > 0) {
         setIsUploading(true);
         try {
-          const res = await api.uploadProductImages(imageFiles);
-          if (res.data && res.data.length > 0) {
-            uploadedMainImageUrls = (res.data || []).map((image: any) => typeof image === 'string' ? image : image.url).filter(Boolean);
-            finalImages = [...new Set([...finalImages, ...uploadedMainImageUrls])];
-            finalImageUrl = finalImages[0] || imageUrl;
+          const res = await api.uploadProductImages(filesToUpload);
+          uploadedMainImageUrls = (res.data || []).map((image: any) => typeof image === 'string' ? image : image.url).filter(Boolean);
+          if (uploadedMainImageUrls.length !== filesToUpload.length) {
+            throw new Error('Some images could not be uploaded. Please try again.');
           }
         } catch (err: any) {
           setIsUploading(false);
@@ -805,12 +875,20 @@ export default function ProductsPage() {
         }
         setIsUploading(false);
       }
+      let uploadedImageIndex = 0;
+      const finalImages = productImages.map((image) => image.file
+        ? uploadedMainImageUrls[uploadedImageIndex++]
+        : image.url || image.previewUrl);
+      const finalImageUrl = finalImages[0] || '';
 
       const uploadedColorVariants = await Promise.all(colorVariants.map(async (variant) => {
         const uploaded = variant.files.length > 0 ? await api.uploadProductImages(variant.files) : { data: [] };
         const rawUploaded: string[] = ((uploaded as any).data || []).map((img: any) => typeof img === 'string' ? img : img.url).filter(Boolean);
-        const detectedImages = uploadedMainImageUrls.filter((_, imageIndex) => {
-          const detectedColor = imageDetectedColors[imageIndex];
+        if (rawUploaded.length !== variant.files.length) {
+          throw new Error(`Some images for ${getColorName(variant.color)} could not be uploaded. Please try again.`);
+        }
+        const detectedImages = finalImages.filter((_, imageIndex) => {
+          const detectedColor = productImages[imageIndex]?.detectedColor;
           return typeof detectedColor === 'string'
             && getColorHex(detectedColor).toLowerCase() === getColorHex(variant.color).toLowerCase();
         });
@@ -849,14 +927,17 @@ export default function ProductsPage() {
           images: finalImages.length ? finalImages : undefined,
           description,
           sizes,
-          colors: colors.map(getColorName),
-          colorVariants: uploadedColorVariants.map((variant) => ({ ...variant, color: getColorName(variant.color) })),
+          colors,
+          colorVariants: uploadedColorVariants,
           ...taxDetails,
           additionalOptions: validOptions,
           pricingTiers,
           categoryAttributes: finalCategoryAttrs,
+          status: nextStatus,
         });
         setEditingProduct(null);
+        setShowAddModal(false);
+        navigate('/dashboard/products');
       } else {
         await addProduct({
           title,
@@ -877,14 +958,16 @@ export default function ProductsPage() {
           images: finalImages.length ? finalImages : undefined,
           description,
           sizes,
-          colors: colors.map(getColorName),
-          colorVariants: uploadedColorVariants.map((variant) => ({ ...variant, color: getColorName(variant.color) })),
+          colors,
+          colorVariants: uploadedColorVariants,
           ...taxDetails,
           additionalOptions: validOptions,
           pricingTiers,
           categoryAttributes: finalCategoryAttrs,
+          status: nextStatus,
         });
         setShowAddModal(false);
+        navigate('/dashboard/products');
       }
     } catch (err: any) {
       setFormError(err?.message || 'Failed to save product. Please check form fields.');
@@ -893,7 +976,8 @@ export default function ProductsPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className={isProductFormOpen ? 'min-h-screen bg-[#f7faf8] -m-4 p-4 sm:-m-6 sm:p-6' : 'space-y-6'}>
+      {!isProductFormOpen && <>
       {/* Header & Wholesaler Ownership Badge */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -1218,30 +1302,38 @@ export default function ProductsPage() {
           </button>
         </div>
       )}
+      </>}
 
-      {/* DYNAMIC CATEGORY-DRIVEN ADD / EDIT PRODUCT MODAL FORM */}
-      {(showAddModal || editingProduct) && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-3xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto border border-tradeflow-gray-200 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-tradeflow-gray-200">
-              <div>
-                <h2 className="text-lg font-extrabold text-tradeflow-navy">
-                  {editingProduct ? 'Edit Product' : 'Add Product'}
-                </h2>
-                <p className="text-xs text-gray-500">Enter product details and pricing</p>
-              </div>
+      {isProductFormOpen && (
+        <main className="mx-auto w-full max-w-5xl pb-24">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-tradeflow-gray-200 pb-4">
+            <div>
               <button
-                onClick={() => {
-                  setShowAddModal(false);
-                  setEditingProduct(null);
-                  setFormError(null);
-                  setFormFieldErrors([]);
-                }}
-                className="text-gray-400 hover:text-gray-600"
+                type="button"
+                onClick={closeProductForm}
+                className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-tradeflow-navy"
               >
-                <X className="w-5 h-5" />
+                <span aria-hidden="true">←</span> Back to Products
               </button>
+              <h1 className="text-2xl font-extrabold tracking-tight text-tradeflow-navy">
+                {editingProduct ? 'Edit Product' : 'Add Product'}
+              </h1>
+              <p className="mt-1 text-xs text-gray-500">{editingProduct ? 'Update your product details.' : 'Add a product to your wholesale catalog.'}</p>
             </div>
+            <span className="rounded-full border border-tradeflow-green/20 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-tradeflow-navy">
+              {profile.businessName}
+            </span>
+          </div>
+
+          <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
+            <section className="space-y-4 rounded-xl border border-tradeflow-gray-200 bg-white p-4 shadow-sm sm:p-5">
+              <div className="flex items-center justify-between border-b border-tradeflow-gray-200 pb-2">
+              <div>
+                  <h2 className="text-sm font-extrabold text-tradeflow-navy">Product information</h2>
+                  <p className="mt-0.5 text-[11px] text-gray-500">Name, category, SKU and product photos.</p>
+              </div>
+                <Tag className="size-4 text-tradeflow-green" />
+              </div>
 
             {formError && (
               <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs">
@@ -1261,11 +1353,10 @@ export default function ProductsPage() {
               </div>
             )}
 
-            <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
               {/* Basic Details */}
               <div className="space-y-3">
-                <h3 className="text-xs font-extrabold text-gray-500 uppercase tracking-wider pb-1 border-b border-gray-200">
-                  Product Details
+                <h3 className="text-sm font-extrabold text-tradeflow-navy">
+                  Product details
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1289,6 +1380,7 @@ export default function ProductsPage() {
                   <div>
                     <label className="block font-bold text-gray-700 mb-1">Main Category <span className="required-marker" aria-hidden="true">*</span></label>
                     <select
+                      required
                       value={categoryName}
                       onChange={(e) => handleCategoryChange(e.target.value)}
                       className={`w-full px-3.5 py-2.5 border rounded-xl bg-tradeflow-gray-50 focus:outline-none font-bold text-gray-800 ${getFieldError('category') || getFieldError('categoryId') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-gray-200 focus:border-tradeflow-green'}`}
@@ -1375,10 +1467,41 @@ export default function ProductsPage() {
                       </p>
                     )}
                   </div>
-                  <div>
-                    <label className="block font-bold text-gray-700 mb-1">Product Image <span className="required-marker" aria-hidden="true">*</span></label>
-                    <div 
-                      className="border-2 border-dashed border-tradeflow-green rounded-xl bg-tradeflow-gray-50 p-4 text-center cursor-pointer hover:bg-red-50 transition"
+                  <div className="sm:col-span-2">
+                    <label className="mb-2 block font-bold text-gray-700">Product Images <span className="required-marker" aria-hidden="true">*</span><span className="ml-1 font-normal text-gray-400">(up to 5)</span></label>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+                      {productImages.map((image, index) => (
+                        <div key={image.id} className="group relative aspect-square overflow-hidden rounded-lg border border-tradeflow-gray-200 bg-tradeflow-gray-50">
+                          <img src={image.previewUrl} alt={`Product image ${index + 1}`} className="size-full object-contain p-1" />
+                          {image.detectedColor && (
+                            <span className="absolute bottom-1 left-1 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-1 text-[9px] font-semibold shadow">
+                              <span className="size-3 rounded-full border border-black/10" style={{ backgroundColor: image.detectedColor }} />
+                              {getColorName(image.detectedColor)}
+                            </span>
+                          )}
+                          <div className="absolute inset-x-1 top-1 flex justify-end gap-1 opacity-100 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100">
+                            <label className="cursor-pointer rounded-md bg-white/95 px-2 py-1 text-[9px] font-bold text-gray-700 shadow hover:text-tradeflow-navy">
+                              Replace
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                className="hidden"
+                                onChange={(event) => {
+                                  const files = Array.from(event.target.files || []);
+                                  if (files.length) void handleProductImageSelection(files, index);
+                                  event.target.value = '';
+                                }}
+                              />
+                            </label>
+                            <button type="button" aria-label={`Remove product image ${index + 1}`} onClick={() => removeProductImage(index)} className="rounded-md bg-white/95 p-1 text-gray-500 shadow hover:text-red-600">
+                              <X className="size-3" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                      {productImages.length < 5 && (
+                    <div
+                      className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-tradeflow-green/60 bg-tradeflow-green/5 p-3 text-center transition hover:bg-tradeflow-green/10"
                       onDragOver={(e) => e.preventDefault()}
                       onDrop={(e) => {
                         e.preventDefault();
@@ -1391,7 +1514,7 @@ export default function ProductsPage() {
                       <input
                         id="product-image-upload"
                         type="file"
-                        accept="image/jpeg, image/png, image/webp"
+                        accept="image/jpeg,image/png,image/webp"
                         multiple
                         className="hidden"
                         onChange={(e) => {
@@ -1399,21 +1522,16 @@ export default function ProductsPage() {
                           e.target.value = '';
                         }}
                       />
-                      {imageFiles.length > 0 ? (
-                        <div className="flex flex-wrap gap-2 justify-center mt-2">
-                          {imageFiles.map((f, i) => (
-                            <img key={i} src={URL.createObjectURL(f)} alt="preview" className="w-16 h-16 object-cover rounded-md border" />
-                          ))}
-                        </div>
-                      ) : imageUrl ? (
-                        <img src={imageUrl} alt="preview" className="w-16 h-16 object-cover rounded-md border mx-auto mt-2" />
-                      ) : (
-                        <span className="text-sm text-gray-500">Upload images (max 5)</span>
+                      <Plus className="mb-1 size-5 text-tradeflow-green" />
+                      <span className="text-[10px] font-bold text-tradeflow-navy">Add image</span>
+                      <span className="mt-1 text-[9px] text-gray-500">{productImages.length}/5</span>
+                    </div>
                       )}
                     </div>
                   </div>
                 </div>
               </div>
+            </section>
 
               {/* Universal Section 2: Dynamic Category-Specific Attributes Section */}
               {(() => {
@@ -1436,8 +1554,8 @@ export default function ProductsPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {currentSchema.map((field) => {
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      {currentSchema.filter((field) => field.key !== 'color').map((field) => {
                         const val = categoryAttributes[field.key];
 
                         return (
@@ -1445,17 +1563,6 @@ export default function ProductsPage() {
                             <label className="block font-bold text-gray-700 mb-1 text-xs">
                               {field.label} {field.required && <span className="required-marker" aria-hidden="true">*</span>}
                             </label>
-
-                            {field.key === 'color' && (
-                              <ColorPicker
-                                colors={Array.isArray(val) && val.length > 0 ? val : colors}
-                                onChange={(updatedColors) => {
-                                  setColors(updatedColors);
-                                  setCategoryAttributes({ ...categoryAttributes, color: updatedColors });
-                                  syncColorVariants(updatedColors);
-                                }}
-                              />
-                            )}
 
                             {field.type === 'select' && (
                               <select
@@ -1583,9 +1690,9 @@ export default function ProductsPage() {
               })()}
 
               {sizes.length > 0 && (
-                <div className="space-y-2 rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3">
+                <section className="space-y-2 rounded-xl border border-tradeflow-gray-200 bg-white p-4 shadow-sm">
                   <div>
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Stock by size</h3>
+                    <h3 className="text-sm font-extrabold text-tradeflow-navy">Stock by size</h3>
                     <p className="mt-1 text-[10px] text-gray-500">Optional. Leave all blank to use overall stock.</p>
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -1606,26 +1713,28 @@ export default function ProductsPage() {
                       </label>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
 
-              {categoryName && !currentAttributeSchema.some((field) => field.key === 'color') && (
-                <div className="space-y-2 rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3">
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Product colors</h3>
+              <section className="space-y-3 rounded-xl border border-tradeflow-gray-200 bg-white p-4 shadow-sm">
+                  <div className="border-b border-tradeflow-gray-200 pb-2">
+                    <h3 className="text-sm font-extrabold text-tradeflow-navy">Product colors</h3>
+                    <p className="mt-0.5 text-[11px] text-gray-500">Detected image colors are added automatically. Add or adjust colors as needed.</p>
+                  </div>
                   <ColorPicker
                     colors={colors}
                     onChange={(updatedColors) => {
                       setColors(updatedColors);
+                      setCategoryAttributes((previous) => ({ ...previous, color: updatedColors }));
                       syncColorVariants(updatedColors);
                     }}
                   />
-                </div>
-              )}
+              </section>
 
               {colorVariants.length > 0 && (
-                <div className="space-y-2 rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-3">
+                <section className="space-y-2 rounded-xl border border-tradeflow-gray-200 bg-white p-4 shadow-sm">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Color-wise images</h3>
+                    <h3 className="text-sm font-extrabold text-tradeflow-navy">Color-wise images</h3>
                   </div>
                   {colorVariants.map((variant, index) => (
                     <div key={`${variant.color}-${index}`} className="grid grid-cols-1 items-center gap-2 rounded-lg border border-tradeflow-gray-200 bg-white p-2 sm:grid-cols-[minmax(150px,1fr)_auto]">
@@ -1635,19 +1744,7 @@ export default function ProductsPage() {
                           style={{ backgroundColor: getColorHex(variant.color) }}
                           title={getColorName(variant.color)}
                         />
-                        <select
-                          aria-label={`Color for variant ${index + 1}`}
-                          value={COLOR_PALETTE.some((color) => color.hex.toLowerCase() === getColorHex(variant.color).toLowerCase()) ? getColorHex(variant.color) : ''}
-                          onChange={(event) => event.target.value && updateVariantColor(index, event.target.value)}
-                          className="min-w-0 flex-1 rounded-md border border-tradeflow-gray-200 bg-white px-2 py-1.5 text-xs font-semibold"
-                        >
-                          {!COLOR_PALETTE.some((color) => color.hex.toLowerCase() === getColorHex(variant.color).toLowerCase()) && (
-                            <option value="">{getColorName(variant.color)}</option>
-                          )}
-                          {COLOR_PALETTE.map((color) => (
-                            <option key={color.hex} value={color.hex}>{color.name}</option>
-                          ))}
-                        </select>
+                        <span className="min-w-0 flex-1 truncate text-xs font-semibold text-gray-700">{getColorName(variant.color)}</span>
                         <input
                           type="color"
                           aria-label={`Custom color for variant ${index + 1}`}
@@ -1709,14 +1806,15 @@ export default function ProductsPage() {
                       )}
                     </div>
                   ))}
-                </div>
+                </section>
               )}
 
               {/* Pricing & Stock Inventory */}
-              <div className="space-y-3">
-                <h3 className="text-xs font-extrabold text-gray-500 uppercase tracking-wider pb-1 border-b border-gray-200">
-                  Pricing & Inventory
-                </h3>
+              <section className="space-y-4 rounded-xl border border-tradeflow-gray-200 bg-white p-4 shadow-sm sm:p-5">
+                <div className="border-b border-tradeflow-gray-200 pb-2">
+                  <h3 className="text-sm font-extrabold text-tradeflow-navy">Pricing & inventory</h3>
+                  <p className="mt-0.5 text-[11px] text-gray-500">Set your price, stock availability and product status.</p>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   <div>
@@ -1741,14 +1839,14 @@ export default function ProductsPage() {
                   </div>
 
                   <div>
-                    <label className="block font-bold text-tradeflow-navy mb-1">Wholesale Price (₹) <span className="required-marker" aria-hidden="true">*</span></label>
+                    <label className="block font-bold text-tradeflow-navy mb-1">Selling Price (₹) <span className="required-marker" aria-hidden="true">*</span></label>
                     <input
                       type="number"
                       required
                       min={0}
                       value={sellingPrice}
                       onChange={(e) => setSellingPrice(e.target.value === '' ? '' : Number(e.target.value))}
-                      placeholder="Wholesale price"
+                      placeholder="Selling price"
                       className={`w-full px-3 py-2 border rounded-xl bg-white font-mono font-bold text-tradeflow-navy focus:outline-none ${getFieldError('sellingPrice') ? 'border-red-500 bg-red-50/20' : 'border-tradeflow-green/40 focus:border-tradeflow-green'}`}
                     />
                     {getFieldError('sellingPrice') && (
@@ -1835,12 +1933,24 @@ export default function ProductsPage() {
                       </p>
                     )}
                   </div>
+                  <div>
+                    <label className="mb-1 block font-bold text-gray-700">Product Status</label>
+                    <select
+                      value={productStatus}
+                      onChange={(event) => setProductStatus(event.target.value as 'ACTIVE' | 'INACTIVE' | 'DRAFT')}
+                      className="w-full rounded-xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 px-3 py-2 font-semibold text-gray-800 focus:border-tradeflow-green focus:outline-none"
+                    >
+                      <option value="ACTIVE">Active</option>
+                      <option value="INACTIVE">Inactive</option>
+                      <option value="DRAFT">Draft</option>
+                    </select>
+                  </div>
                 </div>
-              </div>
+              </section>
 
-              <div className="space-y-3 rounded-2xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-4">
+              <section className="space-y-3 rounded-xl border border-tradeflow-gray-200 bg-white p-4 shadow-sm sm:p-5">
                 <div>
-                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-gray-500">Tax Details (GST)</h3>
+                  <h3 className="text-sm font-extrabold text-tradeflow-navy">Tax details (GST)</h3>
                   <p className="mt-1 text-[10px] text-gray-500">Optional HSN code and GST rates for this product.</p>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -1850,26 +1960,26 @@ export default function ProductsPage() {
                   <input type="number" min={0} step="any" inputMode="decimal" value={igst} onChange={(event) => handleIgstChange(event.target.value === '' ? '' : Number(event.target.value))} placeholder="IGST %" aria-label="IGST rate percentage" className="rounded-xl border border-tradeflow-gray-200 bg-white px-3 py-2" />
                   <label className="flex items-center gap-2 rounded-xl border border-tradeflow-gray-200 bg-white px-3 py-2 font-bold text-gray-700"><input type="checkbox" checked={priceIncludesTax} onChange={(event) => setPriceIncludesTax(event.target.checked)} /> Prices include tax</label>
                 </div>
-              </div>
+              </section>
 
               {/* Description */}
-              <div>
-                <label className="block font-bold text-gray-700 mb-1">Description</label>
+              <section className="space-y-3 rounded-xl border border-tradeflow-gray-200 bg-white p-4 shadow-sm sm:p-5">
+                <label className="block text-sm font-extrabold text-tradeflow-navy">Product description</label>
                 <textarea
-                  rows={2}
+                  rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Product specifications or packaging details..."
-                  className="w-full px-3.5 py-2 border border-tradeflow-gray-200 rounded-xl bg-tradeflow-gray-50 focus:border-tradeflow-green focus:outline-none"
+                  className="w-full rounded-lg border border-tradeflow-gray-200 bg-tradeflow-gray-50 px-3 py-2.5 text-xs focus:border-tradeflow-green focus:outline-none"
                 />
-              </div>
+              </section>
 
               {/* Repeatable Bulk Pricing Tiers */}
-              <div className="p-4 bg-amber-50 rounded-2xl border border-amber-200 space-y-3">
+              <section className="space-y-3 rounded-xl border border-tradeflow-gray-200 bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="font-extrabold text-amber-500 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                      <Tag className="w-4 h-4 text-amber-500" />
+                    <h4 className="flex items-center gap-1.5 text-sm font-extrabold text-tradeflow-navy">
+                      <Tag className="w-4 h-4 text-tradeflow-green" />
                       <span>Bulk Pricing Tiers</span>
                     </h4>
                     <p className="text-[10px] text-gray-600">
@@ -1879,7 +1989,7 @@ export default function ProductsPage() {
                   <button
                     type="button"
                     onClick={handleAddPricingTier}
-                    className="px-3 py-1.5 bg-amber-500 text-white text-[10.5px] font-bold rounded-xl hover:bg-amber-600 transition-colors flex items-center gap-1"
+                    className="flex items-center gap-1 rounded-lg border border-tradeflow-gray-200 px-3 py-1.5 text-[10.5px] font-bold text-tradeflow-navy transition-colors hover:bg-tradeflow-gray-50"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Tier</span>
@@ -1920,35 +2030,22 @@ export default function ProductsPage() {
                     ))}
                   </div>
                 )}
-              </div>
+              </section>
 
-              {/* Submit Buttons */}
-              <div className="pt-3 border-t border-tradeflow-gray-200 flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowAddModal(false);
-                    setEditingProduct(null);
-                    setFormError(null);
-                    setFormFieldErrors([]);
-                  }}
-                  disabled={isUploading}
-                  className="px-4 py-2.5 bg-tradeflow-gray-50 text-gray-600 font-bold rounded-xl hover:bg-tradeflow-gray-200 transition-colors"
-                >
+              <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center justify-end gap-2 border-t border-tradeflow-gray-200 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.06)] backdrop-blur sm:-mx-5 sm:px-5">
+                <button type="button" onClick={closeProductForm} disabled={isUploading} className="rounded-lg border border-tradeflow-gray-200 bg-white px-4 py-2.5 font-bold text-gray-600 transition-colors hover:bg-tradeflow-gray-50">
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  disabled={isUploading}
-                  className="px-5 py-2.5 bg-tradeflow-green text-tradeflow-navy font-bold rounded-xl hover:bg-tradeflow-green-hover shadow-md transition-all flex items-center gap-1.5"
-                >
+                <button type="submit" name="action" value="DRAFT" disabled={isUploading} className="rounded-lg border border-tradeflow-gray-200 bg-white px-4 py-2.5 font-bold text-tradeflow-navy transition-colors hover:bg-tradeflow-gray-50">
+                  Save as Draft
+                </button>
+                <button type="submit" disabled={isUploading} className="inline-flex items-center gap-1.5 rounded-lg bg-tradeflow-green px-5 py-2.5 font-bold text-tradeflow-navy shadow-sm transition-colors hover:bg-tradeflow-green-hover">
                   <Plus className="w-4 h-4" />
-                  <span>{isUploading ? 'Saving...' : editingProduct ? 'Save' : 'Add Product'}</span>
+                  <span>{isUploading ? 'Saving...' : editingProduct ? 'Save Product' : 'Add Product'}</span>
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </main>
       )}
     </div>
   );

@@ -68,7 +68,7 @@ export const Header: React.FC<HeaderProps> = ({ onToggleMenu, isMenuOpen }) => {
         {/* Quick Add Product Button */}
         <button
           type="button"
-          onClick={() => navigate('/dashboard/products', { state: { openAddProduct: true } })}
+          onClick={() => navigate('/dashboard/products/add')}
           className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3.5 sm:py-2 bg-tradeflow-green text-white text-xs font-semibold rounded-xl hover:bg-tradeflow-green-hover shadow-xs transition-all"
         >
           <Plus className="w-4 h-4 text-white" />

@@ -45,6 +45,7 @@ export interface Product {
   igst?: number | null;
   priceIncludesTax?: boolean;
   taxConfigured?: boolean;
+  status?: 'ACTIVE' | 'INACTIVE' | 'DRAFT';
   additionalOptions?: CustomAttribute[];
   categoryAttributes?: Record<string, unknown>;
 }

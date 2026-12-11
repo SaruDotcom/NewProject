@@ -125,6 +125,8 @@ export function App() {
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="products" element={<ProductsPage />} />
+          <Route path="products/add" element={<ProductsPage />} />
+          <Route path="products/:productId/edit" element={<ProductsPage />} />
           <Route path="categories" element={<CategoriesPage />} />
           <Route path="inventory" element={<InventoryPage />} />
           <Route path="inventory/:productId" element={<ProductDetailPage />} />

@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { normalizeColorName, uniqueColorNames } from '@/lib/color';
+import { getColorDisplayName, normalizeColorName, uniqueColorNames } from '@/lib/color';
 import { ProductImage } from './ProductImage';
 
 const COLOR_MAP: Record<string, string> = {
@@ -98,7 +98,7 @@ export function ColorSwatches({
                 style={{ backgroundColor: hex }}
               />
             )}
-            <span>{color}</span>
+            <span>{getColorDisplayName(color)}</span>
             {isSelected && (
               <span className="size-1.5 rounded-full bg-emerald-600" />
             )}
