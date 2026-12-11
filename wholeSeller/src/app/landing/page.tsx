@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -6,6 +6,7 @@ import {
   Boxes,
   Building2,
   Check,
+  ChevronDown,
   CircleDollarSign,
   CreditCard,
   Link2,
@@ -55,14 +56,44 @@ const landingCopy = {
     { icon: Link2, title: 'Share Your Link', text: 'Share with retailers via WhatsApp, social media or email.' },
     { icon: TrendingUp, title: 'Manage & Grow', text: 'Track orders, sales, payments and more.' },
   ],
-  benefits: [
-    { icon: Users, title: 'Find New Customers', text: 'Share your store link to reach more retailers.' },
-    { icon: Truck, title: 'Dedicated Support', text: 'Get help with your day-to-day business needs.' },
-  ],
 };
 
 const steps = landingCopy.steps;
 const features = landingCopy.features;
+const faqItems = [
+  {
+    question: '1. Is my business data and retailer list completely safe?',
+    answer: 'Yes, 100%. Your store is completely private. Your product prices, stock details, and retailer network are encrypted and visible only to you and the retailers you approve. We never share or sell your data to third parties or competitors.',
+  },
+  {
+    question: '2. Can competitors see my wholesale prices?',
+    answer: 'No. Unlike public marketplaces, your online store works on a private link. You can control who accesses your catalog and views your pricing, keeping your business rates confidential.',
+  },
+  {
+    question: '3. Do I need a GST number to create my store?',
+    answer: "No, it is not mandatory to get started. If your business turnover is below the government's GST threshold limit or you deal in GST-exempt products, you can create your store and start taking orders without a GST number. If you are GST-registered, you can easily add your GSTIN to generate tax-compliant invoices.",
+  },
+  {
+    question: '4. How do my retailers place orders?',
+    answer: 'Once you add your products, you get a unique store link. Simply share this link with your retailers on WhatsApp, SMS, or email. They can browse your catalog, check live stock, and place orders directly without needing any complex setup.',
+  },
+  {
+    question: '5. How does the Sales & Credit (Udhaar) management work?',
+    answer: 'You can record both cash/online sales and credit sales in one place. The platform automatically tracks pending balances for each retailer, helping you monitor outstanding payments and manage credit limits easily.',
+  },
+  {
+    question: '6. How do I receive payments from my retailers?',
+    answer: 'You receive payments directly into your account with zero platform deductions. You have full flexibility to accept payments via UPI, bank transfer (NEFT/RTGS), or cash. Once a retailer pays, they simply upload the payment screenshot or receipt on the platform. After you review and approve the payment, the amount is automatically updated in your sales and credit ledger.',
+  },
+  {
+    question: '7. Do I need technical skills or a laptop to run my store?',
+    answer: 'Not at all. The platform is designed to be simple and mobile-friendly. You can upload products, manage inventory, and track orders directly from your smartphone or computer without any coding or technical knowledge.',
+  },
+  {
+    question: '8. Is there any commission on my orders?',
+    answer: 'No, we do not charge any commission on your sales. You keep 100% of your profits and deal directly with your retailers.',
+  },
+];
 
 function setMeta(name: string, content: string, property = false) {
   const selector = property ? `meta[property="${name}"]` : `meta[name="${name}"]`;
@@ -200,6 +231,7 @@ function LandingContent() {
   const [subscriptionPlanError, setSubscriptionPlanError] = useState('');
   const [subscriptionPlanLoading, setSubscriptionPlanLoading] = useState(true);
   const loggedIn = authStatus === 'loggedIn';
+  const yearlySubscriptionPlans = subscriptionPlans.filter((plan) => plan.billingPeriod === 'YEARLY');
   const inviteToken = new URLSearchParams(window.location.search).get('invite') || '';
   const wholesalerReferralCode = new URLSearchParams(window.location.search).get('wholesaler_ref')?.trim().toUpperCase() || '';
 
@@ -318,6 +350,27 @@ function LandingContent() {
   const showModal = (tab: 'register' | 'login') => {
     setModalTab(tab);
     setMobileMenuOpen(false);
+  };
+
+  const handleDemoBooking = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const phone = String(formData.get('phone') || '').trim();
+    if (!/^\d{10}$/.test(phone)) return;
+
+    const businessCategory = String(formData.get('businessCategory') || '').trim();
+    const clientSay = String(formData.get('clientSay') || '').trim();
+    const message = [
+      'Contact Us / Book a Free Demo — Thok Store',
+      `Your Name: ${String(formData.get('name') || '').trim()}`,
+      `Business / Firm Name: ${String(formData.get('businessName') || '').trim()}`,
+      `Phone / WhatsApp Number: ${phone}`,
+      `City / Market: ${String(formData.get('city') || '').trim()}`,
+      ...(businessCategory ? [`Business Category: ${businessCategory}`] : []),
+      ...(clientSay ? [`Client say: ${clientSay}`] : []),
+    ].join('\n');
+
+    window.location.assign(`https://wa.me/919461923285?text=${encodeURIComponent(message)}`);
   };
 
   return (
@@ -508,50 +561,325 @@ function LandingContent() {
 
       <section id="pricing" className="bg-tradeflow-gray-50 px-5 py-16 lg:px-8">
         <div className="mx-auto max-w-7xl">
-        <div className="landing-reveal mx-auto max-w-2xl text-center">
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-tradeflow-green">Straightforward plans</p>
-          <h2 className="mt-3 font-heading text-3xl font-extrabold tracking-tight">Simple &amp; Transparent Pricing</h2>
-          <p className="mt-3 text-sm leading-5 text-gray-600">Choose a plan that fits your business.</p>
-        </div>
-        <div className="mx-auto mt-8 grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {subscriptionPlans.length ? subscriptionPlans.map((subscriptionPlan) => (
-            <article key={subscriptionPlan.id} className={`landing-reveal is-visible rounded-2xl border bg-white p-6 shadow-sm ${subscriptionPlan.recommended ? 'border-tradeflow-green ring-2 ring-tradeflow-green/20' : 'border-tradeflow-gray-200'}`}>
-              {subscriptionPlan.recommended && <span className="inline-flex rounded-full bg-tradeflow-green/10 px-3 py-1 text-xs font-bold text-tradeflow-green">Recommended</span>}
-              <span className="flex size-10 items-center justify-center rounded-full bg-tradeflow-green/10 text-tradeflow-green"><CreditCard className="size-5" /></span>
-              <h3 className="mt-4 font-heading text-lg font-bold">{subscriptionPlan.name}</h3>
-              <p className="mt-3 text-4xl font-extrabold tracking-tight">₹{subscriptionPlan.price.toLocaleString('en-IN')}<span className="ml-1 text-sm font-medium text-gray-500">/{subscriptionPlan.billingPeriod === 'YEARLY' ? 'year' : 'month'}</span></p>
-              <p className="mt-3 text-sm leading-5 text-gray-600">{subscriptionPlan.description}</p>
-              <ul className="mt-5 space-y-2 text-sm text-gray-700">
-                {subscriptionPlan.features.filter((feature) => feature.enabled).map((feature) => (
-                  <li key={feature.id} className="flex items-center gap-2"><Check className="size-4 text-tradeflow-green" />{feature.title}</li>
-                ))}
-              </ul>
-              <p className="mt-4 text-xs text-gray-500">{subscriptionPlan.taxNote}</p>
-              {!loggedIn && <button type="button" onClick={() => showModal('register')} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-tradeflow-green px-4 py-2.5 text-sm font-bold text-tradeflow-navy">Get Started <ArrowRight className="size-4" /></button>}
-            </article>
-          )) : (
-            <p role={subscriptionPlanError ? 'alert' : 'status'} className="rounded-xl border border-tradeflow-gray-200 bg-white p-6 text-center text-sm text-gray-600">
-              {subscriptionPlanError || (subscriptionPlanLoading ? 'Loading subscription plans...' : 'No subscription plans are currently available.')}
-            </p>
-          )}
-        </div>
+          <div className="landing-reveal mx-auto max-w-2xl text-center">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-tradeflow-green">Straightforward plans</p>
+            <h2 className="mt-3 font-heading text-3xl font-extrabold tracking-tight">Simple &amp; Transparent Pricing</h2>
+            <p className="mt-3 text-sm leading-5 text-gray-600">Straightforward yearly plans for your business.</p>
+          </div>
+          <div className="mx-auto mt-8 grid max-w-6xl grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {yearlySubscriptionPlans.length ? yearlySubscriptionPlans.map((subscriptionPlan) => (
+              <article
+                key={subscriptionPlan.id}
+                className={`landing-reveal is-visible flex h-full flex-col rounded-xl border bg-white p-5 shadow-sm ${subscriptionPlan.recommended ? 'border-tradeflow-green/50' : 'border-tradeflow-gray-200'}`}
+              >
+                <div className="flex min-h-6 items-start justify-between gap-2">
+                  <h3 className="font-heading text-lg font-bold text-tradeflow-navy">{subscriptionPlan.name}</h3>
+                  {subscriptionPlan.recommended && (
+                    <span className="shrink-0 rounded-full bg-tradeflow-green/10 px-2.5 py-1 text-[10px] font-bold text-tradeflow-green">Best value</span>
+                  )}
+                </div>
+                <p className="mt-3 text-3xl font-extrabold tracking-tight text-tradeflow-navy">
+                  ₹{subscriptionPlan.price.toLocaleString('en-IN')}
+                  <span className="ml-1 text-sm font-medium text-gray-500">/ year</span>
+                </p>
+                <dl className="mt-4 grid grid-cols-2 gap-3 border-y border-tradeflow-gray-200 py-3 text-xs">
+                  <div>
+                    <dt className="text-gray-500">Sales limit</dt>
+                    <dd className="mt-1 font-bold text-tradeflow-navy">
+                      {subscriptionPlan.salesLimit == null ? 'Unlimited' : `${subscriptionPlan.salesLimit.toLocaleString('en-IN')} orders`}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-gray-500">Commission %</dt>
+                    <dd className="mt-1 font-bold text-tradeflow-navy">
+                      {subscriptionPlan.commissionPercentage == null ? '—' : `${subscriptionPlan.commissionPercentage}%`}
+                    </dd>
+                  </div>
+                </dl>
+                <ul className="mt-4 space-y-2 text-xs text-gray-700">
+                  {subscriptionPlan.features.filter((feature) => feature.enabled).slice(0, 4).map((feature) => (
+                    <li key={feature.id} className="flex items-start gap-2">
+                      <Check className="mt-0.5 size-3.5 shrink-0 text-tradeflow-green" />
+                      <span>{feature.title}</span>
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={() => loggedIn ? navigate('/dashboard/subscription') : showModal('register')}
+                  className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-lg bg-tradeflow-green px-4 py-2.5 text-sm font-bold text-tradeflow-navy transition-colors hover:bg-tradeflow-green-hover"
+                >
+                  Choose Plan <ArrowRight className="size-4" />
+                </button>
+              </article>
+            )) : (
+              <p role={subscriptionPlanError ? 'alert' : 'status'} className="rounded-xl border border-tradeflow-gray-200 bg-white p-6 text-center text-sm text-gray-600 sm:col-span-2 xl:col-span-3">
+                {subscriptionPlanError || (subscriptionPlanLoading ? 'Loading yearly plans...' : 'No yearly subscription plans are currently available.')}
+              </p>
+            )}
+          </div>
         </div>
       </section>
 
-      <section id="about" className="bg-sky-50 px-5 py-16">
-        <div className="mx-auto max-w-7xl">
-          <div className="landing-reveal mx-auto max-w-2xl text-center">
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-tradeflow-green">Made for Indian wholesale businesses</p>
-            <h2 className="mt-3 font-heading text-3xl font-extrabold tracking-tight">Why Choose {BRAND_NAME}?</h2>
+      <section id="about" className="bg-white">
+        <div className="bg-tradeflow-navy px-5 py-16 text-white sm:py-20 lg:px-8">
+          <div className="landing-reveal mx-auto max-w-5xl">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-tradeflow-green">About Us</p>
+            <h2 className="mt-4 max-w-4xl font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+              Built to Empower Wholesale Businesses in the Digital Era
+            </h2>
+            <div className="mt-6 max-w-3xl space-y-4 text-sm leading-7 text-white/80 sm:text-base">
+              <p>Wholesale trade is the backbone of commerce, yet most wholesalers still face a tough choice: stick to time-consuming phone calls, WhatsApp messages, and manual registers—or join crowded public marketplaces that expose their pricing and customer lists to competitors.</p>
+              <p>We started with a simple belief: technology should help you grow your business, not take control away from you.</p>
+            </div>
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {landingCopy.benefits.map(({ icon: Icon, title, text }) => (
-              <article key={title} className="landing-reveal flex gap-4 rounded-xl border border-sky-100 bg-white p-5 shadow-sm">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700"><Icon className="size-5" /></span>
-                <div><h3 className="font-heading font-bold">{title}</h3><p className="mt-1 text-sm leading-5 text-gray-600">{text}</p></div>
-              </article>
+        </div>
+
+        <div className="mx-auto max-w-7xl space-y-8 px-5 py-12 sm:space-y-10 sm:py-16 lg:px-8">
+          <section className="landing-reveal rounded-2xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-6 sm:p-8">
+            <h3 className="font-heading text-2xl font-extrabold tracking-tight text-tradeflow-navy">Who We Are</h3>
+            <p className="mt-4 max-w-5xl text-sm leading-7 text-gray-600 sm:text-base">
+              We are a dedicated B2B platform built specifically for wholesalers, distributors, and manufacturers. Our all-in-one digital system gives you your own private online store, helping you manage your retailer network, track inventory, streamline orders, and keep your sales and credit (udhaar) ledger organized—all from one simple dashboard.
+            </p>
+          </section>
+
+          <section className="landing-reveal">
+            <div className="mb-5">
+              <h3 className="font-heading text-2xl font-extrabold tracking-tight text-tradeflow-navy">What Makes Us Different</h3>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                {
+                  icon: Store,
+                  title: 'Your Brand, Your Store',
+                  text: 'You get your own private store link to share directly with your trusted retailers. No middlemen, no marketplace clutter.',
+                },
+                {
+                  icon: ShieldCheck,
+                  title: '100% Data Privacy',
+                  text: 'Your product rates, stock levels, and retailer relationships belong strictly to you. We never share or expose your data to third parties or competitors.',
+                },
+                {
+                  icon: CircleDollarSign,
+                  title: 'Built for Real Wholesale Workflows',
+                  text: 'From flexible offline payments (UPI, bank transfer, cash) with instant ledger updates to easy retailer credit tracking, every feature is designed around how wholesale businesses actually operate.',
+                },
+                {
+                  icon: Users,
+                  title: 'Simple & Accessible',
+                  text: 'No technical skills or heavy setup required. Whether you run a growing distribution agency or an established wholesale enterprise, you can go live in minutes.',
+                },
+              ].map(({ icon: Icon, title, text }) => (
+                <article key={title} className="flex gap-4 rounded-xl border border-tradeflow-gray-200 bg-white p-5 shadow-sm sm:p-6">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-tradeflow-green/10 text-tradeflow-green">
+                    <Icon className="size-5" />
+                  </span>
+                  <div>
+                    <h4 className="font-heading text-base font-bold text-tradeflow-navy">{title}</h4>
+                    <p className="mt-2 text-sm leading-6 text-gray-600">{text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="landing-reveal rounded-2xl border border-tradeflow-green/20 bg-tradeflow-green/5 p-6 sm:p-8">
+            <h3 className="font-heading text-2xl font-extrabold tracking-tight text-tradeflow-navy">Our Mission</h3>
+            <p className="mt-4 max-w-5xl text-sm leading-7 text-gray-600 sm:text-base">
+              Our mission is to make digital commerce simple, private, and profitable for every wholesaler—giving you complete control over your business operations so you can focus on building stronger retailer relationships and scaling faster.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <section id="faq" className="bg-tradeflow-gray-50 px-5 py-14 sm:py-16 lg:px-8">
+        <div className="mx-auto max-w-4xl">
+          <div className="landing-reveal mb-7 text-center sm:mb-9">
+            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-tradeflow-navy sm:text-4xl">
+              Frequently Asked Questions (FAQs)
+            </h2>
+          </div>
+          <div className="space-y-3">
+            {faqItems.map(({ question, answer }) => (
+              <details key={question} className="landing-reveal group rounded-xl border border-tradeflow-gray-200 bg-white shadow-sm open:border-tradeflow-green/30">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 py-4 font-heading text-sm font-bold text-tradeflow-navy outline-none focus-visible:ring-2 focus-visible:ring-tradeflow-green sm:px-5 sm:text-base [&::-webkit-details-marker]:hidden">
+                  <span>{question}</span>
+                  <ChevronDown className="size-4 shrink-0 text-tradeflow-green transition-transform group-open:rotate-180" aria-hidden="true" />
+                </summary>
+                <div className="border-t border-tradeflow-gray-200 px-4 py-4 text-sm leading-6 text-gray-600 sm:px-5">
+                  <p>{answer}</p>
+                </div>
+              </details>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section id="contact" className="scroll-mt-16 bg-white">
+        <div className="bg-tradeflow-navy px-5 py-14 text-white sm:py-16 lg:px-8">
+          <div className="landing-reveal mx-auto max-w-5xl">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-tradeflow-green">Contact Us / Book a Free Demo — Thok Store</p>
+            <h1 className="mt-4 max-w-4xl font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+              Let’s Take Your Wholesale Business Online — Together
+            </h1>
+            <p className="mt-5 max-w-3xl text-sm leading-7 text-white/80 sm:text-base">
+              Have questions about how Thok Store works, or want a quick 10-minute walkthrough before creating your private store? Our team is here to help you get started smoothly.
+            </p>
+          </div>
+        </div>
+
+        <div className="mx-auto max-w-7xl px-5 py-10 sm:py-14 lg:px-8">
+          <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_0.8fr]">
+            <article className="landing-reveal rounded-2xl border border-tradeflow-gray-200 bg-white p-5 shadow-sm sm:p-7">
+              <h2 className="font-heading text-xl font-extrabold tracking-tight text-tradeflow-navy sm:text-2xl">Option 1: Book a Free 1-on-1 Demo</h2>
+              <p className="mt-3 text-sm leading-6 text-gray-600">
+                See how easily you can set up your private catalog, share links with retailers on WhatsApp, and manage your credit (udhaar) ledger.
+              </p>
+              <form onSubmit={handleDemoBooking} className="mt-6 space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block text-xs font-bold text-tradeflow-navy">
+                    Your Name
+                    <input
+                      name="name"
+                      type="text"
+                      required
+                      autoComplete="name"
+                      placeholder="e.g., Rajesh Sharma"
+                      className="mt-2 w-full rounded-lg border border-tradeflow-gray-200 bg-white px-3.5 py-3 text-sm font-normal text-gray-800 outline-none transition focus:border-tradeflow-green focus:ring-2 focus:ring-tradeflow-green/15"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-tradeflow-navy">
+                    Business / Firm Name
+                    <input
+                      name="businessName"
+                      type="text"
+                      required
+                      autoComplete="organization"
+                      placeholder="e.g., Sharma Traders"
+                      className="mt-2 w-full rounded-lg border border-tradeflow-gray-200 bg-white px-3.5 py-3 text-sm font-normal text-gray-800 outline-none transition focus:border-tradeflow-green focus:ring-2 focus:ring-tradeflow-green/15"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-tradeflow-navy">
+                    Phone / WhatsApp Number
+                    <input
+                      name="phone"
+                      type="tel"
+                      required
+                      autoComplete="tel-national"
+                      inputMode="numeric"
+                      pattern="[0-9]{10}"
+                      minLength={10}
+                      maxLength={10}
+                      placeholder="10-digit mobile number"
+                      className="mt-2 w-full rounded-lg border border-tradeflow-gray-200 bg-white px-3.5 py-3 text-sm font-normal text-gray-800 outline-none transition focus:border-tradeflow-green focus:ring-2 focus:ring-tradeflow-green/15"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-tradeflow-navy">
+                    City / Market
+                    <input
+                      name="city"
+                      type="text"
+                      required
+                      autoComplete="address-level2"
+                      placeholder="e.g., Jaipur"
+                      className="mt-2 w-full rounded-lg border border-tradeflow-gray-200 bg-white px-3.5 py-3 text-sm font-normal text-gray-800 outline-none transition focus:border-tradeflow-green focus:ring-2 focus:ring-tradeflow-green/15"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-tradeflow-navy sm:col-span-2">
+                    Business Category
+                    <span className="ml-1 font-normal text-gray-500">(Optional: FMCG, Garments, Electronics, Kirana, Hardware, etc.)</span>
+                    <input
+                      name="businessCategory"
+                      type="text"
+                      placeholder="Optional: FMCG, Garments, Electronics, Kirana, Hardware, etc."
+                      className="mt-2 w-full rounded-lg border border-tradeflow-gray-200 bg-white px-3.5 py-3 text-sm font-normal text-gray-800 outline-none transition focus:border-tradeflow-green focus:ring-2 focus:ring-tradeflow-green/15"
+                    />
+                  </label>
+                  <label className="block text-xs font-bold text-tradeflow-navy sm:col-span-2">
+                    Client say
+                    <textarea
+                      name="clientSay"
+                      rows={3}
+                      className="mt-2 w-full resize-y rounded-lg border border-tradeflow-gray-200 bg-white px-3.5 py-3 text-sm font-normal text-gray-800 outline-none transition focus:border-tradeflow-green focus:ring-2 focus:ring-tradeflow-green/15"
+                    />
+                  </label>
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-tradeflow-green px-5 py-3 text-sm font-bold text-tradeflow-navy transition-colors hover:bg-tradeflow-green-hover sm:w-auto"
+                >
+                  Book My Free Demo <ArrowRight className="size-4" />
+                </button>
+                <p className="text-xs leading-5 text-gray-500">No pressure, no technical jargon — just a simple walkthrough tailored to your business.</p>
+              </form>
+            </article>
+
+            <aside className="landing-reveal rounded-2xl border border-tradeflow-gray-200 bg-tradeflow-gray-50 p-5 sm:p-7">
+              <h2 className="font-heading text-xl font-extrabold tracking-tight text-tradeflow-navy sm:text-2xl">Option 2: Talk to Us Directly</h2>
+              <p className="mt-3 text-sm leading-6 text-gray-600">
+                Prefer chatting on WhatsApp or calling directly? Reach out to our onboarding &amp; support team anytime during business hours.
+              </p>
+              <div className="mt-6 space-y-4 text-sm">
+                <p>
+                  <span className="block text-xs font-bold text-gray-500">WhatsApp &amp; Call Support:</span>
+                  <a href="tel:+919461923285" className="mt-1 inline-block font-bold text-tradeflow-navy hover:text-tradeflow-green">+91 9461923285</a>
+                </p>
+                <a
+                  href="https://wa.me/919461923285"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-tradeflow-green px-4 py-3 text-sm font-bold text-tradeflow-navy transition-colors hover:bg-tradeflow-green-hover"
+                >
+                  Chat on WhatsApp <ArrowRight className="size-4" />
+                </a>
+                <p>
+                  <span className="block text-xs font-bold text-gray-500">Email Support:</span>
+                  <a href="mailto:support@thokstore.com" className="mt-1 inline-block break-all font-bold text-tradeflow-navy hover:text-tradeflow-green">support@thokstore.com</a>
+                </p>
+                <p>
+                  <span className="block text-xs font-bold text-gray-500">Support Hours:</span>
+                  <span className="mt-1 inline-block text-gray-700">Monday – Saturday | 10:00 AM – 7:00 PM IST</span>
+                </p>
+                <p>
+                  <span className="block text-xs font-bold text-gray-500">Location:</span>
+                  <span className="mt-1 inline-block text-gray-700">Jaipur, Rajasthan, India</span>
+                </p>
+              </div>
+            </aside>
+          </div>
+
+          <section className="landing-reveal mt-10 sm:mt-12">
+            <h2 className="text-center font-heading text-2xl font-extrabold tracking-tight text-tradeflow-navy sm:text-3xl">Why Book a Demo?</h2>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                {
+                  icon: Package,
+                  title: 'Fast Setup Help',
+                  text: 'We help you understand how to upload your first products in minutes.',
+                },
+                {
+                  icon: ShieldCheck,
+                  title: 'Privacy Walkthrough',
+                  text: 'See how your wholesale rates and retailer list stay 100% private.',
+                },
+                {
+                  icon: Wallet,
+                  title: 'Ledger & Order Flow',
+                  text: 'Learn how retailer payment proofs and credit tracking work in real time.',
+                },
+              ].map(({ icon: Icon, title, text }) => (
+                <article key={title} className="flex gap-4 rounded-xl border border-tradeflow-gray-200 bg-white p-5 shadow-sm">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-tradeflow-green/10 text-tradeflow-green">
+                    <Icon className="size-5" />
+                  </span>
+                  <div>
+                    <h3 className="font-heading text-sm font-bold text-tradeflow-navy">{title}</h3>
+                    <p className="mt-2 text-sm leading-6 text-gray-600">{text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
         </div>
       </section>
 
@@ -590,6 +918,235 @@ function LandingContent() {
         </div>
       </section>
 
+      <section id="terms" className="scroll-mt-16 bg-tradeflow-gray-50 px-5 py-12 sm:py-16 lg:px-8">
+        <article className="mx-auto max-w-4xl rounded-2xl border border-tradeflow-gray-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
+          <header className="border-b border-tradeflow-gray-200 pb-6">
+            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-tradeflow-navy sm:text-4xl">Terms &amp; Conditions</h2>
+            <p className="mt-2 text-sm font-semibold text-gray-500">Last Updated: December 2026</p>
+            <p className="mt-5 text-sm leading-7 text-gray-600">
+              Welcome to Thok Store. By registering an account, creating a private online store, or using our platform and services (collectively, the “Service”), you (“User”, “Wholesaler”, or “Merchant”) agree to be bound by these Terms &amp; Conditions.
+            </p>
+          </header>
+
+          <div className="divide-y divide-tradeflow-gray-200">
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">1. Scope of Service</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">
+                Thok Store provides a B2B software-as-a-service (SaaS) platform that enables wholesalers, distributors, and manufacturers to create private online stores, manage retailer networks, track inventory, record sales and credit ledgers, and generate business reports.
+              </p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li>We are strictly a technology service provider. We are not a marketplace, broker, payment aggregator, logistics provider, or party to any transaction between you and your retailers.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">2. Account Registration &amp; Eligibility</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li>You must be at least 18 years old and legally capable of entering into binding contracts under the Indian Contract Act, 1872.</li>
+                <li>You agree to provide accurate, current, and complete information during registration and keep your login credentials confidential. You are solely responsible for all activity occurring under your account.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">3. Tax &amp; Regulatory Compliance (GST)</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li>You are solely responsible for determining whether your business turnover or product category requires Goods and Services Tax (GST) registration under Indian law.</li>
+                <li>If you operate without a GST number under applicable exemption limits or for GST-exempt goods, you warrant that your business complies with all relevant government guidelines.</li>
+                <li>You are fully responsible for the accuracy of your tax rates, invoices, e-way bills, and statutory filings.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">4. Transactions, Payments &amp; Credit (Udhaar) Ledger</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li><strong className="font-semibold text-tradeflow-navy">Direct Settlement:</strong> All payments for orders placed through your private store are settled directly between you and your retailers via offline or external methods (such as UPI, NEFT/RTGS, or cash). Thok Store does not hold, process, or guarantee funds.</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Payment Proof &amp; Ledger:</strong> While retailers may upload payment receipts/screenshots for your review, you are solely responsible for verifying actual receipt of funds in your bank account or cash register before approving payments in the system.</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Credit Risk:</strong> Our ledger and credit tracking tools are provided strictly for record-keeping convenience. Thok Store bears zero liability for delayed payments, bad debts, or credit disputes between you and your retailers.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">5. Data Ownership &amp; Privacy</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li><strong className="font-semibold text-tradeflow-navy">Your Data Belongs to You:</strong> You retain 100% ownership of all business data you upload, including product catalogs, pricing, inventory levels, and retailer contact lists (“User Data”).</li>
+                <li>We do not sell, rent, or expose your private store data or pricing to competitors or unauthorized third parties. Your data is handled strictly in accordance with our Privacy Policy.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">6. Acceptable Use &amp; Prohibited Items</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">
+                You agree not to use the platform to sell, list, or distribute any illegal, counterfeit, restricted, or prohibited goods under Indian law (including narcotics, unlicensed pharmaceuticals, hazardous materials, or infringing products). We reserve the right to suspend or terminate accounts violating this policy without prior notice.
+              </p>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">7. Subscription Fees &amp; Termination</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li>If you subscribe to a paid plan, fees are billed in advance as per your selected billing cycle. Unless required by law or stated in our Refund &amp; Cancellation Policy, subscription fees are non-refundable.</li>
+                <li>You may stop using the Service at any time. Upon termination, you may request an export of your business data within 30 days before permanent deletion.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">8. Limitation of Liability &amp; Disclaimer</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li>The Service is provided on an “as-is” and “as-available” basis. While we strive for high uptime and data security, we do not guarantee uninterrupted or error-free operation.</li>
+                <li>To the maximum extent permitted by law, Thok Store shall not be liable for any indirect, incidental, or consequential damages, including loss of profits, lost business data, or disputes with your retailers.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">9. Governing Law &amp; Jurisdiction</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">
+                These Terms &amp; Conditions shall be governed by and construed in accordance with the laws of India. Any disputes arising out of or relating to these Terms shall be subject to the exclusive jurisdiction of the courts located in Jaipur, Rajasthan.
+              </p>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">10. Contact Us</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">If you have any questions regarding these Terms &amp; Conditions, please contact us at:</p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li><strong className="font-semibold text-tradeflow-navy">Brand / Company Name:</strong> Thok Store</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Email:</strong> <a className="text-tradeflow-green underline underline-offset-2" href="mailto:support@thokstore.com">support@thokstore.com</a></li>
+                <li><strong className="font-semibold text-tradeflow-navy">Phone / WhatsApp:</strong> +91 9461923285</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Location:</strong> Jaipur, Rajasthan, India</li>
+              </ul>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <section id="privacy" className="scroll-mt-16 bg-tradeflow-gray-50 px-5 py-12 sm:py-16 lg:px-8">
+        <article className="mx-auto max-w-4xl rounded-2xl border border-tradeflow-gray-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
+          <header className="border-b border-tradeflow-gray-200 pb-6">
+            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-tradeflow-navy sm:text-4xl">Privacy Policy — Thok Store</h2>
+            <p className="mt-2 text-sm font-semibold text-gray-500">Last Updated: December 2026</p>
+            <p className="mt-5 text-sm leading-7 text-gray-600">
+              At Thok Store, your business privacy is our top priority. This Privacy Policy explains in simple terms what information we collect, how we use it, and how we keep it safe.
+            </p>
+          </header>
+
+          <div className="divide-y divide-tradeflow-gray-200">
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">1. Information We Collect</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">To run your private online store and manage your wholesale business, we only collect essential information:</p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li><strong className="font-semibold text-tradeflow-navy">Account Details:</strong> Your name, business name, phone number, email address, and optional GST details.</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Business Data:</strong> Products, pricing, stock levels, retailer lists, orders, payment proofs, and credit ledger entries that you or your retailers upload.</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Basic Technical Data:</strong> Device type, browser info, and login activity to keep your account secure and improve app performance.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">2. How We Use Your Information</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">We use your data strictly to provide and improve Thok Store services:</p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li>To set up and run your private online store link.</li>
+                <li>To help you track orders, inventory, sales, and credit (udhaar) ledgers.</li>
+                <li>To send important updates, order alerts, or customer support messages.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">3. Strict Data Privacy (No Selling or Sharing)</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li><strong className="font-semibold text-tradeflow-navy">Your Data Stays Yours:</strong> We never sell, rent, or trade your business data, product rates, or retailer network to third parties, advertisers, or competitors.</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Private Store Access:</strong> Your catalog and pricing are visible only to you and the retailers you share your store link with or approve.</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Trusted Service Providers:</strong> We only use secure cloud hosting and essential communication tools (like SMS/email/WhatsApp APIs) under strict confidentiality to run the platform smoothly.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">4. Data Security</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">
+                We use standard encryption and secure servers to protect your account and business records from unauthorized access. However, please keep your login password and OTPs confidential on your end.
+              </p>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">5. Your Control Over Your Data</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">
+                You have complete control over your business information. You can edit, update, or delete your products and retailer records anytime from your dashboard. If you ever wish to close your account and delete your data permanently, simply contact our support team.
+              </p>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">6. Policy Updates</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">
+                As Thok Store grows and adds new features, we may update this Privacy Policy. Any major changes will be shared on our website or via email/WhatsApp.
+              </p>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">7. Contact Us</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">If you have any questions about your data or privacy, feel free to contact us directly:</p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li><strong className="font-semibold text-tradeflow-navy">Brand / Company Name:</strong> Thok Store</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Email:</strong> <a className="text-tradeflow-green underline underline-offset-2" href="mailto:support@thokstore.com">support@thokstore.com</a></li>
+                <li><strong className="font-semibold text-tradeflow-navy">Phone / WhatsApp:</strong> +91 9461923285</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Location:</strong> Jaipur, Rajasthan, India</li>
+              </ul>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <section id="refund" className="scroll-mt-16 bg-tradeflow-gray-50 px-5 py-12 sm:py-16 lg:px-8">
+        <article className="mx-auto max-w-4xl rounded-2xl border border-tradeflow-gray-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
+          <header className="border-b border-tradeflow-gray-200 pb-6">
+            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-tradeflow-navy sm:text-4xl">Refund &amp; Cancellation Policy — Thok Store</h2>
+            <p className="mt-2 text-sm font-semibold text-gray-500">Last Updated: December 2026</p>
+            <p className="mt-5 text-sm leading-7 text-gray-600">
+              Thank you for choosing Thok Store. Please read our Refund and Cancellation Policy carefully before subscribing to any paid plan or service on our platform.
+            </p>
+          </header>
+
+          <div className="divide-y divide-tradeflow-gray-200">
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">1. Free Trial / Early Access</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">
+                If you are using Thok Store under a free plan or free trial period, no charges apply, and you may stop using the service at any time without any cancellation fee.
+              </p>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">2. Subscription Cancellation</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li>You can cancel your paid subscription anytime from your account dashboard or by contacting our support team at <a className="text-tradeflow-green underline underline-offset-2" href="mailto:support@thokstore.com">support@thokstore.com</a> or WhatsApp at +91 97271 57676.</li>
+                <li>Once cancelled, your plan will remain active until the end of your current billing cycle, and you will not be billed for the next cycle.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">3. Refund Policy for Subscriptions</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li><strong className="font-semibold text-tradeflow-navy">No Partial Refunds:</strong> Subscription fees paid for monthly or annual plans are generally non-refundable once the plan is activated. We do not provide pro-rata refunds for unused days after cancellation.</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Duplicate or Failed Transactions:</strong> If your account was charged twice by mistake, or if money was deducted for a failed payment without plan activation, we will verify the transaction and issue a 100% refund within 5–7 business days to your original payment method.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">4. Order &amp; Payment Refunds Between Wholesalers and Retailers</h3>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li>Thok Store is strictly a B2B software platform and does not collect, hold, or process payments for goods ordered between wholesalers and retailers.</li>
+                <li>Any product returns, order cancellations, or payment refunds between a wholesaler and their retailer must be settled directly between both parties. Thok Store is not responsible for issuing refunds for trade transactions.</li>
+              </ul>
+            </section>
+
+            <section className="py-6">
+              <h3 className="font-heading text-lg font-bold text-tradeflow-navy">5. Need Help?</h3>
+              <p className="mt-3 text-sm leading-7 text-gray-600">For any billing, cancellation, or refund-related questions, please contact us:</p>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-gray-600">
+                <li><strong className="font-semibold text-tradeflow-navy">Brand / Company Name:</strong> Thok Store</li>
+                <li><strong className="font-semibold text-tradeflow-navy">Email:</strong> <a className="text-tradeflow-green underline underline-offset-2" href="mailto:support@thokstore.com">support@thokstore.com</a></li>
+                <li><strong className="font-semibold text-tradeflow-navy">Phone / WhatsApp:</strong> +91 9461923285</li>
+              </ul>
+            </section>
+          </div>
+        </article>
+      </section>
+
       <footer className="border-t border-white/10 bg-slate-950 text-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 md:grid-cols-[1.3fr_2fr] lg:px-8">
           <div><a href="#home" className="font-heading text-xl font-extrabold">{BRAND_NAME}</a><p className="mt-2 text-sm text-white/65">Your wholesale business, online.</p></div>
@@ -599,7 +1156,10 @@ function LandingContent() {
             <a href="#pricing" className="hover:text-tradeflow-green">Pricing</a>
             <a href="#how-it-works" className="hover:text-tradeflow-green">How It Works</a>
             <a href="#about" className="hover:text-tradeflow-green">About</a>
-            <Link to="/dashboard/support" className="hover:text-tradeflow-green">Contact</Link>
+            <a href="#terms" className="hover:text-tradeflow-green">Terms &amp; Conditions</a>
+            <a href="#privacy" className="hover:text-tradeflow-green">Privacy Policy</a>
+            <a href="#refund" className="hover:text-tradeflow-green">Refund &amp; Cancellation Policy</a>
+            <a href="#contact" className="hover:text-tradeflow-green">Contact</a>
             {loggedIn ? <Link to="/dashboard" className="font-semibold text-tradeflow-green hover:underline">Go to Dashboard</Link> : <button type="button" onClick={() => showModal('login')} className="hover:text-tradeflow-green">Login</button>}
           </nav>
           <div className="flex flex-col gap-2 border-t border-white/10 pt-5 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between md:col-span-2">

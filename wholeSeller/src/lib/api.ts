@@ -319,6 +319,8 @@ export interface SubscriptionPlan {
   name: string;
   price: number;
   billingPeriod: 'MONTHLY' | 'YEARLY';
+  salesLimit?: number | null;
+  commissionPercentage?: number | null;
   description: string;
   taxNote: string;
   isActive: boolean;
