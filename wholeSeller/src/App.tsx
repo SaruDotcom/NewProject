@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect } from 'react';
+import React, { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 const LoginPage = lazy(() => import('./app/login/page'));
 const RegisterPage = lazy(() => import('./app/register/page'));
@@ -30,6 +30,47 @@ const StoreThemePage = lazy(() => import('./app/dashboard/store-theme/page'));
 
 const LandingPage = lazy(() => import('./app/landing/page'));
 const PublicInfoPage = lazy(() => import('./app/public-info/page'));
+
+function ScrollToTop() {
+  const location = useLocation();
+
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+
+    if (location.hash) {
+      let timeoutIds: number[] = [];
+      const scrollToHash = () => {
+        try {
+          const target = document.querySelector(location.hash);
+          if (target) {
+            target.scrollIntoView({ block: 'start', behavior: 'auto' });
+            return true;
+          }
+        } catch {
+          window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+          return true;
+        }
+        return false;
+      };
+
+      if (!scrollToHash()) {
+        timeoutIds = [50, 150, 300].map((delay) =>
+          window.setTimeout(() => {
+            if (scrollToHash()) timeoutIds.forEach((id) => window.clearTimeout(id));
+          }, delay),
+        );
+      }
+
+      return () => timeoutIds.forEach((id) => window.clearTimeout(id));
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname, location.search, location.hash]);
+
+  return null;
+}
 
 function PageLoadingFallback() {
   return (
@@ -118,6 +159,7 @@ function WholesalerReferralRoute() {
 export function App() {
   return (
     <Suspense fallback={<PageLoadingFallback />}>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<LandingRoute />} />
         <Route path="/terms" element={<Suspense fallback={<div className="min-h-screen bg-white" />}><PublicInfoPage page="terms" /></Suspense>} />
