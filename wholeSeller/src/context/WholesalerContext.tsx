@@ -26,7 +26,9 @@ function getWholesalerPageResources(pathname: string): Set<string> {
   if (pathname === '/dashboard') {
     return new Set(['categories', 'products', 'retailers', 'orders', 'returns', 'profile', 'kyc']);
   }
-  if (pathname === '/dashboard/products') return new Set(['categories', 'products', 'profile', 'kyc']);
+  if (pathname === '/dashboard/products' || pathname.startsWith('/dashboard/products/')) {
+    return new Set(['categories', 'products', 'profile', 'kyc']);
+  }
   if (pathname === '/dashboard/categories') return new Set(['categories', 'products', 'profile', 'kyc']);
   if (pathname === '/dashboard/purchases') return new Set(['products']);
   if (pathname.startsWith('/dashboard/inventory')) return new Set(['products']);
