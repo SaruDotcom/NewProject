@@ -29,6 +29,7 @@ const PurchasesPage = lazy(() => import('./app/dashboard/purchases/page'));
 const StoreThemePage = lazy(() => import('./app/dashboard/store-theme/page'));
 
 const LandingPage = lazy(() => import('./app/landing/page'));
+const PublicInfoPage = lazy(() => import('./app/public-info/page'));
 
 function PageLoadingFallback() {
   return (
@@ -119,6 +120,18 @@ export function App() {
     <Suspense fallback={<PageLoadingFallback />}>
       <Routes>
         <Route path="/" element={<LandingRoute />} />
+        <Route path="/terms" element={<Suspense fallback={<div className="min-h-screen bg-white" />}><PublicInfoPage page="terms" /></Suspense>} />
+        <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
+        <Route path="/privacy" element={<Suspense fallback={<div className="min-h-screen bg-white" />}><PublicInfoPage page="privacy" /></Suspense>} />
+        <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
+        <Route path="/refund" element={<Suspense fallback={<div className="min-h-screen bg-white" />}><PublicInfoPage page="refund" /></Suspense>} />
+        <Route path="/refund-cancellation-policy" element={<Navigate to="/refund" replace />} />
+        <Route path="/contact" element={<Suspense fallback={<div className="min-h-screen bg-white" />}><PublicInfoPage page="contact" /></Suspense>} />
+        <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
+        <Route path="/about" element={<Suspense fallback={<div className="min-h-screen bg-white" />}><PublicInfoPage page="about" /></Suspense>} />
+        <Route path="/about-us" element={<Navigate to="/about" replace />} />
+        <Route path="/faqs" element={<Suspense fallback={<div className="min-h-screen bg-white" />}><PublicInfoPage page="faqs" /></Suspense>} />
+        <Route path="/faq" element={<Navigate to="/faqs" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<WholesalerReferralRoute />} />
 

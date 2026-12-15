@@ -401,7 +401,7 @@ function LandingContent() {
             <a onClick={() => setMobileMenuOpen(false)} href="#features" className="hover:text-tradeflow-green">Features</a>
             <a onClick={() => setMobileMenuOpen(false)} href="#pricing" className="hover:text-tradeflow-green">Pricing</a>
             <a onClick={() => setMobileMenuOpen(false)} href="#how-it-works" className="hover:text-tradeflow-green">How It Works</a>
-            <a onClick={() => setMobileMenuOpen(false)} href="#about" className="hover:text-tradeflow-green">About</a>
+            <Link onClick={() => setMobileMenuOpen(false)} to="/about" className="hover:text-tradeflow-green">About</Link>
             {loggedIn ? (
               <Link to="/dashboard" className="text-tradeflow-green hover:underline">Go to Dashboard</Link>
             ) : (
@@ -621,7 +621,7 @@ function LandingContent() {
         </div>
       </section>
 
-      <section id="about" className="bg-white">
+      <section id="about" className="hidden bg-white">
         <div className="bg-tradeflow-navy px-5 py-16 text-white sm:py-20 lg:px-8">
           <div className="landing-reveal mx-auto max-w-5xl">
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-tradeflow-green">About Us</p>
@@ -692,7 +692,7 @@ function LandingContent() {
         </div>
       </section>
 
-      <section id="faq" className="bg-tradeflow-gray-50 px-5 py-14 sm:py-16 lg:px-8">
+      <section id="faq" className="hidden bg-tradeflow-gray-50 px-5 py-14 sm:py-16 lg:px-8">
         <div className="mx-auto max-w-4xl">
           <div className="landing-reveal mb-7 text-center sm:mb-9">
             <h2 className="font-heading text-3xl font-extrabold tracking-tight text-tradeflow-navy sm:text-4xl">
@@ -715,7 +715,7 @@ function LandingContent() {
         </div>
       </section>
 
-      <section id="contact" className="scroll-mt-16 bg-white">
+      <section id="contact" className="hidden scroll-mt-16 bg-white">
         <div className="bg-tradeflow-navy px-5 py-14 text-white sm:py-16 lg:px-8">
           <div className="landing-reveal mx-auto max-w-5xl">
             <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-tradeflow-green">Contact Us / Book a Free Demo — Thok Store</p>
@@ -918,7 +918,7 @@ function LandingContent() {
         </div>
       </section>
 
-      <section id="terms" className="scroll-mt-16 bg-tradeflow-gray-50 px-5 py-12 sm:py-16 lg:px-8">
+      <section id="terms" className="hidden scroll-mt-16 bg-tradeflow-gray-50 px-5 py-12 sm:py-16 lg:px-8">
         <article className="mx-auto max-w-4xl rounded-2xl border border-tradeflow-gray-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
           <header className="border-b border-tradeflow-gray-200 pb-6">
             <h2 className="font-heading text-3xl font-extrabold tracking-tight text-tradeflow-navy sm:text-4xl">Terms &amp; Conditions</h2>
@@ -1017,7 +1017,7 @@ function LandingContent() {
         </article>
       </section>
 
-      <section id="privacy" className="scroll-mt-16 bg-tradeflow-gray-50 px-5 py-12 sm:py-16 lg:px-8">
+      <section id="privacy" className="hidden scroll-mt-16 bg-tradeflow-gray-50 px-5 py-12 sm:py-16 lg:px-8">
         <article className="mx-auto max-w-4xl rounded-2xl border border-tradeflow-gray-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
           <header className="border-b border-tradeflow-gray-200 pb-6">
             <h2 className="font-heading text-3xl font-extrabold tracking-tight text-tradeflow-navy sm:text-4xl">Privacy Policy — Thok Store</h2>
@@ -1092,7 +1092,7 @@ function LandingContent() {
         </article>
       </section>
 
-      <section id="refund" className="scroll-mt-16 bg-tradeflow-gray-50 px-5 py-12 sm:py-16 lg:px-8">
+      <section id="refund" className="hidden scroll-mt-16 bg-tradeflow-gray-50 px-5 py-12 sm:py-16 lg:px-8">
         <article className="mx-auto max-w-4xl rounded-2xl border border-tradeflow-gray-200 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
           <header className="border-b border-tradeflow-gray-200 pb-6">
             <h2 className="font-heading text-3xl font-extrabold tracking-tight text-tradeflow-navy sm:text-4xl">Refund &amp; Cancellation Policy — Thok Store</h2>
@@ -1148,23 +1148,30 @@ function LandingContent() {
       </section>
 
       <footer className="border-t border-white/10 bg-slate-950 text-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 md:grid-cols-[1.3fr_2fr] lg:px-8">
-          <div><a href="#home" className="font-heading text-xl font-extrabold">{BRAND_NAME}</a><p className="mt-2 text-sm text-white/65">Your wholesale business, online.</p></div>
-          <nav className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/75" aria-label="Footer navigation">
-            <a href="#home" className="hover:text-tradeflow-green">Home</a>
-            <a href="#features" className="hover:text-tradeflow-green">Features</a>
-            <a href="#pricing" className="hover:text-tradeflow-green">Pricing</a>
-            <a href="#how-it-works" className="hover:text-tradeflow-green">How It Works</a>
-            <a href="#about" className="hover:text-tradeflow-green">About</a>
-            <a href="#terms" className="hover:text-tradeflow-green">Terms &amp; Conditions</a>
-            <a href="#privacy" className="hover:text-tradeflow-green">Privacy Policy</a>
-            <a href="#refund" className="hover:text-tradeflow-green">Refund &amp; Cancellation Policy</a>
-            <a href="#contact" className="hover:text-tradeflow-green">Contact</a>
-            {loggedIn ? <Link to="/dashboard" className="font-semibold text-tradeflow-green hover:underline">Go to Dashboard</Link> : <button type="button" onClick={() => showModal('login')} className="hover:text-tradeflow-green">Login</button>}
-          </nav>
-          <div className="flex flex-col gap-2 border-t border-white/10 pt-5 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between md:col-span-2">
+        <div className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
+          <div className="grid gap-10 md:grid-cols-[1.25fr_2fr]">
+            <div>
+              <Link to="/" className="inline-flex items-center"><ThokStoreBrand /></Link>
+              <p className="mt-4 max-w-xs text-sm leading-6 text-white/65">Your wholesale business, online.</p>
+              <p className="mt-3 text-xs text-white/45">Private B2B business platform for India</p>
+            </div>
+            <nav className="grid grid-cols-1 gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3" aria-label="Footer navigation">
+              <Link to="/" className="font-semibold text-white/80 transition hover:text-tradeflow-green">Home</Link>
+              <a href="#features" className="text-white/75 transition hover:text-tradeflow-green">Features</a>
+              <a href="#pricing" className="text-white/75 transition hover:text-tradeflow-green">Pricing</a>
+              <a href="#how-it-works" className="text-white/75 transition hover:text-tradeflow-green">How It Works</a>
+              <Link to="/about" className="text-white/75 transition hover:text-tradeflow-green">About Us</Link>
+              <Link to="/faqs" className="text-white/75 transition hover:text-tradeflow-green">FAQs</Link>
+              <Link to="/terms" className="text-white/75 transition hover:text-tradeflow-green">Terms &amp; Conditions</Link>
+              <Link to="/privacy" className="text-white/75 transition hover:text-tradeflow-green">Privacy Policy</Link>
+              <Link to="/refund" className="text-white/75 transition hover:text-tradeflow-green">Refund &amp; Cancellation Policy</Link>
+              <Link to="/contact" className="text-white/75 transition hover:text-tradeflow-green">Contact Us</Link>
+              {loggedIn ? <Link to="/dashboard" className="font-semibold text-tradeflow-green transition hover:text-emerald-300">Go to Dashboard</Link> : <button type="button" onClick={() => showModal('login')} className="text-left text-tradeflow-green transition hover:text-emerald-300">Login</button>}
+            </nav>
+          </div>
+          <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-5 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
             <span>© {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.</span>
-            <span>Private B2B business platform for India</span>
+            <span>Terms apply as stated on this platform.</span>
           </div>
         </div>
       </footer>
